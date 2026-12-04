@@ -19,7 +19,7 @@ export async function GET() {
     const discountPct = activeCoupon?.discountPct ?? 10;
 
     const announcements = [
-      '✨ REHAS Sacred Merchandise: Hand-Selected Natural Crystals Consecrated with Vedic Mantras',
+      '✨ Ditvi Crochet: Hand-Selected Natural Crystals Consecrated with Vedic Mantras',
       `🚚 Free Express Doorstep Delivery Across India on Orders Above ₹${freeThreshold}`,
       `💎 Use Code ${couponCode} for ${discountPct}% Instant Festive Off`,
       '🛡️ 100% Secured Razorpay (Cards, UPI, NetBanking) Payments',
@@ -39,7 +39,7 @@ export async function GET() {
         couponCode: 'REHAS10',
         discountPct: 10,
         announcements: [
-          '✨ REHAS Sacred Merchandise: Natural Crystals Consecrated with Vedic Mantras',
+          '✨ Ditvi Crochet: Natural Crystals Consecrated with Vedic Mantras',
           '🚚 Free Express Doorstep Delivery Across India on Orders Above ₹999',
           '💎 Use Code REHAS10 for 10% Instant Festive Off',
           '🛡️ 100% Secured Razorpay Payments',

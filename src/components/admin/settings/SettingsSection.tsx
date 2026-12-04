@@ -53,13 +53,13 @@ export default function SettingsSection({
             gap: '8px',
             padding: '10px 22px',
             background: 'linear-gradient(135deg, var(--primary) 0%, #3D0049 100%)',
-            color: '#FFFFFF',
+            color: 'var(--surface)',
             border: 'none',
             borderRadius: '10px',
             fontWeight: 700,
             fontSize: '13.5px',
             cursor: 'pointer',
-            boxShadow: '0 4px 14px rgba(86, 0, 103, 0.2)',
+            boxShadow: '0 4px 14px color-mix(in srgb, var(--primary) 20%, transparent)',
           }}
         >
           <SaveOutlinedIcon fontSize="small" />
@@ -124,7 +124,7 @@ export default function SettingsSection({
             </div>
             <div>
               <h3 className={styles.cardTitle}>Indian Goods &amp; Services Tax (GST)</h3>
-              <span className={styles.cardSubtitle}>Statutory compliance for consecrated spiritual merchandise</span>
+              <span className={styles.cardSubtitle}>Statutory compliance for consecrated spiritual crochet items</span>
             </div>
           </div>
 

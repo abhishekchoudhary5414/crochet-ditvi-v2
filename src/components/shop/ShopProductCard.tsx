@@ -140,7 +140,7 @@ export default function ShopProductCard({
 
         {/* Vedic Energized Pill */}
         <div className={styles.mantraPill}>
-          <ShieldCheck size={11} color="#D8B878" />
+          <ShieldCheck size={11} color="var(--secondary)" />
           <span>Vedic Energized</span>
         </div>
       </div>
@@ -179,7 +179,7 @@ export default function ShopProductCard({
             <>
               <span className={styles.ratingPill}>
                 <span>{rating > 0 ? rating.toFixed(1) : '5.0'}</span>
-                <Star size={10} fill="#FFFFFF" />
+                <Star size={10} fill="var(--surface)" />
               </span>
               <span className={styles.reviewCount}>
                 ({reviewCount.toLocaleString('en-IN')} {reviewCount === 1 ? 'rating' : 'ratings'})

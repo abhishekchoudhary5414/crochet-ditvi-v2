@@ -1,7 +1,7 @@
 import { Metadata } from 'next';
 
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://merchandise.rehas.in';
-export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || 'REHAS Sacred Merchandise';
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://crochet.ditvi.org';
+export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || 'Ditvi Crochet';
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
 
 export function buildProductMetadata(product: any): Metadata {

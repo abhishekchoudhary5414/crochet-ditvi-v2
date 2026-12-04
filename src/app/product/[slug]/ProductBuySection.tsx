@@ -99,7 +99,7 @@ export default function ProductBuySection({ product }: ProductBuySectionProps) {
                 fontWeight: 600,
                 cursor: 'pointer',
                 background: selectedSize === size ? 'var(--primary)' : 'var(--surface)',
-                color: selectedSize === size ? '#ffffff' : 'var(--text-primary)',
+                color: selectedSize === size ? 'var(--surface)' : 'var(--text-primary)',
                 border: selectedSize === size ? '1.5px solid var(--primary)' : '1px solid var(--border)',
                 transition: 'all 0.2s',
               }}
@@ -112,7 +112,7 @@ export default function ProductBuySection({ product }: ProductBuySectionProps) {
 
       {/* Quantity & Buy Button */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', background: '#ffffff', padding: '4px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', background: 'var(--surface)', padding: '4px' }}>
           <button
             type="button"
             onClick={() => setQuantity((q) => Math.max(1, q - 1))}
@@ -136,7 +136,7 @@ export default function ProductBuySection({ product }: ProductBuySectionProps) {
           style={{
             flex: 1,
             background: 'linear-gradient(135deg, var(--primary), var(--primary-dark))',
-            color: '#ffffff',
+            color: 'var(--surface)',
             padding: '16px 28px',
             borderRadius: 'var(--radius-md)',
             border: 'none',
@@ -147,7 +147,7 @@ export default function ProductBuySection({ product }: ProductBuySectionProps) {
             alignItems: 'center',
             justifyContent: 'center',
             gap: '10px',
-            boxShadow: '0 8px 24px rgba(86,0,103,0.3)',
+            boxShadow: '0 8px 24px color-mix(in srgb, var(--primary) 30%, transparent)',
           }}
         >
           <ShoppingBag size={20} /> Consecrate & Buy Now (₹{(product.price * quantity).toLocaleString('en-IN')})
@@ -171,7 +171,7 @@ export default function ProductBuySection({ product }: ProductBuySectionProps) {
           <button
             type="button"
             onClick={handleCheckPinCode}
-            style={{ padding: '10px 18px', background: 'var(--primary)', color: '#ffffff', border: 'none', borderRadius: 'var(--radius-sm)', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
+            style={{ padding: '10px 18px', background: 'var(--primary)', color: 'var(--surface)', border: 'none', borderRadius: 'var(--radius-sm)', fontSize: '13px', fontWeight: 600, cursor: 'pointer' }}
           >
             Verify
           </button>

@@ -100,7 +100,7 @@
   width: 280px;
   border-color: var(--primary);
   box-shadow: 0 0 0 2px var(--primary-light);
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .actionBtn {

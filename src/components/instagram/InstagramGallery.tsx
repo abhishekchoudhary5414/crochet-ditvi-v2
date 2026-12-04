@@ -19,7 +19,7 @@ export default function InstagramGallery() {
           <span className={styles.subtitle}>Sacred Lifestyle</span>
           <h2 className={styles.title}>Join Our Celestial Tribe @rehas.in</h2>
           <p className={styles.desc}>
-            Tag #REHASSacredMerchandise to be featured in our cosmic sanctuary gallery.
+            Tag #DitviCrochet to be featured in our cosmic sanctuary gallery.
           </p>
         </div>
 

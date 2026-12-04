@@ -5,8 +5,8 @@
 }
 
 .bannerHeader {
-  background: linear-gradient(135deg, rgba(86, 0, 103, 0.06) 0%, rgba(216, 184, 120, 0.08) 100%), #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.12);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 6%, transparent) 0%, color-mix(in srgb, var(--secondary) 8%, transparent) 100%), var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
   border-radius: 16px;
   padding: 24px 28px;
   display: flex;
@@ -14,7 +14,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 20px;
-  box-shadow: 0 4px 20px rgba(86, 0, 103, 0.03);
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--primary) 3%, transparent);
 }
 
 .bannerTitleArea {
@@ -50,8 +50,8 @@
 }
 
 .controlsBar {
-  background: #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.1);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
   border-radius: 14px;
   padding: 14px 20px;
   display: flex;
@@ -66,7 +66,7 @@
   align-items: center;
   gap: 8px;
   background: #FDFBFC;
-  border: 1px solid rgba(86, 0, 103, 0.15);
+  border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
   border-radius: 10px;
   padding: 8px 14px;
   min-width: 280px;
@@ -82,8 +82,8 @@
 }
 
 .card {
-  background: #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.1);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
   border-radius: 16px;
   padding: 20px;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
@@ -101,27 +101,27 @@
   padding: 16px;
   border-radius: 12px;
   background: #FDFBFC;
-  border: 1px solid rgba(86, 0, 103, 0.08);
+  border: 1px solid color-mix(in srgb, var(--primary) 8%, transparent);
   transition: all 0.2s ease;
 }
 
 .item:hover {
-  background: #FFFFFF;
-  border-color: rgba(86, 0, 103, 0.2);
-  box-shadow: 0 4px 14px rgba(86, 0, 103, 0.05);
+  background: var(--surface);
+  border-color: color-mix(in srgb, var(--primary) 20%, transparent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 5%, transparent);
 }
 
 .itemUnread {
   background: #FAF5FC;
-  border-color: rgba(86, 0, 103, 0.25);
+  border-color: color-mix(in srgb, var(--primary) 25%, transparent);
 }
 
 .iconWrap {
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  background: #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.12);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;

@@ -41,7 +41,7 @@ export default function WhyUs() {
       <div className={styles.container}>
         <div className={styles.header}>
           <span className={styles.subtitle}>Uncompromising Sacred Standards</span>
-          <h2 className={styles.title}>Why Seekers Choose REHAS Merchandise</h2>
+          <h2 className={styles.title}>Why Seekers Choose Ditvi Crochet</h2>
         </div>
 
         <div className={styles.grid}>

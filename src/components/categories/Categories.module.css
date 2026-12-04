@@ -64,13 +64,13 @@
   border: 2px dashed var(--secondary);
   overflow: hidden;
   transition: all 0.3s ease;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .card:hover .imageWrapper {
   border-style: solid;
   border-color: var(--primary);
-  box-shadow: 0 8px 24px rgba(86, 0, 103, 0.2);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
 .image {
@@ -130,7 +130,7 @@
     padding-left: 16px;
     padding-right: 16px;
     scrollbar-width: thin;
-    scrollbar-color: rgba(86, 0, 103, 0.25) transparent;
+    scrollbar-color: color-mix(in srgb, var(--primary) 25%, transparent) transparent;
   }
 
   .grid::-webkit-scrollbar {
@@ -142,7 +142,7 @@
   }
 
   .grid::-webkit-scrollbar-thumb {
-    background: rgba(86, 0, 103, 0.25);
+    background: color-mix(in srgb, var(--primary) 25%, transparent);
     border-radius: 4px;
   }
 

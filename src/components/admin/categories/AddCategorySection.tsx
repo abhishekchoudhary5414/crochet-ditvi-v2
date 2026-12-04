@@ -259,7 +259,7 @@ export default function AddCategorySection({ initialCategory, onCancel, onSucces
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            placeholder="Describe this merchandise category..."
+            placeholder="Describe this crochet items category..."
             className={styles.textarea}
           />
         </div>

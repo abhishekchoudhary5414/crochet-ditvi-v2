@@ -64,7 +64,7 @@ export default function ProductReviewsSection({
       <div className={styles.reviewsHeader}>
         <div>
           <div className={styles.eyebrow}>
-            <Sparkles size={13} color="#D8B878" />
+            <Sparkles size={13} color="var(--secondary)" />
             <span>Patron Experiences &amp; Blessings</span>
           </div>
           <h2 className={styles.mainTitle}>Customer Reviews &amp; Ratings</h2>

@@ -74,7 +74,7 @@ export default function CategoriesListSection({
             <CategoryIcon fontSize="inherit" />
             <span>Sacred Collection Taxonomies</span>
           </span>
-          <h2 className={styles.mainTitle}>Merchandise Categories</h2>
+          <h2 className={styles.mainTitle}>Crochet Item Categories</h2>
           <p className={styles.mainSubtitle}>
             Natural crystal, sacred rudraksha &amp; astrological alignment collections consecrated by Vedic tradition
           </p>
@@ -190,7 +190,7 @@ export default function CategoriesListSection({
               {paginated.length === 0 ? (
                 <tr>
                   <td colSpan={6} style={{ textAlign: 'center', padding: '3.5rem', color: 'var(--text-secondary)' }}>
-                    No merchandise categories found matching search.
+                    No crochet items categories found matching search.
                   </td>
                 </tr>
               ) : (
@@ -228,7 +228,7 @@ export default function CategoriesListSection({
                           style={{
                             background: '#FAF5FC',
                             color: 'var(--primary)',
-                            border: '1px solid rgba(86, 0, 103, 0.2)',
+                            border: '1px solid color-mix(in srgb, var(--primary) 20%, transparent)',
                             padding: '6px 14px',
                             borderRadius: '8px',
                             fontSize: '12px',

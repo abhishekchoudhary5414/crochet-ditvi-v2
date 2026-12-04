@@ -210,7 +210,7 @@ export default function AccountSection({ onActivity }: AccountSectionProps) {
             <div className={styles.panelHeader}>
               <div>
                 <h3 className={styles.panelTitle}>Profile Details</h3>
-                <p className={styles.panelSub}>Manage your REHAS Merchandise administrator identity.</p>
+                <p className={styles.panelSub}>Manage your Ditvi Crochet administrator identity.</p>
               </div>
               <span className={styles.statusPill}>
                 <VerifiedUserOutlinedIcon fontSize="inherit" />

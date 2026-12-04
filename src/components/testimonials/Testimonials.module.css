@@ -48,7 +48,7 @@
 }
 
 .quoteIcon {
-  color: rgba(86, 0, 103, 0.15);
+  color: color-mix(in srgb, var(--primary) 15%, transparent);
   margin-bottom: 12px;
 }
 

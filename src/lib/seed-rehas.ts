@@ -2,7 +2,7 @@ import { prisma } from './prisma';
 import bcrypt from 'bcryptjs';
 
 /**
- * Seed 12+ Authentic Astrology & Crystal Energy Bracelets (REHAS Merchandise)
+ * Seed 12+ Authentic Astrology & Crystal Energy Bracelets (Ditvi Crochet)
  * Inspired by rehas.in sacred astrology tools & crystal healing
  */
 export async function seedRehasAstrologyStore() {
@@ -314,10 +314,10 @@ export async function seedRehasAstrologyStore() {
       update: {},
       create: {
         ...item,
-        seoTitle: `${item.name} | REHAS Sacred Astrology Merchandise`,
+        seoTitle: `${item.name} | Ditvi Crochet`,
         seoDescription: item.shortDescription,
-        seoKeywords: `${item.name.toLowerCase()}, astrology bracelet, ${item.primaryCrystal?.toLowerCase()}, rehas merchandise, vedic healing bracelet`,
-        canonicalUrl: `https://rehas.in/merchandise/product/${item.slug}`,
+        seoKeywords: `${item.name.toLowerCase()}, astrology bracelet, ${item.primaryCrystal?.toLowerCase()}, rehas crochet items, vedic healing bracelet`,
+        canonicalUrl: `https://crochet.ditvi.org/product/${item.slug}`,
         ogTitle: `${item.name} – Handcrafted & Energized`,
         ogDescription: item.shortDescription,
         ogImage: item.primaryImage,

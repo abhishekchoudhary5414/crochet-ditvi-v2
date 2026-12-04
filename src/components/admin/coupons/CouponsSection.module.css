@@ -6,8 +6,8 @@
 
 /* Banner Header */
 .bannerHeader {
-  background: linear-gradient(135deg, rgba(86, 0, 103, 0.06) 0%, rgba(216, 184, 120, 0.08) 100%), #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.12);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 6%, transparent) 0%, color-mix(in srgb, var(--secondary) 8%, transparent) 100%), var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
   border-radius: 16px;
   padding: 24px 28px;
   display: flex;
@@ -15,7 +15,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 20px;
-  box-shadow: 0 4px 20px rgba(86, 0, 103, 0.03);
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--primary) 3%, transparent);
 }
 
 .bannerTitleArea {
@@ -62,12 +62,12 @@
   align-items: center;
   gap: 7px;
   background: #FAF5FC;
-  border: 1.5px solid rgba(86, 0, 103, 0.2);
+  border: 1.5px solid color-mix(in srgb, var(--primary) 20%, transparent);
   border-radius: 10px;
   padding: 8px 14px;
   font-size: 13px;
   color: var(--text-primary);
-  box-shadow: 0 2px 8px rgba(86, 0, 103, 0.04);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 4%, transparent);
 }
 
 .topStockBadge span {
@@ -88,7 +88,7 @@
   background: #FAF7FB;
   padding: 4px 8px;
   border-radius: 10px;
-  border: 1px solid rgba(86, 0, 103, 0.1);
+  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .topExportLabel {
@@ -103,8 +103,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.15);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
   border-radius: 6px;
   padding: 5px 10px;
   font-size: 12px;
@@ -116,7 +116,7 @@
 
 .exportBtn:hover {
   background: var(--primary);
-  color: #FFFFFF;
+  color: var(--surface);
 }
 
 .primaryBtn {
@@ -125,13 +125,13 @@
   gap: 6px;
   padding: 9px 18px;
   background: linear-gradient(135deg, var(--primary) 0%, #3D0049 100%);
-  color: #FFFFFF;
+  color: var(--surface);
   border: none;
   border-radius: 10px;
   font-weight: 700;
   font-size: 13px;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(86, 0, 103, 0.2);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 20%, transparent);
   transition: all 0.2s ease;
 }
 
@@ -146,7 +146,7 @@
   gap: 6px;
   padding: 9px 14px;
   background: #FAF7FB;
-  border: 1px solid rgba(86, 0, 103, 0.2);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
   border-radius: 10px;
   color: var(--primary);
   font-weight: 700;
@@ -167,8 +167,8 @@
 }
 
 .statCard {
-  background: #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.1);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
   border-radius: 14px;
   padding: 20px;
   display: flex;
@@ -180,7 +180,7 @@
 
 .statCard:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(86, 0, 103, 0.06);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 6%, transparent);
 }
 
 .statIconWrap {
@@ -222,11 +222,11 @@
 
 /* Coupon Creation Panel */
 .formCard {
-  background: #FFFFFF;
-  border: 1.5px solid rgba(86, 0, 103, 0.2);
+  background: var(--surface);
+  border: 1.5px solid color-mix(in srgb, var(--primary) 20%, transparent);
   border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 4px 20px rgba(86, 0, 103, 0.06);
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--primary) 6%, transparent);
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -265,10 +265,10 @@
   width: 100%;
   padding: 10px 14px;
   border-radius: 10px;
-  border: 1.5px solid rgba(86, 0, 103, 0.18);
+  border: 1.5px solid color-mix(in srgb, var(--primary) 18%, transparent);
   font-size: 13.5px;
   color: var(--text-primary);
-  background: #FFFFFF;
+  background: var(--surface);
   outline: none;
   transition: border-color 0.2s;
 }
@@ -286,8 +286,8 @@
 
 /* Controls Bar */
 .controlsBar {
-  background: #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.1);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
   border-radius: 14px;
   padding: 14px 20px;
   display: flex;
@@ -302,7 +302,7 @@
   align-items: center;
   gap: 8px;
   background: #FDFBFC;
-  border: 1px solid rgba(86, 0, 103, 0.15);
+  border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
   border-radius: 10px;
   padding: 8px 14px;
   min-width: 280px;
@@ -319,8 +319,8 @@
 
 /* Table */
 .tableCard {
-  background: #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.1);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
   border-radius: 16px;
   overflow: hidden;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
@@ -344,7 +344,7 @@
   color: var(--primary);
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  border-bottom: 1px solid rgba(86, 0, 103, 0.1);
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
   white-space: nowrap;
 }
 
@@ -365,7 +365,7 @@
   align-items: center;
   gap: 6px;
   background: #FAF5FC;
-  border: 1.5px dashed rgba(86, 0, 103, 0.3);
+  border: 1.5px dashed color-mix(in srgb, var(--primary) 30%, transparent);
   padding: 5px 12px;
   border-radius: 8px;
   font-family: monospace;
@@ -431,5 +431,5 @@
 
 .deleteBtn:hover {
   background: #DC2626;
-  color: #FFFFFF;
+  color: var(--surface);
 }

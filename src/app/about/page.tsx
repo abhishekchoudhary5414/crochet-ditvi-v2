@@ -26,18 +26,18 @@ import {
 import styles from './About.module.css';
 
 export const metadata: Metadata = {
-  title: 'About REHAS Sacred Merchandise | Consecrated Vedic Crystals & Astro Jyotish',
+  title: 'About Ditvi Crochet | Consecrated Vedic Crystals & Astro Jyotish',
   description:
     'Discover the spiritual genesis of REHAS. Hand-selected, 100% natural astrological crystal bracelets and Rudrakshas energized with authentic Vedic Prana Pratishtha rites in Patna, Bihar.',
   alternates: {
     canonical: 'https://rehas.in/about',
   },
   openGraph: {
-    title: 'About REHAS Sacred Merchandise | Authentic Vedic Consecration',
+    title: 'About Ditvi Crochet | Authentic Vedic Consecration',
     description:
       'Bridging ancient Hindu temple wisdom with contemporary metaphysical life. Naturally mined gemstones, energized with Beej Mantras & holy Ganga Jal.',
     url: 'https://rehas.in/about',
-    siteName: 'REHAS Sacred Merchandise',
+    siteName: 'Ditvi Crochet',
     type: 'website',
   },
 };
@@ -114,7 +114,7 @@ export default async function AboutPage() {
     tag: `${c._count.products} ${c._count.products === 1 ? 'Product' : 'Products'}`,
     desc:
       c.description ||
-      'Consecrated natural crystal & Vedic merchandise curated for planetary alignment and spiritual balance.',
+      'Consecrated natural crystal & Vedic crochet items curated for planetary alignment and spiritual balance.',
     href: `/shop?category=${c.slug}`,
   }));
 
@@ -138,7 +138,7 @@ export default async function AboutPage() {
         <section className={styles.heroSection}>
           <div className={styles.heroContent}>
             <div className={styles.sacredBadge}>
-              <Sparkles size={14} color="#D8B878" />
+              <Sparkles size={14} color="var(--secondary)" />
               <span>Sacred Vedic Sanctum &amp; Consecration Atelier</span>
             </div>
             <h1 className={styles.heroTitle}>
@@ -146,7 +146,7 @@ export default async function AboutPage() {
               With Living Vibrational Energy
             </h1>
             <p className={styles.heroSubtitle}>
-              Welcome to <strong>REHAS Sacred Merchandise</strong>. We are a traditional metaphysical sanctum based in Patna, Bihar, dedicated to restoring purity, astrological efficacy, and Vedic consecration (<em>Prana Pratishtha</em>) to genuine earth crystals and sacred malas.
+              Welcome to <strong>Ditvi Crochet</strong>. We are a traditional metaphysical sanctum based in Patna, Bihar, dedicated to restoring purity, astrological efficacy, and Vedic consecration (<em>Prana Pratishtha</em>) to genuine earth crystals and sacred malas.
             </p>
             <div className={styles.heroButtons}>
               <Link href="/shop" className={styles.primaryBtn}>

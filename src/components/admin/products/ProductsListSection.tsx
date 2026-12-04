@@ -74,7 +74,7 @@ export default function ProductsListSection({
         p.stockQuantity ?? 0,
         (p.stockQuantity ?? 0) > 0 ? 'Active' : 'Out of Stock',
       ]),
-      'rehas-merchandise-collection.csv'
+      'ditvi-crochet-collection.csv'
     );
   }
 
@@ -89,7 +89,7 @@ export default function ProductsListSection({
         p.stockQuantity ?? 0,
         (p.stockQuantity ?? 0) > 0 ? 'Active' : 'Out of Stock',
       ]),
-      'rehas-merchandise-collection.xls'
+      'ditvi-crochet-collection.xls'
     );
   }
 
@@ -129,9 +129,9 @@ export default function ProductsListSection({
         <div className={styles.bannerTitleArea}>
           <span className={styles.vedicTagline}>
             <Inventory2Icon fontSize="inherit" />
-            <span>Consecrated Merchandise Collection</span>
+            <span>Handcrafted Crochet Items Collection</span>
           </span>
-          <h2 className={styles.mainTitle}>Sacred Merchandise Collection</h2>
+          <h2 className={styles.mainTitle}>Crochet Items Collection</h2>
           <p className={styles.mainSubtitle}>
             Manage consecrated gemstones, rudraksha bracelets, pricing, sacred energization &amp; catalog stock
           </p>
@@ -163,13 +163,13 @@ export default function ProductsListSection({
               gap: '6px',
               padding: '9px 18px',
               background: 'linear-gradient(135deg, var(--primary) 0%, #3D0049 100%)',
-              color: '#FFFFFF',
+              color: 'var(--surface)',
               border: 'none',
               borderRadius: '10px',
               fontWeight: 700,
               fontSize: '13px',
               cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(86, 0, 103, 0.2)',
+              boxShadow: '0 4px 14px color-mix(in srgb, var(--primary) 20%, transparent)',
             }}
           >
             <AddCircleOutlineOutlinedIcon fontSize="small" />
@@ -235,7 +235,7 @@ export default function ProductsListSection({
           <SearchIcon fontSize="small" style={{ color: 'var(--text-secondary)' }} />
           <input
             type="text"
-            placeholder="Search merchandise by SKU, name or crystal type..."
+            placeholder="Search crochet items by SKU, name or crystal type..."
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -253,7 +253,7 @@ export default function ProductsListSection({
             <thead>
               <tr>
                 <th>Item SKU</th>
-                <th>Merchandise Item</th>
+                <th>Crochet Item</th>
                 <th>Category</th>
                 <th>Selling Price</th>
                 <th>Total Stock</th>
@@ -265,7 +265,7 @@ export default function ProductsListSection({
               {paginated.length === 0 ? (
                 <tr>
                   <td colSpan={7} style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>
-                    No sacred merchandise found matching search.
+                    No crochet items found matching search.
                   </td>
                 </tr>
               ) : (
@@ -348,7 +348,7 @@ export default function ProductsListSection({
                             style={{
                               background: '#FAF5FC',
                               color: 'var(--primary)',
-                              border: '1px solid rgba(86, 0, 103, 0.2)',
+                              border: '1px solid color-mix(in srgb, var(--primary) 20%, transparent)',
                               padding: '5px 12px',
                               borderRadius: '8px',
                               fontSize: '12px',

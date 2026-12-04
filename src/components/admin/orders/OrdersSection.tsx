@@ -239,7 +239,7 @@ export default function OrdersSection({
       <div className={styles.bannerHeader}>
         <div className={styles.bannerTitleArea}>
           <div className={styles.vedicTagline}>
-            <Sparkles size={13} color="#D8B878" />
+            <Sparkles size={13} color="var(--secondary)" />
             <span>Sacred Order Fulfillment</span>
           </div>
           <h2 className={styles.mainTitle}>
@@ -252,12 +252,12 @@ export default function OrdersSection({
 
         <div className={styles.controlsArea}>
           {/* Top Export Buttons */}
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#FAF7FB', padding: '4px 8px', borderRadius: '10px', border: '1px solid rgba(86, 0, 103, 0.1)' }}>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#FAF7FB', padding: '4px 8px', borderRadius: '10px', border: '1px solid color-mix(in srgb, var(--primary) 10%, transparent)' }}>
             <span style={{ fontSize: '11.5px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)' }}>Export:</span>
             <button
               type="button"
               onClick={handleExportCSV}
-              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 12px', background: '#FFFFFF', border: '1px solid rgba(86, 0, 103, 0.18)', borderRadius: '7px', fontSize: '12px', fontWeight: 700, color: 'var(--primary)', cursor: 'pointer' }}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', padding: '6px 12px', background: 'var(--surface)', border: '1px solid color-mix(in srgb, var(--primary) 18%, transparent)', borderRadius: '7px', fontSize: '12px', fontWeight: 700, color: 'var(--primary)', cursor: 'pointer' }}
               title="Download Orders CSV"
             >
               <Download size={13} />
@@ -634,7 +634,7 @@ export default function OrdersSection({
                         />
                         <div className={styles.purchasedInfo}>
                           <div className={styles.purchasedName}>
-                            {item.product?.name || 'Sacred Merchandise Item'}
+                            {item.product?.name || 'Crochet Items Item'}
                           </div>
                           <div className={styles.purchasedMeta}>
                             {item.product?.sku && <span>SKU: {item.product.sku}</span>}
@@ -845,7 +845,7 @@ export default function OrdersSection({
                     <tbody>
                       {(labelOrder.items || []).map((item) => (
                         <tr key={item.id}>
-                          <td>{item.product?.name || 'Sacred Merchandise'}</td>
+                          <td>{item.product?.name || 'Crochet Items'}</td>
                           <td>{item.wristSize || 'Standard'}</td>
                           <td>{item.quantity}</td>
                           <td>{formatINR(item.price * item.quantity)}</td>

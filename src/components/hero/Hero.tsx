@@ -152,11 +152,11 @@ export default function Hero() {
               <div className={styles.outerYantraRing}>
                 <svg viewBox="0 0 460 460" className={styles.yantraSvg} fill="none">
                   {/* Outer Concentric Energy Circles */}
-                  <circle cx="230" cy="230" r="220" stroke="#560067" strokeWidth="1.2" strokeDasharray="4 6" opacity="0.3" />
-                  <circle cx="230" cy="230" r="195" stroke="#D8B878" strokeWidth="1.8" opacity="0.55" />
-                  <circle cx="230" cy="230" r="170" stroke="#560067" strokeWidth="1" strokeDasharray="6 8" opacity="0.35" />
-                  <circle cx="230" cy="230" r="145" stroke="#D8B878" strokeWidth="1.6" opacity="0.5" />
-                  <circle cx="230" cy="230" r="118" stroke="#560067" strokeWidth="1.2" opacity="0.3" />
+                  <circle cx="230" cy="230" r="220" stroke="var(--primary)" strokeWidth="1.2" strokeDasharray="4 6" opacity="0.3" />
+                  <circle cx="230" cy="230" r="195" stroke="var(--secondary)" strokeWidth="1.8" opacity="0.55" />
+                  <circle cx="230" cy="230" r="170" stroke="var(--primary)" strokeWidth="1" strokeDasharray="6 8" opacity="0.35" />
+                  <circle cx="230" cy="230" r="145" stroke="var(--secondary)" strokeWidth="1.6" opacity="0.5" />
+                  <circle cx="230" cy="230" r="118" stroke="var(--primary)" strokeWidth="1.2" opacity="0.3" />
 
                   {/* 12 Vedic Solar Petal Orbits */}
                   {[...Array(12)].map((_, i) => (
@@ -165,27 +165,27 @@ export default function Hero() {
                       cx={230 + 170 * Math.cos((i * 30 * Math.PI) / 180)}
                       cy={230 + 170 * Math.sin((i * 30 * Math.PI) / 180)}
                       r="7"
-                      fill="#D8B878"
+                      fill="var(--secondary)"
                       opacity="0.65"
                     />
                   ))}
 
                   {/* Sacred Interlocking Shiva-Shakti Triangles (Sri Yantra) */}
-                  <polygon points="230,55 375,315 85,315" stroke="#560067" strokeWidth="1.6" opacity="0.45" />
-                  <polygon points="230,405 85,145 375,145" stroke="#D8B878" strokeWidth="1.8" opacity="0.6" />
-                  <polygon points="230,85 345,290 115,290" stroke="#D8B878" strokeWidth="1.4" opacity="0.5" />
-                  <polygon points="230,375 115,170 345,170" stroke="#560067" strokeWidth="1.4" opacity="0.4" />
-                  <polygon points="230,110 320,270 140,270" stroke="#560067" strokeWidth="1.2" opacity="0.35" />
-                  <polygon points="230,350 140,190 320,190" stroke="#D8B878" strokeWidth="1.2" opacity="0.45" />
+                  <polygon points="230,55 375,315 85,315" stroke="var(--primary)" strokeWidth="1.6" opacity="0.45" />
+                  <polygon points="230,405 85,145 375,145" stroke="var(--secondary)" strokeWidth="1.8" opacity="0.6" />
+                  <polygon points="230,85 345,290 115,290" stroke="var(--secondary)" strokeWidth="1.4" opacity="0.5" />
+                  <polygon points="230,375 115,170 345,170" stroke="var(--primary)" strokeWidth="1.4" opacity="0.4" />
+                  <polygon points="230,110 320,270 140,270" stroke="var(--primary)" strokeWidth="1.2" opacity="0.35" />
+                  <polygon points="230,350 140,190 320,190" stroke="var(--secondary)" strokeWidth="1.2" opacity="0.45" />
                 </svg>
               </div>
 
               {/* Inner Reverse-Spinning Star Mandala */}
               <div className={styles.innerMandalaRing}>
                 <svg viewBox="0 0 280 280" className={styles.yantraSvg} fill="none">
-                  <circle cx="140" cy="140" r="130" stroke="#D8B878" strokeWidth="1.2" strokeDasharray="3 5" opacity="0.5" />
-                  <rect x="55" y="55" width="170" height="170" stroke="#560067" strokeWidth="1.2" transform="rotate(45 140 140)" opacity="0.35" />
-                  <rect x="55" y="55" width="170" height="170" stroke="#D8B878" strokeWidth="1.2" opacity="0.4" />
+                  <circle cx="140" cy="140" r="130" stroke="var(--secondary)" strokeWidth="1.2" strokeDasharray="3 5" opacity="0.5" />
+                  <rect x="55" y="55" width="170" height="170" stroke="var(--primary)" strokeWidth="1.2" transform="rotate(45 140 140)" opacity="0.35" />
+                  <rect x="55" y="55" width="170" height="170" stroke="var(--secondary)" strokeWidth="1.2" opacity="0.4" />
                 </svg>
               </div>
 

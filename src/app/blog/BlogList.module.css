@@ -9,10 +9,10 @@
   text-align: center;
   padding: 40px 20px 50px;
   margin-bottom: 40px;
-  background: linear-gradient(135deg, rgba(86, 0, 103, 0.05) 0%, rgba(216, 184, 120, 0.08) 100%), #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.12);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 5%, transparent) 0%, color-mix(in srgb, var(--secondary) 8%, transparent) 100%), var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
   border-radius: 20px;
-  box-shadow: 0 4px 24px rgba(86, 0, 103, 0.04);
+  box-shadow: 0 4px 24px color-mix(in srgb, var(--primary) 4%, transparent);
 }
 
 .tagline {
@@ -54,11 +54,11 @@
   width: 100%;
   padding: 12px 18px 12px 42px;
   border-radius: 999px;
-  border: 1.5px solid rgba(86, 0, 103, 0.2);
+  border: 1.5px solid color-mix(in srgb, var(--primary) 20%, transparent);
   font-size: 14px;
-  background: #FFFFFF;
+  background: var(--surface);
   outline: none;
-  box-shadow: 0 4px 14px rgba(86, 0, 103, 0.04);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 4%, transparent);
   transition: border-color 0.2s;
 }
 
@@ -83,8 +83,8 @@
 }
 
 .card {
-  background: #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.1);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
   border-radius: 18px;
   overflow: hidden;
   display: flex;
@@ -96,7 +96,7 @@
 
 .card:hover {
   transform: translateY(-5px);
-  box-shadow: 0 12px 30px rgba(86, 0, 103, 0.1);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .imgWrap {
@@ -121,9 +121,9 @@
   position: absolute;
   top: 14px;
   left: 14px;
-  background: rgba(86, 0, 103, 0.85);
+  background: color-mix(in srgb, var(--primary) 85%, transparent);
   backdrop-filter: blur(6px);
-  color: #FFFFFF;
+  color: var(--surface);
   font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;

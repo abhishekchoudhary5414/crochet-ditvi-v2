@@ -77,7 +77,7 @@ export async function sendPasswordResetOTP(email: string) {
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 540px; margin: 0 auto; background: #ffffff; border: 1px solid #EADBEE; border-radius: 14px; overflow: hidden;">
       <div style="background: #560067; padding: 25px; text-align: center; color: #ffffff;">
         <h1 style="margin: 0; font-family: Georgia, serif; font-size: 24px; letter-spacing: 1.5px;">REHAS</h1>
-        <p style="margin: 4px 0 0; color: #D8B878; font-size: 11px; text-transform: uppercase; letter-spacing: 2px;">Sacred Energy & Astrology Merchandise</p>
+        <p style="margin: 4px 0 0; color: #D8B878; font-size: 11px; text-transform: uppercase; letter-spacing: 2px;">Sacred Energy & Astrology Crochet Items</p>
       </div>
       <div style="padding: 30px 25px; color: #390044; line-height: 1.6;">
         <h2 style="color: #560067; font-size: 19px; margin-top: 0;">Password Reset Verification</h2>
@@ -92,7 +92,7 @@ export async function sendPasswordResetOTP(email: string) {
         <p style="font-size: 13px; color: #7A6680;">If you did not request this, please secure your account or disregard this email.</p>
       </div>
       <div style="background: #FAF7FB; padding: 15px 25px; border-top: 1px solid #F0E6F2; text-align: center; font-size: 11.5px; color: #8D7A92;">
-        © ${new Date().getFullYear()} REHAS Sacred Merchandise. All rights reserved.
+        © ${new Date().getFullYear()} Ditvi Crochet. All rights reserved.
       </div>
     </div>
   `;

@@ -160,7 +160,7 @@ export default function NotificationsSection({
               gap: '6px',
               padding: '9px 14px',
               background: '#FAF7FB',
-              border: '1px solid rgba(86, 0, 103, 0.2)',
+              border: '1px solid color-mix(in srgb, var(--primary) 20%, transparent)',
               borderRadius: '10px',
               color: 'var(--primary)',
               fontWeight: 700,
@@ -181,13 +181,13 @@ export default function NotificationsSection({
               gap: '6px',
               padding: '9px 16px',
               background: 'linear-gradient(135deg, var(--primary) 0%, #3D0049 100%)',
-              color: '#FFFFFF',
+              color: 'var(--surface)',
               border: 'none',
               borderRadius: '10px',
               fontWeight: 700,
               fontSize: '13px',
               cursor: 'pointer',
-              boxShadow: '0 4px 14px rgba(86, 0, 103, 0.2)',
+              boxShadow: '0 4px 14px color-mix(in srgb, var(--primary) 20%, transparent)',
             }}
           >
             <DoneAllIcon fontSize="small" />
@@ -233,7 +233,7 @@ export default function NotificationsSection({
                 borderRadius: '8px',
                 border: filterType === tab.id ? '1px solid var(--primary)' : '1px solid var(--border)',
                 background: filterType === tab.id ? 'var(--primary)' : '#FAF7FB',
-                color: filterType === tab.id ? '#FFFFFF' : 'var(--text-secondary)',
+                color: filterType === tab.id ? 'var(--surface)' : 'var(--text-secondary)',
                 fontSize: '12px',
                 fontWeight: 700,
                 cursor: 'pointer',
@@ -255,7 +255,7 @@ export default function NotificationsSection({
             style={{
               padding: '6px 12px',
               borderRadius: '8px',
-              border: '1px solid rgba(86, 0, 103, 0.2)',
+              border: '1px solid color-mix(in srgb, var(--primary) 20%, transparent)',
               background: '#FAF7FB',
               color: 'var(--primary)',
               fontSize: '12px',
@@ -271,7 +271,7 @@ export default function NotificationsSection({
             style={{
               padding: '6px 12px',
               borderRadius: '8px',
-              border: '1px solid rgba(86, 0, 103, 0.2)',
+              border: '1px solid color-mix(in srgb, var(--primary) 20%, transparent)',
               background: '#FAF7FB',
               color: 'var(--primary)',
               fontSize: '12px',
@@ -311,7 +311,7 @@ export default function NotificationsSection({
                             borderRadius: '6px',
                             background: '#FAF5FC',
                             color: 'var(--primary)',
-                            border: '1px solid rgba(86, 0, 103, 0.15)',
+                            border: '1px solid color-mix(in srgb, var(--primary) 15%, transparent)',
                           }}
                         >
                           {ev.category}

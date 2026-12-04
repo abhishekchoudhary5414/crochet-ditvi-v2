@@ -190,7 +190,7 @@ export async function POST(req: Request) {
         orderId: razorpayOrderId,
         amount: Math.round(calc.total * 100),
         currency: 'INR',
-        name: 'REHAS Sacred Merchandise',
+        name: 'Ditvi Crochet',
         description: `Order ${orderNumber} - Consecrated Astrology Bracelets`,
       },
     });

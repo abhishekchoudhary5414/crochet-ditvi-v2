@@ -1,8 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  --primary: #560067;
-  --primary-dark: #390044;
+  /* --primary: #560067;
+  --primary-dark: #390044; */
+  --primary: #e33737;
+  --primary-dark: #5b9743;
   --primary-light: #F2E8F5;
   --secondary: #D8B878;
   --secondary-light: #F7EBD4;
@@ -25,8 +27,8 @@
   --radius-lg: 22px;
 
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 8px 24px rgba(86, 0, 103, 0.06);
-  --shadow-lg: 0 16px 40px rgba(86, 0, 103, 0.1);
+  --shadow-md: 0 8px 24px color-mix(in srgb, var(--primary) 6%, transparent);
+  --shadow-lg: 0 16px 40px color-mix(in srgb, var(--primary) 10%, transparent);
 
   --container-width: 1600px;
 
@@ -34,7 +36,9 @@
   --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-*, *::before, *::after {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -43,10 +47,9 @@ html {
   scroll-padding-top: 120px;
 }
 
-html, body {
-  background-color: #F7F1E8;
+html,
+body {
   background-color: var(--background);
-  color: #292329;
   color: var(--text-primary);
   font-family: var(--font-sans);
   margin: 0;
@@ -59,27 +62,32 @@ html, body {
   text-rendering: optimizeLegibility;
 }
 
-img, picture, video, canvas, svg {
+img,
+picture,
+video,
+canvas,
+svg {
   display: block;
   max-width: 100%;
 }
 
-input, button, textarea, select {
+input,
+button,
+textarea,
+select {
   font: inherit;
 }
 
 /* Global utility classes matching brand tokens */
 .brand-btn-primary {
-  background: #560067;
   background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-  color: #ffffff !important;
+  color: var(--surface) !important;
   padding: 12px 24px;
-  border-radius: 14px;
   border-radius: var(--radius-md);
   font-weight: 600;
   text-decoration: none;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  box-shadow: 0 4px 14px rgba(86, 0, 103, 0.25);
+  border: 1px solid color-mix(in srgb, var(--surface) 10%, transparent);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 25%, transparent);
   transition: all 0.25s ease;
   cursor: pointer;
   display: inline-flex;
@@ -89,19 +97,15 @@ input, button, textarea, select {
 }
 
 .brand-btn-primary:hover {
-  box-shadow: 0 6px 20px rgba(86, 0, 103, 0.38);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--primary) 38%, transparent);
   transform: translateY(-1px);
 }
 
 .brand-btn-secondary {
-  background: #ffffff;
   background: var(--surface);
-  color: #560067;
   color: var(--primary);
-  border: 1.5px solid #E9E2E9;
   border: 1.5px solid var(--border);
   padding: 12px 24px;
-  border-radius: 14px;
   border-radius: var(--radius-md);
   font-weight: 600;
   text-decoration: none;
@@ -114,24 +118,19 @@ input, button, textarea, select {
 }
 
 .brand-btn-secondary:hover {
-  border-color: #D8B878;
   border-color: var(--secondary);
-  background: #F2E8F5;
   background: var(--primary-light);
 }
 
 .brand-card {
-  background: #ffffff;
   background: var(--surface);
-  border: 1px solid #E9E2E9;
   border: 1px solid var(--border);
-  border-radius: 22px;
   border-radius: var(--radius-lg);
-  box-shadow: 0 4px 20px rgba(86, 0, 103, 0.05);
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--primary) 5%, transparent);
   transition: transform 0.3s ease, box-shadow 0.3s ease;
 }
 
 .brand-card:hover {
-  box-shadow: 0 8px 30px rgba(86, 0, 103, 0.12);
+  box-shadow: 0 8px 30px color-mix(in srgb, var(--primary) 12%, transparent);
   transform: translateY(-2px);
 }

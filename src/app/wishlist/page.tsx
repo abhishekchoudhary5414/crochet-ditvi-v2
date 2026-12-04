@@ -98,10 +98,10 @@ export default function WishlistPage() {
               Your Wishlist is Empty
             </h2>
             <p style={{ color: 'var(--text-secondary)', margin: 0, maxWidth: '380px', fontSize: '0.9rem' }}>
-              Tap the heart icon on any sacred bracelet or merchandise item to save it here for later.
+              Tap the heart icon on any sacred bracelet or crochet item to save it here for later.
             </p>
             <Link href="/shop" className={styles.shopBtn}>
-              Discover Sacred Merchandise
+              Discover Crochet Items
             </Link>
           </div>
         ) : (

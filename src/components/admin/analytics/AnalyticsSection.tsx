@@ -81,7 +81,7 @@ export default function AnalyticsSection({ overviewData }: AnalyticsSectionProps
             style={{
               padding: '8px 14px',
               borderRadius: '8px',
-              border: '1px solid rgba(86, 0, 103, 0.2)',
+              border: '1px solid color-mix(in srgb, var(--primary) 20%, transparent)',
               background: '#FAF7FB',
               color: 'var(--primary)',
               fontSize: '12.5px',
@@ -97,7 +97,7 @@ export default function AnalyticsSection({ overviewData }: AnalyticsSectionProps
             style={{
               padding: '8px 14px',
               borderRadius: '8px',
-              border: '1px solid rgba(86, 0, 103, 0.2)',
+              border: '1px solid color-mix(in srgb, var(--primary) 20%, transparent)',
               background: '#FAF7FB',
               color: 'var(--primary)',
               fontSize: '12.5px',

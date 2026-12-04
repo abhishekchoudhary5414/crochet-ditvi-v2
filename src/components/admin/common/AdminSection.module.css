@@ -35,7 +35,7 @@
 
 .primaryBtn {
   background: var(--primary);
-  color: #ffffff;
+  color: var(--surface);
   padding: 0.55rem 1.15rem;
   border-radius: var(--radius-sm);
   font-size: 0.85rem;
@@ -84,7 +84,7 @@
 }
 
 .table tr:hover {
-  background: rgba(86, 0, 103, 0.02);
+  background: color-mix(in srgb, var(--primary) 2%, transparent);
 }
 
 .badge {

@@ -18,7 +18,7 @@ interface AdminLayoutProps {
 export default function AdminLayout({
   children,
   pageTitle = 'Dashboard Overview',
-  breadcrumb = 'REHAS / Merchandise',
+  breadcrumb = 'Ditvi / Crochet Items',
   activeSection = 'overview',
   onSelectSection = () => {},
   unreadCount = 0,

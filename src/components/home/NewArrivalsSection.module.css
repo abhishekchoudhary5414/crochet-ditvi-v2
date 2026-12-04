@@ -1,12 +1,12 @@
 .section {
   position: relative;
   padding: 100px 24px;
-  background: radial-gradient(circle at 10% 20%, rgba(86, 0, 103, 0.04) 0%, transparent 40%),
-              radial-gradient(circle at 90% 80%, rgba(216, 184, 120, 0.08) 0%, transparent 45%),
-              linear-gradient(180deg, #FAFAFA 0%, #FFFFFF 50%, #FAF5FC 100%);
+  background: radial-gradient(circle at 10% 20%, color-mix(in srgb, var(--primary) 4%, transparent) 0%, transparent 40%),
+              radial-gradient(circle at 90% 80%, color-mix(in srgb, var(--secondary) 8%, transparent) 0%, transparent 45%),
+              linear-gradient(180deg, #FAFAFA 0%, var(--surface) 50%, #FAF5FC 100%);
   overflow: hidden;
-  border-top: 1px solid rgba(86, 0, 103, 0.06);
-  border-bottom: 1px solid rgba(86, 0, 103, 0.06);
+  border-top: 1px solid color-mix(in srgb, var(--primary) 6%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 6%, transparent);
 }
 
 .ambientGlow {
@@ -16,7 +16,7 @@
   transform: translateX(-50%);
   width: 700px;
   height: 350px;
-  background: radial-gradient(ellipse, rgba(86, 0, 103, 0.12) 0%, rgba(216, 184, 120, 0.05) 50%, transparent 80%);
+  background: radial-gradient(ellipse, color-mix(in srgb, var(--primary) 12%, transparent) 0%, color-mix(in srgb, var(--secondary) 5%, transparent) 50%, transparent 80%);
   filter: blur(50px);
   pointer-events: none;
   z-index: 0;
@@ -43,8 +43,8 @@
   align-items: center;
   gap: 8px;
   padding: 7px 16px;
-  background: rgba(86, 0, 103, 0.07);
-  border: 1px solid rgba(86, 0, 103, 0.18);
+  background: color-mix(in srgb, var(--primary) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
   border-radius: 9999px;
   color: var(--primary);
   font-size: 12px;
@@ -52,7 +52,7 @@
   text-transform: uppercase;
   letter-spacing: 1.8px;
   margin-bottom: 16px;
-  box-shadow: 0 2px 10px rgba(86, 0, 103, 0.06);
+  box-shadow: 0 2px 10px color-mix(in srgb, var(--primary) 6%, transparent);
   backdrop-filter: blur(6px);
 }
 
@@ -82,7 +82,7 @@
 }
 
 .headingHighlight {
-  background: linear-gradient(135deg, #560067 20%, #85139c 60%, #B89230 100%);
+  background: linear-gradient(135deg, var(--primary) 20%, #85139c 60%, #B89230 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 }
@@ -110,8 +110,8 @@
   font-size: 12px;
   font-weight: 600;
   color: #4A154B;
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid rgba(86, 0, 103, 0.12);
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
   padding: 6px 14px;
   border-radius: 30px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
@@ -119,10 +119,10 @@
 }
 
 .trustPill:hover {
-  background: #FFFFFF;
+  background: var(--surface);
   border-color: var(--secondary);
   transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(86, 0, 103, 0.08);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
 /* Grid & Layout */
@@ -148,15 +148,15 @@
 
 /* Feature Spotlight Card for single or leading item */
 .spotlightCard {
-  background: #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.15);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
   border-radius: 20px;
   padding: 32px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 40px;
   align-items: center;
-  box-shadow: 0 16px 40px rgba(86, 0, 103, 0.08);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--primary) 8%, transparent);
   position: relative;
   overflow: hidden;
   margin-bottom: 36px;
@@ -168,7 +168,7 @@
   border-radius: 16px;
   overflow: hidden;
   background: linear-gradient(135deg, #FAF5FC 0%, #F5EEF9 100%);
-  border: 1px solid rgba(86, 0, 103, 0.08);
+  border: 1px solid color-mix(in srgb, var(--primary) 8%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -197,8 +197,8 @@
   gap: 6px;
   align-self: flex-start;
   padding: 5px 12px;
-  background: linear-gradient(135deg, #560067, #7B0E94);
-  color: #FFFFFF;
+  background: linear-gradient(135deg, var(--primary), #7B0E94);
+  color: var(--surface);
   font-size: 11px;
   font-weight: 700;
   text-transform: uppercase;
@@ -237,7 +237,7 @@
   gap: 6px;
   padding: 5px 12px;
   background: #FAF5FC;
-  border: 1px solid rgba(86, 0, 103, 0.1);
+  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
   border-radius: 8px;
   font-size: 12px;
   font-weight: 600;
@@ -276,18 +276,18 @@
   gap: 8px;
   padding: 13px 26px;
   background: linear-gradient(135deg, var(--primary) 0%, #7B0E94 100%);
-  color: #FFFFFF;
+  color: var(--surface);
   border-radius: 10px;
   font-weight: 700;
   font-size: 14px;
   text-decoration: none;
-  box-shadow: 0 6px 18px rgba(86, 0, 103, 0.25);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--primary) 25%, transparent);
   transition: all 0.3s ease;
 }
 
 .spotlightActionBtn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(86, 0, 103, 0.35);
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--primary) 35%, transparent);
   background: linear-gradient(135deg, #440052 0%, #660C7B 100%);
 }
 
@@ -297,8 +297,8 @@
   justify-content: center;
   gap: 6px;
   padding: 13px 20px;
-  background: #FFFFFF;
-  border: 1.5px solid rgba(86, 0, 103, 0.25);
+  background: var(--surface);
+  border: 1.5px solid color-mix(in srgb, var(--primary) 25%, transparent);
   color: var(--primary);
   border-radius: 10px;
   font-weight: 600;
@@ -316,8 +316,8 @@
 .emptyCard {
   text-align: center;
   padding: 60px 24px;
-  background: #FFFFFF;
-  border: 1.5px dashed rgba(86, 0, 103, 0.2);
+  background: var(--surface);
+  border: 1.5px dashed color-mix(in srgb, var(--primary) 20%, transparent);
   border-radius: 16px;
 }
 
@@ -336,20 +336,20 @@
   align-items: center;
   gap: 10px;
   padding: 14px 34px;
-  background: linear-gradient(135deg, #560067 0%, #440052 100%);
-  color: #FFFFFF;
-  border: 1px solid rgba(216, 184, 120, 0.4);
+  background: linear-gradient(135deg, var(--primary) 0%, #440052 100%);
+  color: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--secondary) 40%, transparent);
   border-radius: 12px;
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
-  box-shadow: 0 8px 24px rgba(86, 0, 103, 0.2);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--primary) 20%, transparent);
   transition: all 0.3s ease;
 }
 
 .exploreAllLink:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(86, 0, 103, 0.35);
+  box-shadow: 0 12px 28px color-mix(in srgb, var(--primary) 35%, transparent);
   border-color: var(--secondary);
 }
 

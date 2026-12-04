@@ -260,7 +260,7 @@ export default function CheckoutAuthModal({
           </form>
 
           <p className={styles.footerNote}>
-            Your session is encrypted and synced with your REHAS Merchandise account.
+            Your session is encrypted and synced with your Ditvi Crochet account.
           </p>
         </div>
       </div>

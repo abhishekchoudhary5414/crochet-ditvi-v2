@@ -58,18 +58,18 @@ export default function RevenueChart({ data = [] }: { data?: RevenuePoint[] }) {
             <AreaChart data={data} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
               <defs>
                 <linearGradient id="colorRevenue" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#560067" stopOpacity={0.25} />
-                  <stop offset="95%" stopColor="#560067" stopOpacity={0.0} />
+                  <stop offset="5%" stopColor="var(--primary)" stopOpacity={0.25} />
+                  <stop offset="95%" stopColor="var(--primary)" stopOpacity={0.0} />
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0e9f2" />
-              <XAxis dataKey="day" stroke="#777078" fontSize={12} />
-              <YAxis stroke="#777078" fontSize={12} tickFormatter={(val) => `₹${val}`} />
+              <XAxis dataKey="day" stroke="var(--text-secondary)" fontSize={12} />
+              <YAxis stroke="var(--text-secondary)" fontSize={12} tickFormatter={(val) => `₹${val}`} />
               <Tooltip content={<CustomTooltip />} />
               <Area
                 type="monotone"
                 dataKey="revenue"
-                stroke="#560067"
+                stroke="var(--primary)"
                 strokeWidth={2.5}
                 fillOpacity={1}
                 fill="url(#colorRevenue)"

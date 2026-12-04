@@ -412,13 +412,13 @@ function CheckoutContent() {
             key: razorpayKey,
             amount: data.razorpay.amount,
             currency: 'INR',
-            name: 'REHAS Sacred Merchandise',
+            name: 'Ditvi Crochet',
             description: data.razorpay.description || 'Sacred Energy Bracelets',
             image: '/images/rehas-logo.png',
             order_id: data.razorpay.orderId,
             prefill: { name, email, contact: phone },
             notes: { orderId: order.id, orderNumber: order.orderNumber },
-            theme: { color: '#560067' },
+            theme: { color: 'var(--primary)' },
             handler: async function (response: any) {
               try {
                 const verifyRes = await fetch('/api/orders/verify-payment', {
@@ -839,7 +839,7 @@ function CheckoutContent() {
                                 borderRadius: '10px',
                                 padding: '14px',
                                 border: isSelected ? '2px solid var(--primary)' : '1px solid var(--border)',
-                                background: isSelected ? 'var(--primary-light)' : '#fff',
+                                background: isSelected ? 'var(--primary-light)' : 'var(--surface)',
                                 color: 'var(--text-primary)',
                                 position: 'relative',
                                 transition: 'all 0.2s ease',
@@ -861,7 +861,7 @@ function CheckoutContent() {
                                     gap: '3px',
                                     fontSize: '0.72rem',
                                     background: 'var(--primary)',
-                                    color: '#fff',
+                                    color: 'var(--surface)',
                                     padding: '2px 8px',
                                     borderRadius: '12px',
                                     fontWeight: 700,

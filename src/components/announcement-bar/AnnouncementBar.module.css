@@ -1,9 +1,9 @@
 .bar {
   background: var(--primary-dark);
-  color: #FFFFFF;
+  color: var(--surface);
   font-size: 12px;
   font-weight: 500;
-  border-bottom: 1px solid rgba(216, 184, 120, 0.28);
+  border-bottom: 1px solid color-mix(in srgb, var(--secondary) 28%, transparent);
   position: sticky;
   top: 0;
   z-index: 95;
@@ -34,7 +34,7 @@
 }
 
 .dot {
-  color: rgba(255, 255, 255, 0.35);
+  color: color-mix(in srgb, var(--surface) 35%, transparent);
 }
 
 .coupon strong {
@@ -62,7 +62,7 @@
   padding: 0 16px;
   font-size: 11.5px;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--surface);
   letter-spacing: 0.3px;
 }
 

@@ -36,7 +36,7 @@ export default function NewArrivalsSection({ products }: NewArrivalsSectionProps
         <div className={styles.headerBlock}>
           <div className={styles.vedicBadge}>
             <span className={styles.consecratedPulse} />
-            <Sparkles size={14} color="#D8B878" />
+            <Sparkles size={14} color="var(--secondary)" />
             <span>Fresh Astrological Energies</span>
           </div>
 
@@ -52,15 +52,15 @@ export default function NewArrivalsSection({ products }: NewArrivalsSectionProps
           {/* Quick Vedic Trust Pills */}
           <div className={styles.trustPillsRow}>
             <div className={styles.trustPill}>
-              <ShieldCheck size={14} color="#560067" />
+              <ShieldCheck size={14} color="var(--primary)" />
               <span>100% Certified Crystals</span>
             </div>
             <div className={styles.trustPill}>
-              <Flame size={14} color="#D8B878" />
+              <Flame size={14} color="var(--secondary)" />
               <span>Prana-Pratishtha Consecrated</span>
             </div>
             <div className={styles.trustPill}>
-              <Compass size={14} color="#560067" />
+              <Compass size={14} color="var(--primary)" />
               <span>Planetary Ruling Alignment</span>
             </div>
           </div>
@@ -99,7 +99,7 @@ export default function NewArrivalsSection({ products }: NewArrivalsSectionProps
             <ArrowRight size={17} />
           </Link>
           <div className={styles.consecrationNotice}>
-            <ShieldCheck size={14} color="#D8B878" />
+            <ShieldCheck size={14} color="var(--secondary)" />
             <span>Each order undergoes individual Pran-Pratishtha energization with your name & Gotra</span>
           </div>
         </div>

@@ -128,7 +128,7 @@ export default function AdminDashboardMainPage() {
     {
       id: 'init-1',
       title: 'Admin Session Started',
-      description: `${siteConfig.contact.email} signed in to REHAS Merchandise Admin.`,
+      description: `${siteConfig.contact.email} signed in to Ditvi Crochet Admin.`,
       type: 'security',
       timestamp: 'Just now',
       unread: true,
@@ -482,41 +482,41 @@ export default function AdminDashboardMainPage() {
   function getSectionTitle(): { title: string; breadcrumb: string } {
     switch (activeSection) {
       case 'overview':
-        return { title: 'Dashboard Overview', breadcrumb: 'REHAS / Merchandise / Dashboard' };
+        return { title: 'Dashboard Overview', breadcrumb: 'Ditvi / Crochet Items / Dashboard' };
       case 'products':
-        return { title: 'Product Collection', breadcrumb: 'REHAS / Merchandise / Products' };
+        return { title: 'Product Collection', breadcrumb: 'Ditvi / Crochet Items / Products' };
       case 'add-product':
-        return { title: 'Add New Product', breadcrumb: 'REHAS / Merchandise / Add Product' };
+        return { title: 'Add New Product', breadcrumb: 'Ditvi / Crochet Items / Add Product' };
       case 'categories':
-        return { title: 'Merchandise Categories', breadcrumb: 'REHAS / Merchandise / Categories' };
+        return { title: 'Crochet Item Categories', breadcrumb: 'Ditvi / Crochet Items / Categories' };
       case 'add-category':
-        return { title: 'Add New Category', breadcrumb: 'REHAS / Merchandise / Add Category' };
+        return { title: 'Add New Category', breadcrumb: 'Ditvi / Crochet Items / Add Category' };
       case 'inventory':
-        return { title: 'Inventory & Stock Logistics', breadcrumb: 'REHAS / Merchandise / Inventory' };
+        return { title: 'Inventory & Stock Logistics', breadcrumb: 'Ditvi / Crochet Items / Inventory' };
       case 'orders':
-        return { title: 'Customer Orders', breadcrumb: 'REHAS / Merchandise / Orders' };
+        return { title: 'Customer Orders', breadcrumb: 'Ditvi / Crochet Items / Orders' };
       case 'returns':
-        return { title: 'Returns & Razorpay Refunds', breadcrumb: 'REHAS / Merchandise / Returns' };
+        return { title: 'Returns & Razorpay Refunds', breadcrumb: 'Ditvi / Crochet Items / Returns' };
       case 'customers':
-        return { title: 'Customer Directory', breadcrumb: 'REHAS / Merchandise / Customers' };
+        return { title: 'Customer Directory', breadcrumb: 'Ditvi / Crochet Items / Customers' };
       case 'coupons':
-        return { title: 'Discounts & Coupons', breadcrumb: 'REHAS / Merchandise / Marketing' };
+        return { title: 'Discounts & Coupons', breadcrumb: 'Ditvi / Crochet Items / Marketing' };
       case 'seo':
-        return { title: 'Google SEO & Social Studio', breadcrumb: 'REHAS / Merchandise / SEO' };
+        return { title: 'Google SEO & Social Studio', breadcrumb: 'Ditvi / Crochet Items / SEO' };
       case 'media':
-        return { title: 'Google Drive Media Library', breadcrumb: 'REHAS / Merchandise / Media' };
+        return { title: 'Google Drive Media Library', breadcrumb: 'Ditvi / Crochet Items / Media' };
       case 'blogs':
-        return { title: 'Astrology & Energy Blog Articles', breadcrumb: 'REHAS / Merchandise / Blogs' };
+        return { title: 'Astrology & Energy Blog Articles', breadcrumb: 'Ditvi / Crochet Items / Blogs' };
       case 'analytics':
-        return { title: 'Store Sales Analytics', breadcrumb: 'REHAS / Merchandise / Analytics' };
+        return { title: 'Store Sales Analytics', breadcrumb: 'Ditvi / Crochet Items / Analytics' };
       case 'notifications':
-        return { title: 'Notifications & Activity', breadcrumb: 'REHAS / Merchandise / Notifications' };
+        return { title: 'Notifications & Activity', breadcrumb: 'Ditvi / Crochet Items / Notifications' };
       case 'account':
-        return { title: 'Admin Account', breadcrumb: 'REHAS / Merchandise / Account' };
+        return { title: 'Admin Account', breadcrumb: 'Ditvi / Crochet Items / Account' };
       case 'settings':
-        return { title: 'Shipping & Tax Settings', breadcrumb: 'REHAS / Merchandise / Settings' };
+        return { title: 'Shipping & Tax Settings', breadcrumb: 'Ditvi / Crochet Items / Settings' };
       default:
-        return { title: 'Admin Command Center', breadcrumb: 'REHAS / Merchandise' };
+        return { title: 'Admin Command Center', breadcrumb: 'Ditvi / Crochet Items' };
     }
   }
 

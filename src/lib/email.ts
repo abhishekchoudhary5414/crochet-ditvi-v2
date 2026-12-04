@@ -32,7 +32,7 @@ const FROM_EMAIL = process.env.SMTP_FROM_EMAIL || siteConfig.contact.email;
 const PRIMARY_COLOR = '#560067';
 const GOLD_COLOR = '#D8B878';
 
-function getHeaderHtml(subHeading = 'Sacred Astrology Merchandise & Consecration') {
+function getHeaderHtml(subHeading = 'Sacred Astrology Crochet Items & Consecration') {
   return `
     <div style="background: ${PRIMARY_COLOR}; padding: 32px 24px; text-align: center; color: #ffffff;">
       <h1 style="margin: 0; font-family: Georgia, serif; font-size: 28px; letter-spacing: 2px;">REHAS</h1>
@@ -47,7 +47,7 @@ function getFooterHtml() {
   return `
     <div style="background: #FAF5FC; padding: 22px 20px; text-align: center; font-size: 12px; color: #777078; border-top: 1px solid #ECE3EE; line-height: 1.6;">
       <p style="margin: 0 0 6px 0; font-weight: 600; color: ${PRIMARY_COLOR};">
-        © ${new Date().getFullYear()} REHAS Sacred Merchandise. All rights reserved.
+        © ${new Date().getFullYear()} Ditvi Crochet. All rights reserved.
       </p>
       <p style="margin: 0; color: #8F8791;">
         Patna Sacred Atelier • REHAS, Chanakya Nagar Road, Agam Kua, Patna, Bihar, India - 800007 • Support: <a href="mailto:${FROM_EMAIL}" style="color: ${PRIMARY_COLOR}; text-decoration: none;">${FROM_EMAIL}</a> • +91 9517973153 (24 Hours)
@@ -140,7 +140,7 @@ export async function sendOrderConfirmationEmail({
     await transporter.sendMail({
       from: `"${BRAND_NAME}" <${FROM_EMAIL}>`,
       to,
-      subject: `Order Confirmed #${orderNumber} – REHAS Sacred Merchandise`,
+      subject: `Order Confirmed #${orderNumber} – Ditvi Crochet`,
       html,
     });
     return true;
@@ -185,7 +185,7 @@ export async function sendOrderStatusEmail({
   if (upper === 'DISPATCHED' || upper === 'SHIPPED') {
     subject = `Your Sacred Order #${orderNumber} Has Been Dispatched! 🚀`;
     title = `Order Dispatched & In Transit`;
-    message = `Your consecrated merchandise has completed Vedic energization and is now on its way via ${trackingCourier || 'our express courier partner'}.`;
+    message = `Your handcrafted crochet items has completed Vedic energization and is now on its way via ${trackingCourier || 'our express courier partner'}.`;
     badgeColor = '#1D4ED8';
     badgeBg = '#EFF6FF';
     badgeBorder = '#BFDBFE';

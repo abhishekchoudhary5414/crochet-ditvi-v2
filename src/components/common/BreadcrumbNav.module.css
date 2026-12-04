@@ -1,6 +1,6 @@
 /* ==========================================================================
    Common Breadcrumbs & Back Button Navigation Component
-   Theme: Purple #560067, Gold #D8B878, Dark Purple #390044
+   Theme: Purple var(--primary), Gold var(--secondary), Dark Purple var(--primary-dark)
    ========================================================================== */
 
 .navRow {
@@ -24,7 +24,7 @@
   align-items: center;
   gap: 6px;
   padding: 6px 12px;
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 20px;
   color: var(--text-primary);

@@ -245,7 +245,7 @@
 
 .checkoutBtn {
   background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-  color: #ffffff;
+  color: var(--surface);
   border: none;
   border-radius: var(--radius-sm);
   padding: 0.9rem 1.25rem;
@@ -256,13 +256,13 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  box-shadow: 0 6px 16px rgba(86, 0, 103, 0.25);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 25%, transparent);
   transition: all 0.2s;
 }
 
 .checkoutBtn:hover {
   transform: translateY(-1px);
-  box-shadow: 0 8px 20px rgba(86, 0, 103, 0.35);
+  box-shadow: 0 8px 20px color-mix(in srgb, var(--primary) 35%, transparent);
 }
 
 /* Empty State */
@@ -281,7 +281,7 @@
 
 .shopBtn {
   background: var(--primary);
-  color: #ffffff;
+  color: var(--surface);
   text-decoration: none;
   padding: 0.75rem 1.5rem;
   border-radius: var(--radius-sm);

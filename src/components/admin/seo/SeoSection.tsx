@@ -17,16 +17,16 @@ export default function SeoSection({ products }: SeoSectionProps) {
   const activeProduct = products.find((p) => p.id === selectedProductId) || products[0];
 
   const metaTitle = activeProduct
-    ? `${activeProduct.name} | Consecrated Vedic Merchandise | REHAS`
-    : 'REHAS | Consecrated Merchandise & Astrological Crystals';
+    ? `${activeProduct.name} | Consecrated Vedic Crochet Items | REHAS`
+    : 'REHAS | Handcrafted Crochet Items & Astrological Crystals';
 
   const metaDescription = activeProduct?.shortDescription
     ? activeProduct.shortDescription
     : 'Experience consecrated spiritual tools, authentic Rudraksha beads, and energizing gemstone bracelets blessed under sacred Vedic rituals.';
 
   const canonicalUrl = activeProduct
-    ? `https://rehas-merchandise.in/product/${activeProduct.slug}`
-    : 'https://rehas-merchandise.in/shop';
+    ? `https://crochet.ditvi.org/product/${activeProduct.slug}`
+    : 'https://crochet.ditvi.org/shop';
 
   const previewImage = activeProduct?.primaryImage || '/images/rehas-logo.png';
 
@@ -49,7 +49,7 @@ export default function SeoSection({ products }: SeoSectionProps) {
       availability: (activeProduct?.stockQuantity ?? 1) > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
       seller: {
         '@type': 'Organization',
-        name: 'REHAS Merchandise',
+        name: 'Ditvi Crochet',
       },
     },
   };
@@ -79,8 +79,8 @@ export default function SeoSection({ products }: SeoSectionProps) {
               style={{
                 padding: '9px 14px',
                 borderRadius: '10px',
-                border: '1.5px solid rgba(86, 0, 103, 0.2)',
-                background: '#FFFFFF',
+                border: '1.5px solid color-mix(in srgb, var(--primary) 20%, transparent)',
+                background: 'var(--surface)',
                 color: 'var(--primary)',
                 fontWeight: 700,
                 fontSize: '13px',
@@ -127,7 +127,7 @@ export default function SeoSection({ products }: SeoSectionProps) {
           </h3>
           <div className={styles.googlePreviewBox}>
             <div className={styles.googleUrl}>
-              <span style={{ fontWeight: 600 }}>rehas-merchandise.in</span>
+              <span style={{ fontWeight: 600 }}>crochet.ditvi.org</span>
               <span style={{ color: '#5F6368' }}>› product › {activeProduct?.slug || 'item'}</span>
             </div>
             <div className={styles.googleTitle}>{metaTitle}</div>
@@ -157,7 +157,7 @@ export default function SeoSection({ products }: SeoSectionProps) {
               referrerPolicy="no-referrer"
             />
             <div className={styles.socialContent}>
-              <span className={styles.socialDomain}>REHAS-MERCHANDISE.IN</span>
+              <span className={styles.socialDomain}>CROCHET.DITVI.ORG</span>
               <span className={styles.socialTitle}>{metaTitle}</span>
               <span className={styles.socialDesc}>{metaDescription}</span>
             </div>

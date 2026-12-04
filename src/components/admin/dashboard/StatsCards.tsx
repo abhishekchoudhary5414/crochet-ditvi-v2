@@ -54,7 +54,7 @@ export default function StatsCards({
     {
       label: 'Active Products',
       value: totalProducts.toString(),
-      subtext: 'Curated merchandise in stock',
+      subtext: 'Curated crochet items in stock',
       trend: false,
       icon: Inventory2Icon,
       bg: 'var(--secondary-light)',

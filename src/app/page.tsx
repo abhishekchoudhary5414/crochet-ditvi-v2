@@ -217,7 +217,7 @@ export default async function HomePage() {
                     textDecoration: 'none',
                     minWidth: '140px',
                     transition: 'all 0.2s',
-                    boxShadow: '0 4px 12px rgba(86,0,103,0.06)'
+                    boxShadow: '0 4px 12px color-mix(in srgb, var(--primary) 6%, transparent)'
                   }}
                 >
                   <div style={{ fontFamily: 'var(--font-serif)', fontSize: '24px', fontWeight: 800, color: 'var(--primary)' }}>

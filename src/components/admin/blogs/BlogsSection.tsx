@@ -386,7 +386,7 @@ export default function BlogsSection() {
                 placeholder="e.g. Cleansing Your Black Tourmaline Under Moon Shadows"
                 value={formTitle}
                 onChange={(e) => setFormTitle(e.target.value)}
-                style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1.5px solid rgba(86, 0, 103, 0.2)' }}
+                style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1.5px solid color-mix(in srgb, var(--primary) 20%, transparent)' }}
               />
             </div>
 
@@ -397,7 +397,7 @@ export default function BlogsSection() {
               <select
                 value={formCategory}
                 onChange={(e) => setFormCategory(e.target.value)}
-                style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1.5px solid rgba(86, 0, 103, 0.2)' }}
+                style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1.5px solid color-mix(in srgb, var(--primary) 20%, transparent)' }}
               >
                 <option value="Vedic Wisdom">Vedic Wisdom</option>
                 <option value="Crystal Energies">Crystal Energies</option>
@@ -418,7 +418,7 @@ export default function BlogsSection() {
               placeholder="Spiritual essence and guidance for patrons..."
               value={formSummary}
               onChange={(e) => setFormSummary(e.target.value)}
-              style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1.5px solid rgba(86, 0, 103, 0.2)' }}
+              style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1.5px solid color-mix(in srgb, var(--primary) 20%, transparent)' }}
             />
           </div>
 

@@ -18,7 +18,7 @@ import {
 import styles from './Partners.module.css';
 
 export const metadata = {
-  title: 'Official Partners & Backlinks Network | REHAS Sacred Merchandise',
+  title: 'Official Partners & Backlinks Network | Ditvi Crochet',
   description: 'Explore the authoritative digital ecosystem and certified technology partners of REHAS, Grace Technologies UK, and AnkSquare.',
 };
 
@@ -79,7 +79,7 @@ export default function PartnersPage() {
           <h1 className={styles.title}>Strategic Partners &amp; Canonical Network</h1>
           <p className={styles.subtitle}>
             REHAS collaborates with global technology innovators and authoritative platforms to deliver 
-            uncompromising digital performance, verified security, and authentic Vedic spiritual merchandise.
+            uncompromising digital performance, verified security, and authentic Vedic spiritual crochet items.
           </p>
         </section>
 

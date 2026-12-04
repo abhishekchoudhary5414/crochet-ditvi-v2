@@ -83,7 +83,7 @@
 .uploadBtn {
   background: var(--primary-light);
   color: var(--primary);
-  border: 1px solid rgba(86, 0, 103, 0.2);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
   border-radius: var(--radius-sm);
   padding: 0.6rem 1rem;
   font-size: 0.825rem;
@@ -141,7 +141,7 @@
 
 .submitBtn {
   background: var(--primary);
-  color: #ffffff;
+  color: var(--surface);
   border: none;
   border-radius: var(--radius-sm);
   padding: 0.7rem 1.4rem;

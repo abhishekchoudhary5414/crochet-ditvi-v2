@@ -39,12 +39,12 @@ export default function CategoryChart({ data = [] }: { data?: CategoryPoint[] })
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 10, right: 10, left: -15, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0e9f2" />
-              <XAxis dataKey="category" stroke="#777078" fontSize={12} />
-              <YAxis stroke="#777078" fontSize={12} />
+              <XAxis dataKey="category" stroke="var(--text-secondary)" fontSize={12} />
+              <YAxis stroke="var(--text-secondary)" fontSize={12} />
               <Tooltip />
               <Legend wrapperStyle={{ fontSize: '12px' }} />
-              <Bar dataKey="stock" name="Available Stock" fill="#560067" radius={[6, 6, 0, 0]} />
-              <Bar dataKey="sold" name="Units Sold" fill="#D8B878" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="stock" name="Available Stock" fill="var(--primary)" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="sold" name="Units Sold" fill="var(--secondary)" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         )}

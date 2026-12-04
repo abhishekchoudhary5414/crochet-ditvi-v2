@@ -12,7 +12,7 @@ import styles from './BlogList.module.css';
 export const revalidate = 60; // Revalidate every minute
 
 export const metadata = {
-  title: 'Vedic Astrology & Energy Articles | REHAS Merchandise',
+  title: 'Vedic Astrology & Energy Articles | Ditvi Crochet',
   description: 'Explore ancient Vedic wisdom, gemstone energy secrets, consecration rituals, and planetary alignments curated by Astro Acharyas at REHAS.',
 };
 
@@ -60,13 +60,13 @@ export default async function BlogListingPage() {
             <Link href={`/blog/${featuredBlog.slug}`} style={{ textDecoration: 'none' }}>
               <div 
                 style={{
-                  background: '#FFFFFF',
+                  background: 'var(--surface)',
                   borderRadius: '20px',
-                  border: '1.5px solid rgba(86, 0, 103, 0.14)',
+                  border: '1.5px solid color-mix(in srgb, var(--primary) 14%, transparent)',
                   overflow: 'hidden',
                   display: 'grid',
                   gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-                  boxShadow: '0 8px 30px rgba(86, 0, 103, 0.06)',
+                  boxShadow: '0 8px 30px color-mix(in srgb, var(--primary) 6%, transparent)',
                   transition: 'transform 0.25s ease, box-shadow 0.25s ease',
                 }}
               >
@@ -87,8 +87,8 @@ export default async function BlogListingPage() {
                       position: 'absolute',
                       top: '16px',
                       left: '16px',
-                      background: 'linear-gradient(135deg, #560067 0%, #3B0047 100%)',
-                      color: '#D8B878',
+                      background: 'linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)',
+                      color: 'var(--secondary)',
                       padding: '5px 12px',
                       borderRadius: '999px',
                       fontSize: '11px',
@@ -140,8 +140,8 @@ export default async function BlogListingPage() {
                     {featuredBlog.tags && (
                       <span 
                         style={{
-                          background: 'rgba(86,0,103,0.06)',
-                          color: '#560067',
+                          background: 'color-mix(in srgb, var(--primary) 6%, transparent)',
+                          color: 'var(--primary)',
                           padding: '3px 8px',
                           borderRadius: '6px',
                           fontSize: '11px',
@@ -158,7 +158,7 @@ export default async function BlogListingPage() {
                       fontFamily: 'var(--font-serif)',
                       fontSize: 'clamp(22px, 2.5vw, 30px)',
                       fontWeight: 800,
-                      color: '#560067',
+                      color: 'var(--primary)',
                       lineHeight: '1.3',
                       marginBottom: '14px',
                     }}
@@ -182,7 +182,7 @@ export default async function BlogListingPage() {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: '8px',
-                      color: '#560067',
+                      color: 'var(--primary)',
                       fontWeight: 700,
                       fontSize: '14px',
                     }}
@@ -204,7 +204,7 @@ export default async function BlogListingPage() {
               alignItems: 'center',
               justifyContent: 'space-between',
               marginBottom: '24px',
-              borderBottom: '1px solid rgba(86, 0, 103, 0.1)',
+              borderBottom: '1px solid color-mix(in srgb, var(--primary) 10%, transparent)',
               paddingBottom: '12px',
             }}
           >
@@ -212,7 +212,7 @@ export default async function BlogListingPage() {
               style={{
                 fontFamily: 'var(--font-serif)',
                 fontSize: '22px',
-                color: '#560067',
+                color: 'var(--primary)',
                 margin: 0,
                 fontWeight: 700,
               }}
@@ -235,9 +235,9 @@ export default async function BlogListingPage() {
                         position: 'absolute',
                         top: '12px',
                         left: '12px',
-                        background: 'rgba(86, 0, 103, 0.85)',
+                        background: 'color-mix(in srgb, var(--primary) 85%, transparent)',
                         backdropFilter: 'blur(4px)',
-                        color: '#FFFFFF',
+                        color: 'var(--surface)',
                         padding: '3px 9px',
                         borderRadius: '999px',
                         fontSize: '10.5px',

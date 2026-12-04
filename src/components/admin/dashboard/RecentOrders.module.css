@@ -66,7 +66,7 @@
 }
 
 .table tr:hover {
-  background: rgba(86, 0, 103, 0.02);
+  background: color-mix(in srgb, var(--primary) 2%, transparent);
 }
 
 .orderNumber {

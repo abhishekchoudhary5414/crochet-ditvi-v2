@@ -28,16 +28,16 @@
 
 /* Amazon/Flipkart Header Banner */
 .shopBanner {
-  background: linear-gradient(135deg, #560067 0%, #35003F 60%, #1A0020 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, #35003F 60%, #1A0020 100%);
   border-radius: 14px;
   padding: 24px 28px;
-  color: #FFFFFF;
+  color: var(--surface);
   margin-bottom: 20px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border: 1px solid rgba(216, 184, 120, 0.3);
-  box-shadow: 0 4px 20px rgba(86, 0, 103, 0.08);
+  border: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent);
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--primary) 8%, transparent);
   position: relative;
   overflow: hidden;
 }
@@ -48,7 +48,7 @@
   top: -20px;
   width: 180px;
   height: 180px;
-  background: radial-gradient(circle, rgba(216, 184, 120, 0.25) 0%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--secondary) 25%, transparent) 0%, transparent 70%);
   border-radius: 50%;
   pointer-events: none;
 }
@@ -57,7 +57,7 @@
   font-family: var(--font-serif);
   font-size: clamp(22px, 3vw, 32px);
   font-weight: 800;
-  color: #FFFFFF;
+  color: var(--surface);
   margin: 0 0 6px 0;
   display: flex;
   align-items: center;
@@ -65,12 +65,12 @@
 }
 
 .bannerHighlight {
-  color: #D8B878;
+  color: var(--secondary);
 }
 
 .bannerContent p {
   font-size: 13.5px;
-  color: rgba(255, 255, 255, 0.85);
+  color: color-mix(in srgb, var(--surface) 85%, transparent);
   margin: 0;
   max-width: 650px;
   line-height: 1.5;
@@ -86,8 +86,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(216, 184, 120, 0.4);
+  background: color-mix(in srgb, var(--surface) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--secondary) 40%, transparent);
   padding: 6px 14px;
   border-radius: 999px;
   font-size: 12px;
@@ -115,7 +115,7 @@
 
 /* Sidebar Filters (Amazon / Flipkart Style) - Fixed on Desktop so only products scroll */
 .filterSidebar {
-  background: #FFFFFF;
+  background: var(--surface);
   border-radius: 12px;
   border: 1px solid #E5E7EB;
   box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
@@ -125,7 +125,7 @@
   max-height: calc(100vh - 110px);
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: rgba(86, 0, 103, 0.2) transparent;
+  scrollbar-color: color-mix(in srgb, var(--primary) 20%, transparent) transparent;
 }
 
 .filterSidebar::-webkit-scrollbar {
@@ -133,7 +133,7 @@
 }
 
 .filterSidebar::-webkit-scrollbar-thumb {
-  background: rgba(86, 0, 103, 0.2);
+  background: color-mix(in srgb, var(--primary) 20%, transparent);
   border-radius: 4px;
 }
 
@@ -218,14 +218,14 @@
 }
 
 .filterItemActive {
-  background: #560067 !important;
-  color: #FFFFFF !important;
+  background: var(--primary) !important;
+  color: var(--surface) !important;
   font-weight: 600;
 }
 
 .filterItemActive:hover {
   background: #470055 !important;
-  color: #FFFFFF !important;
+  color: var(--surface) !important;
 }
 
 /* Mulank Number Grid (Flipkart Filter Style) */
@@ -258,9 +258,9 @@
 }
 
 .mulankBtnActive {
-  background: #560067 !important;
-  border-color: #560067 !important;
-  color: #D8B878 !important;
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--secondary) !important;
 }
 
 /* Right Content Area */
@@ -271,7 +271,7 @@
 
 /* Toolbar (Search result count, Active tags, Sort By dropdown) */
 .shopToolbar {
-  background: #FFFFFF;
+  background: var(--surface);
   border-radius: 10px;
   border: 1px solid #E5E7EB;
   padding: 12px 18px;
@@ -342,7 +342,7 @@
   border-radius: 8px;
   border: 1px solid #D1D5DB;
   font-size: 13px;
-  background-color: #FFFFFF;
+  background-color: var(--surface);
   color: #1F2937;
   outline: none;
   cursor: pointer;
@@ -367,7 +367,7 @@
   align-items: center;
   gap: 6px;
   background: #EFE6F2;
-  color: #560067;
+  color: var(--primary);
   padding: 4px 10px;
   border-radius: 6px;
   font-size: 12px;
@@ -508,7 +508,7 @@
 
 /* Modern E-Commerce Product Card (Amazon & Flipkart Inspired) */
 .productCard {
-  background: #FFFFFF;
+  background: var(--surface);
   border-radius: 12px;
   border: 1px solid #E5E7EB;
   overflow: hidden;
@@ -520,8 +520,8 @@
 
 .productCard:hover {
   transform: translateY(-4px);
-  box-shadow: 0 10px 25px rgba(86, 0, 103, 0.08);
-  border-color: rgba(86, 0, 103, 0.3);
+  box-shadow: 0 10px 25px color-mix(in srgb, var(--primary) 8%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 .cardTopImage {
@@ -551,8 +551,8 @@
   position: absolute;
   top: 10px;
   left: 10px;
-  background: #D8B878;
-  color: #3B0047;
+  background: var(--secondary);
+  color: var(--primary-dark);
   font-size: 10.5px;
   font-weight: 800;
   text-transform: uppercase;
@@ -571,7 +571,7 @@
   top: 10px;
   right: 10px;
   background: #DC2626;
-  color: #FFFFFF;
+  color: var(--surface);
   font-size: 11px;
   font-weight: 700;
   padding: 3px 7px;
@@ -584,7 +584,7 @@
   bottom: 8px;
   left: 8px;
   right: 8px;
-  background: rgba(86, 0, 103, 0.88);
+  background: color-mix(in srgb, var(--primary) 88%, transparent);
   backdrop-filter: blur(4px);
   color: #FAF4E8;
   font-size: 10px;
@@ -649,7 +649,7 @@
 
 .ratingPill {
   background: #388E3C; /* Flipkart signature green rating */
-  color: #FFFFFF;
+  color: var(--surface);
   font-size: 11px;
   font-weight: 700;
   padding: 2px 6px;
@@ -706,8 +706,8 @@
 .cardActionBtn {
   width: 100%;
   padding: 9px 12px;
-  background: linear-gradient(135deg, #560067 0%, #3D004A 100%);
-  color: #FFFFFF;
+  background: linear-gradient(135deg, var(--primary) 0%, #3D004A 100%);
+  color: var(--surface);
   border: none;
   border-radius: 6px;
   font-size: 13px;
@@ -723,7 +723,7 @@
 
 .cardActionBtn:hover {
   background: linear-gradient(135deg, #6B0080 0%, #500060 100%);
-  color: #D8B878;
+  color: var(--secondary);
 }
 
 /* ========================================================
@@ -735,7 +735,7 @@
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  background: #FFFFFF;
+  background: var(--surface);
   padding: 20px 24px;
   border-radius: 12px;
   border: 1px solid #E5E7EB;
@@ -761,7 +761,7 @@
   padding: 0 10px;
   border-radius: 6px;
   border: 1px solid #D1D5DB;
-  background: #FFFFFF;
+  background: var(--surface);
   color: #374151;
   font-size: 13.5px;
   font-weight: 600;
@@ -779,9 +779,9 @@
 }
 
 .pageBtnActive {
-  background: #560067 !important;
-  border-color: #560067 !important;
-  color: #FFFFFF !important;
+  background: var(--primary) !important;
+  border-color: var(--primary) !important;
+  color: var(--surface) !important;
   font-weight: 700;
 }
 
@@ -790,7 +790,7 @@
   padding: 0 16px;
   border-radius: 6px;
   border: 1.5px solid #D1D5DB;
-  background: #FFFFFF;
+  background: var(--surface);
   color: #111827;
   font-size: 13px;
   font-weight: 700;
@@ -827,7 +827,7 @@
 .emptyState {
   text-align: center;
   padding: 60px 20px;
-  background: #FFFFFF;
+  background: var(--surface);
   border-radius: 12px;
   border: 1px solid #E5E7EB;
 }

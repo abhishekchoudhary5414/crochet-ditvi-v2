@@ -744,7 +744,7 @@ export default function AccountPage() {
                       <div className={styles.empty}>
                         <Package size={56} color="var(--primary)" style={{ opacity: 0.5 }} />
                         <h2>No orders placed yet</h2>
-                        <p>When you purchase consecrated merchandise, your tracking updates and receipt history will appear right here.</p>
+                        <p>When you purchase handcrafted crochet items, your tracking updates and receipt history will appear right here.</p>
                         <Link href="/shop">Browse Sacred Collection</Link>
                       </div>
                     ) : (
@@ -798,7 +798,7 @@ export default function AccountPage() {
                                       ? '#FECACA'
                                       : order.shippingStatus === 'DISPATCHED' || order.shippingStatus === 'SHIPPED'
                                       ? '#BFDBFE'
-                                      : 'rgba(86,0,103,0.15)',
+                                      : 'color-mix(in srgb, var(--primary) 15%, transparent)',
                                 }}
                               >
                                 <CheckCircle2 size={13} /> {order.shippingStatus}
@@ -815,7 +815,7 @@ export default function AccountPage() {
                                 </div>
                                 <div>
                                   <Link href={`/product/${item.product?.slug || ''}`}>
-                                    {item.product?.name || 'REHAS Consecrated Merchandise'}
+                                    {item.product?.name || 'Ditvi Crochet'}
                                   </Link>
                                   <span>Quantity: {item.quantity}</span>
                                 </div>
@@ -850,9 +850,9 @@ export default function AccountPage() {
                                       style={{
                                         fontSize: '12px',
                                         fontWeight: 700,
-                                        color: '#560067',
+                                        color: 'var(--primary)',
                                         background: '#FAF5FC',
-                                        border: '1.5px solid #560067',
+                                        border: '1.5px solid var(--primary)',
                                         padding: '6px 14px',
                                         borderRadius: '7px',
                                         cursor: 'pointer',
@@ -860,10 +860,10 @@ export default function AccountPage() {
                                         alignItems: 'center',
                                         gap: '6px',
                                         transition: 'all 0.2s ease',
-                                        boxShadow: '0 2px 6px rgba(86, 0, 103, 0.08)',
+                                        boxShadow: '0 2px 6px color-mix(in srgb, var(--primary) 8%, transparent)',
                                       }}
                                     >
-                                      <Star size={13} fill="#D8B878" color="#D8B878" />
+                                      <Star size={13} fill="var(--secondary)" color="var(--secondary)" />
                                       <span>Write Review</span>
                                     </button>
                                   )}
@@ -1080,7 +1080,7 @@ export default function AccountPage() {
                       <div className={styles.empty}>
                         <MapPin size={56} color="var(--primary)" style={{ opacity: 0.5 }} />
                         <h2>No saved delivery addresses</h2>
-                        <p>Save your home or work address for seamless, 1-click checkout on all sacred merchandise.</p>
+                        <p>Save your home or work address for seamless, 1-click checkout on all crochet items.</p>
                         <button type="button" onClick={() => setShowAddressForm(true)}>
                           Add Delivery Address
                         </button>
@@ -1118,7 +1118,7 @@ export default function AccountPage() {
         >
           <div
             style={{
-              background: '#FFFFFF',
+              background: 'var(--surface)',
               borderRadius: '16px',
               maxWidth: '520px',
               width: '100%',
@@ -1191,7 +1191,7 @@ export default function AccountPage() {
                     />
                   </button>
                 ))}
-                <span style={{ fontSize: '13px', fontWeight: 600, color: '#560067', marginLeft: '6px' }}>
+                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--primary)', marginLeft: '6px' }}>
                   {reviewRating === 5 && 'Outstanding & Consecrated'}
                   {reviewRating === 4 && 'Very Good Energy'}
                   {reviewRating === 3 && 'Average'}
@@ -1244,7 +1244,7 @@ export default function AccountPage() {
                     padding: '9px 16px',
                     borderRadius: '8px',
                     border: '1px solid #D1D5DB',
-                    background: '#FFFFFF',
+                    background: 'var(--surface)',
                     color: '#4B5563',
                     fontSize: '13px',
                     fontWeight: 600,
@@ -1260,8 +1260,8 @@ export default function AccountPage() {
                     padding: '9px 20px',
                     borderRadius: '8px',
                     border: 'none',
-                    background: 'linear-gradient(135deg, #560067 0%, #3B0047 100%)',
-                    color: '#FFFFFF',
+                    background: 'linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)',
+                    color: 'var(--surface)',
                     fontSize: '13px',
                     fontWeight: 700,
                     cursor: 'pointer',

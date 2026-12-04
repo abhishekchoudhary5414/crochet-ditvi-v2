@@ -201,7 +201,7 @@ export default function ShopMobileFilter({
           {/* Sanctum note */}
           <div className={styles.sanctumNote}>
             <div className={styles.sanctumHeader}>
-              <Sparkles size={14} color="#D8B878" />
+              <Sparkles size={14} color="var(--secondary)" />
               <span>Patna Consecration Sanctum</span>
             </div>
             <p className={styles.sanctumText}>

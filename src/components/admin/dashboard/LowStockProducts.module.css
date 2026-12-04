@@ -99,7 +99,7 @@
 .updateBtn {
   background: var(--primary-light);
   color: var(--primary);
-  border: 1px solid rgba(86, 0, 103, 0.2);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
   padding: 0.35rem 0.75rem;
   border-radius: 6px;
   font-size: 0.75rem;

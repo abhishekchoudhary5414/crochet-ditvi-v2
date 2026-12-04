@@ -118,7 +118,7 @@ function TrackOrderContent() {
         <div className={styles.heading}>
           <div className={styles.headingText}>
             <p>
-              <Sparkles size={13} color="#D8B878" />
+              <Sparkles size={13} color="var(--secondary)" />
               <span>Sacred Express Tracking</span>
             </p>
             <h1>Track Your Sacred Order</h1>

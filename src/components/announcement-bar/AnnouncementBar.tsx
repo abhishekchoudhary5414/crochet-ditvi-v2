@@ -9,7 +9,7 @@ export default function AnnouncementBar() {
     couponCode: 'REHAS10',
     discountPct: 10,
     announcements: [
-      '✨ REHAS Sacred Merchandise: Hand-Selected Natural Crystals Consecrated with Vedic Mantras',
+      '✨ Ditvi Crochet: Hand-Selected Natural Crystals Consecrated with Vedic Mantras',
       '🚚 Free Express Doorstep Delivery Across India on Orders Above ₹999',
       '💎 Use Code REHAS10 for 10% Instant Festive Off',
       '🛡️ 100% Secured Razorpay Payments',
@@ -32,7 +32,7 @@ export default function AnnouncementBar() {
     <div className={styles.bar}>
       {/* Desktop View: Centered clean layout fetching dynamic DB free threshold and coupon */}
       <div className={styles.desktopContent}>
-        <span className={styles.highlight}>✨ REHAS Sacred Merchandise</span>
+        <span className={styles.highlight}>✨ Ditvi Crochet</span>
         <span className={styles.dot}>•</span>
         <span>Free Express Delivery Across India Above ₹{data.freeThreshold}</span>
         <span className={styles.dot}>•</span>

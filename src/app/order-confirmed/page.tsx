@@ -36,7 +36,7 @@ function OrderConfirmedContent() {
             <div className={styles.iconRing}><CheckCircle2 size={38} strokeWidth={2.2} /></div>
             <span className={styles.badge}><ShieldCheck size={13} /> {isCod || order?.paymentMethod === 'COD' ? 'Cash on Delivery' : 'Payment confirmed'}</span>
             <h1>Thank you for your order!</h1>
-            <p className={styles.intro}>Your sacred merchandise is now confirmed and will be carefully prepared for dispatch. We will keep you updated at every delivery milestone.</p>
+            <p className={styles.intro}>Your crochet items is now confirmed and will be carefully prepared for dispatch. We will keep you updated at every delivery milestone.</p>
             <div className={styles.orderMeta}>
               <div className={styles.metaItem}><span>Order number</span><strong>#{orderNumber}</strong></div>
               <div className={styles.metaItem}><span>Estimated delivery</span><strong>3–5 business days</strong></div>

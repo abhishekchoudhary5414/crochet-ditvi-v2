@@ -41,7 +41,7 @@ interface ShopPageProps {
 const DEFAULT_CATEGORIES: any[] = [];
 
 export const metadata = {
-  title: 'Buy Consecrated Crystal Bracelets Online | REHAS Sacred Merchandise',
+  title: 'Buy Consecrated Crystal Bracelets Online | Ditvi Crochet',
   description: 'Shop energized gemstones, Pyrite money magnet bracelets, 5-Mukhi Rudraksha, and Nazar Suraksha kadas. Authentic Vedic consecration with free express shipping in India.',
 };
 
@@ -203,11 +203,11 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
           </div>
           <div className={styles.bannerBadges}>
             <div className={styles.bannerTrustPill}>
-              <ShieldCheck size={14} color="#D8B878" />
+              <ShieldCheck size={14} color="var(--secondary)" />
               <span>Certified Natural Gems</span>
             </div>
             <div className={styles.bannerTrustPill}>
-              <Sparkles size={14} color="#D8B878" />
+              <Sparkles size={14} color="var(--secondary)" />
               <span>Vedic Consecration</span>
             </div>
           </div>
@@ -308,9 +308,9 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
             </div>
 
             {/* Vedic Consecration Note */}
-            <div style={{ background: '#FAF5FC', borderRadius: '8px', padding: '14px', border: '1px solid rgba(86, 0, 103, 0.15)', marginTop: '10px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#560067', fontWeight: 700, fontSize: '12px', marginBottom: '4px' }}>
-                <Sparkles size={14} color="#D8B878" />
+            <div style={{ background: '#FAF5FC', borderRadius: '8px', padding: '14px', border: '1px solid color-mix(in srgb, var(--primary) 15%, transparent)', marginTop: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--primary)', fontWeight: 700, fontSize: '12px', marginBottom: '4px' }}>
+                <Sparkles size={14} color="var(--secondary)" />
                 <span>Patna Consecration Sanctum</span>
               </div>
               <p style={{ fontSize: '11.5px', color: '#4B5563', margin: 0, lineHeight: 1.5 }}>
@@ -341,10 +341,10 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                         fontSize: '12px',
                         textDecoration: 'none',
                         fontWeight: sort === 'popular' ? 700 : 500,
-                        background: sort === 'popular' ? '#560067' : '#F3F4F6',
-                        color: sort === 'popular' ? '#FFFFFF' : '#374151',
+                        background: sort === 'popular' ? 'var(--primary)' : '#F3F4F6',
+                        color: sort === 'popular' ? 'var(--surface)' : '#374151',
                         border: '1px solid',
-                        borderColor: sort === 'popular' ? '#560067' : '#E5E7EB',
+                        borderColor: sort === 'popular' ? 'var(--primary)' : '#E5E7EB',
                         flexShrink: 0,
                       }}
                     >
@@ -358,10 +358,10 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                         fontSize: '12px',
                         textDecoration: 'none',
                         fontWeight: sort === 'price_asc' ? 700 : 500,
-                        background: sort === 'price_asc' ? '#560067' : '#F3F4F6',
-                        color: sort === 'price_asc' ? '#FFFFFF' : '#374151',
+                        background: sort === 'price_asc' ? 'var(--primary)' : '#F3F4F6',
+                        color: sort === 'price_asc' ? 'var(--surface)' : '#374151',
                         border: '1px solid',
-                        borderColor: sort === 'price_asc' ? '#560067' : '#E5E7EB',
+                        borderColor: sort === 'price_asc' ? 'var(--primary)' : '#E5E7EB',
                         flexShrink: 0,
                       }}
                     >
@@ -375,10 +375,10 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                         fontSize: '12px',
                         textDecoration: 'none',
                         fontWeight: sort === 'price_desc' ? 700 : 500,
-                        background: sort === 'price_desc' ? '#560067' : '#F3F4F6',
-                        color: sort === 'price_desc' ? '#FFFFFF' : '#374151',
+                        background: sort === 'price_desc' ? 'var(--primary)' : '#F3F4F6',
+                        color: sort === 'price_desc' ? 'var(--surface)' : '#374151',
                         border: '1px solid',
-                        borderColor: sort === 'price_desc' ? '#560067' : '#E5E7EB',
+                        borderColor: sort === 'price_desc' ? 'var(--primary)' : '#E5E7EB',
                         flexShrink: 0,
                       }}
                     >
@@ -392,10 +392,10 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                         fontSize: '12px',
                         textDecoration: 'none',
                         fontWeight: sort === 'rating' ? 700 : 500,
-                        background: sort === 'rating' ? '#560067' : '#F3F4F6',
-                        color: sort === 'rating' ? '#FFFFFF' : '#374151',
+                        background: sort === 'rating' ? 'var(--primary)' : '#F3F4F6',
+                        color: sort === 'rating' ? 'var(--surface)' : '#374151',
                         border: '1px solid',
-                        borderColor: sort === 'rating' ? '#560067' : '#E5E7EB',
+                        borderColor: sort === 'rating' ? 'var(--primary)' : '#E5E7EB',
                         flexShrink: 0,
                       }}
                     >
@@ -520,9 +520,9 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                       href={buildShopUrl({ page: (currentPage + 1).toString() })}
                       className={styles.pageNavBtn}
                       style={{
-                        background: '#560067',
-                        color: '#FFFFFF',
-                        borderColor: '#560067',
+                        background: 'var(--primary)',
+                        color: 'var(--surface)',
+                        borderColor: 'var(--primary)',
                       }}
                     >
                       <span>Next Page</span>

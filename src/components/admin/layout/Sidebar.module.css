@@ -136,12 +136,12 @@
 }
 
 .navContainer::-webkit-scrollbar-thumb {
-  background: rgba(86, 0, 103, 0.15);
+  background: color-mix(in srgb, var(--primary) 15%, transparent);
   border-radius: 9999px;
 }
 
 .navContainer::-webkit-scrollbar-thumb:hover {
-  background: rgba(86, 0, 103, 0.35);
+  background: color-mix(in srgb, var(--primary) 35%, transparent);
 }
 
 .sectionHeader {
@@ -193,9 +193,9 @@
 
 .navBtnActive {
   background: var(--primary);
-  color: #ffffff !important;
+  color: var(--surface) !important;
   font-weight: 600;
-  box-shadow: 0 4px 12px rgba(86, 0, 103, 0.2);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
 .navBtnActive:hover {

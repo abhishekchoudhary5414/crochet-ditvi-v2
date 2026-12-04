@@ -466,7 +466,7 @@ export default function InquiriesSection() {
                             {sub.phone ? (
                               <a
                                 href={`https://wa.me/${sub.phone.replace(/\D/g, '')}?text=${encodeURIComponent(
-                                  `Pranam ${sub.name}! Greetings from REHAS Sacred Merchandise regarding your inquiry on "${sub.subject || 'sacred crystal bracelets'}". How may we assist your alignment today?`
+                                  `Pranam ${sub.name}! Greetings from Ditvi Crochet regarding your inquiry on "${sub.subject || 'sacred crystal bracelets'}". How may we assist your alignment today?`
                                 )}`}
                                 target="_blank"
                                 rel="noreferrer"
@@ -750,7 +750,7 @@ export default function InquiriesSection() {
                 {selectedSubmission.phone && (
                   <a
                     href={`https://wa.me/${selectedSubmission.phone.replace(/\D/g, '')}?text=${encodeURIComponent(
-                      `Pranam ${selectedSubmission.name}! Greetings from REHAS Sacred Merchandise regarding your inquiry on "${selectedSubmission.subject || 'sacred crystal bracelets'}".`
+                      `Pranam ${selectedSubmission.name}! Greetings from Ditvi Crochet regarding your inquiry on "${selectedSubmission.subject || 'sacred crystal bracelets'}".`
                     )}`}
                     target="_blank"
                     rel="noreferrer"

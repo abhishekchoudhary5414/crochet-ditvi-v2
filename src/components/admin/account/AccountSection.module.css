@@ -101,7 +101,7 @@
 .navItemActive {
   background: var(--primary-light);
   color: var(--primary);
-  border-color: rgba(86, 0, 103, 0.15);
+  border-color: color-mix(in srgb, var(--primary) 15%, transparent);
 }
 
 /* Right Main Panel */
@@ -248,7 +248,7 @@
 
 .primaryBtn {
   background: var(--primary);
-  color: #ffffff;
+  color: var(--surface);
   border: none;
   border-radius: var(--radius-sm);
   padding: 0.7rem 1.4rem;

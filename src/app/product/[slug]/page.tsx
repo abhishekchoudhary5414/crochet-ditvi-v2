@@ -117,7 +117,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
         flexDirection: 'column',
         backgroundColor: '#FAF8FB',
         backgroundImage:
-          'radial-gradient(ellipse 80% 40% at 50% 0%, rgba(86, 0, 103, 0.045) 0%, transparent 70%), linear-gradient(180deg, #FFFFFF 0%, #FAF8FB 40%, #F7F4F9 100%)',
+          'radial-gradient(ellipse 80% 40% at 50% 0%, color-mix(in srgb, var(--primary) 4.5%, transparent) 0%, transparent 70%), linear-gradient(180deg, var(--surface) 0%, #FAF8FB 40%, #F7F4F9 100%)',
       }}
     >
       <script

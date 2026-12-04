@@ -11,7 +11,7 @@ import siteConfig from '@/data/site-config.json';
 import styles from './ContactPage.module.css';
 
 export const metadata: Metadata = {
-  title: 'Contact Us | REHAS Sacred Merchandise',
+  title: 'Contact Us | Ditvi Crochet',
   description:
     'Connect with our Vedic guidance team for personalized crystal bracelet consultations, Gotra energization requests, order tracking, and wholesale inquiries.',
 };

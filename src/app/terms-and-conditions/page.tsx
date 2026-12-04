@@ -20,7 +20,7 @@ import siteConfig from '@/data/site-config.json';
 import styles from '@/components/common/PolicyPage.module.css';
 
 export const metadata: Metadata = {
-  title: 'Terms & Conditions | REHAS Sacred Merchandise',
+  title: 'Terms & Conditions | Ditvi Crochet',
   description:
     'Patron terms and conditions for ordering consecrated Vedic crystal bracelets, energization rituals, delivery timelines, and jurisdictional governance.',
 };
@@ -98,7 +98,7 @@ export default function TermsAndConditionsPage() {
                 <h2 className={styles.sectionTitle}>1. Agreement to Terms</h2>
               </div>
               <p className={styles.paragraph}>
-                By visiting, browsing, or purchasing consecrated merchandise from{' '}
+                By visiting, browsing, or purchasing handcrafted crochet items from{' '}
                 <strong>{siteConfig.brand.name} {siteConfig.brand.subName}</strong> (hereinafter referred to as &ldquo;REHAS&rdquo;, &ldquo;we&rdquo;, or &ldquo;our&rdquo;), you agree to be bound by these Terms and Conditions, our{' '}
                 <Link href="/privacy-policy">Privacy Policy</Link>, and our 7-Day Doorstep Replacement Guidelines.
               </p>

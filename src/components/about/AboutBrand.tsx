@@ -45,7 +45,7 @@ export default function AboutBrand() {
           </p>
 
           <p className={styles.body}>
-            Founded on the principle that crystals are living geological capacitors of frequency, our merchandise is never treated as mundane costume jewellery. Each bead is ethically sourced, lab-verified, and passed through ancient consecration ceremonies — sanctified with planetary beeja mantras and lunar energization.
+            Founded on the principle that crystals are living geological capacitors of frequency, our crochet items is never treated as mundane costume jewellery. Each bead is ethically sourced, lab-verified, and passed through ancient consecration ceremonies — sanctified with planetary beeja mantras and lunar energization.
           </p>
 
           <div className={styles.highlights}>

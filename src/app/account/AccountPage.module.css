@@ -1,6 +1,6 @@
 /* ==========================================================================
    Account & Profile Page - Ultra Luxury Vedic Boutique Dashboard
-   Theme: Purple #560067, Gold #D8B878, Dark Purple #390044, Radiant Gold #F3E5C8
+   Theme: Purple var(--primary), Gold var(--secondary), Dark Purple var(--primary-dark), Radiant Gold #F3E5C8
    ========================================================================== */
 
 .pageWrap {
@@ -35,14 +35,14 @@
   border-radius: 20px;
   padding: 32px 36px;
   margin-bottom: 28px;
-  color: #ffffff;
+  color: var(--surface);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 10px 30px rgba(86, 0, 103, 0.15);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--primary) 15%, transparent);
   box-sizing: border-box;
 }
 
@@ -54,7 +54,7 @@
   width: 300px;
   height: 300px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(216, 184, 120, 0.22) 0%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--secondary) 22%, transparent) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -66,7 +66,7 @@
   width: 200px;
   height: 200px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(216, 184, 120, 0.12) 0%, transparent 70%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--secondary) 12%, transparent) 0%, transparent 70%);
   pointer-events: none;
 }
 
@@ -82,7 +82,7 @@
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #7D0096 0%, #560067 100%);
+  background: linear-gradient(135deg, #7D0096 0%, var(--primary) 100%);
   border: 3px solid var(--secondary);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
   display: grid;
@@ -90,7 +90,7 @@
   font-family: var(--font-serif);
   font-weight: 800;
   font-size: 24px;
-  color: #ffffff;
+  color: var(--surface);
   flex-shrink: 0;
 }
 
@@ -109,7 +109,7 @@
 
 .heroGreeting {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.75);
+  color: color-mix(in srgb, var(--surface) 75%, transparent);
   text-transform: uppercase;
   letter-spacing: 0.1em;
   font-weight: 700;
@@ -119,8 +119,8 @@
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background: rgba(216, 184, 120, 0.2);
-  border: 1px solid rgba(216, 184, 120, 0.45);
+  background: color-mix(in srgb, var(--secondary) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--secondary) 45%, transparent);
   color: #F8E7C9;
   padding: 3px 10px;
   border-radius: 20px;
@@ -134,7 +134,7 @@
   font-size: 28px;
   font-weight: 800;
   margin: 0;
-  color: #ffffff;
+  color: var(--surface);
   line-height: 1.2;
 }
 
@@ -144,7 +144,7 @@
   gap: 16px;
   margin-top: 4px;
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.85);
+  color: color-mix(in srgb, var(--surface) 85%, transparent);
   flex-wrap: wrap;
 }
 
@@ -180,14 +180,14 @@
 
 .heroShopBtn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 18px rgba(216, 184, 120, 0.35);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--secondary) 35%, transparent);
   color: #1A0020;
 }
 
 .heroLogoutBtn {
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  color: #ffffff;
+  background: color-mix(in srgb, var(--surface) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--surface) 25%, transparent);
+  color: var(--surface);
   font-weight: 600;
   font-size: 13px;
   padding: 10px 18px;
@@ -218,10 +218,10 @@
 }
 
 .sidebar, .content {
-  background: #ffffff;
+  background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 20px;
-  box-shadow: 0 4px 24px rgba(86, 0, 103, 0.04);
+  box-shadow: 0 4px 24px color-mix(in srgb, var(--primary) 4%, transparent);
 }
 
 .sidebar {
@@ -278,19 +278,19 @@
 }
 
 .menuActive {
-  background: linear-gradient(135deg, var(--primary) 0%, #76008E 100%) !important;
-  color: #ffffff !important;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%) !important;
+  color: var(--surface) !important;
   font-weight: 700;
-  box-shadow: 0 4px 16px rgba(86, 0, 103, 0.25);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--primary) 25%, transparent);
 }
 
 .menuActive span {
-  background: rgba(255, 255, 255, 0.25) !important;
-  color: #ffffff !important;
+  background: color-mix(in srgb, var(--surface) 25%, transparent) !important;
+  color: var(--surface) !important;
 }
 
 .menuActive:hover {
-  color: #ffffff !important;
+  color: var(--surface) !important;
   transform: none !important;
 }
 
@@ -305,7 +305,7 @@
   margin: 12px 14px;
   padding: 16px;
   background: linear-gradient(135deg, #FAF5FC 0%, #FFF9F2 100%);
-  border: 1px solid rgba(216, 184, 120, 0.35);
+  border: 1px solid color-mix(in srgb, var(--secondary) 35%, transparent);
   border-radius: 14px;
   display: flex;
   flex-direction: column;
@@ -348,7 +348,7 @@
   justify-content: space-between;
   gap: 18px;
   flex-wrap: wrap;
-  background: linear-gradient(180deg, #FAF7FB 0%, #FFFFFF 100%);
+  background: linear-gradient(180deg, #FAF7FB 0%, var(--surface) 100%);
 }
 
 .contentHeader p {
@@ -388,7 +388,7 @@
   min-height: 120px;
   border: 1.5px solid var(--border);
   border-radius: 20px;
-  background: #ffffff;
+  background: var(--surface);
   color: var(--text-primary);
   text-decoration: none;
   display: flex;
@@ -398,7 +398,7 @@
   padding: 22px 24px;
   cursor: pointer;
   transition: all 0.25s ease;
-  box-shadow: 0 2px 12px rgba(86, 0, 103, 0.03);
+  box-shadow: 0 2px 12px color-mix(in srgb, var(--primary) 3%, transparent);
   position: relative;
   overflow: hidden;
   box-sizing: border-box;
@@ -407,7 +407,7 @@
 .summaryCard:hover {
   transform: translateY(-4px);
   border-color: var(--primary);
-  box-shadow: 0 10px 28px rgba(86, 0, 103, 0.12);
+  box-shadow: 0 10px 28px color-mix(in srgb, var(--primary) 12%, transparent);
 }
 
 .summaryCardIcon {
@@ -420,7 +420,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1.5px solid rgba(86, 0, 103, 0.12);
+  border: 1.5px solid color-mix(in srgb, var(--primary) 12%, transparent);
   flex-shrink: 0;
   margin: 0;
 }
@@ -470,8 +470,8 @@
   border: 1px solid var(--border);
   border-radius: 18px;
   overflow: hidden;
-  background: #ffffff;
-  box-shadow: 0 4px 18px rgba(86, 0, 103, 0.03);
+  background: var(--surface);
+  box-shadow: 0 4px 18px color-mix(in srgb, var(--primary) 3%, transparent);
 }
 
 .cardTitle {
@@ -533,7 +533,7 @@
   height: 42px;
   border-radius: 12px;
   background: #FAF5FC;
-  border: 1px solid rgba(86, 0, 103, 0.1);
+  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
   color: var(--primary);
   display: grid;
   place-items: center;
@@ -590,7 +590,7 @@
   padding: 0 16px;
   font-size: 14.5px;
   outline: none;
-  background: #ffffff;
+  background: var(--surface);
   transition: all 0.2s;
 }
 
@@ -615,7 +615,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 18px;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .addressDetailsCol {
@@ -668,13 +668,13 @@
   border: 1.5px solid var(--border);
   border-radius: 18px;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--surface);
   transition: all 0.25s ease;
 }
 
 .orderCard:hover {
-  box-shadow: 0 8px 24px rgba(86, 0, 103, 0.08);
-  border-color: rgba(86, 0, 103, 0.2);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--primary) 8%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
 .orderTop {
@@ -775,7 +775,7 @@
 .track {
   border: 1.5px solid var(--primary);
   color: var(--primary);
-  background: #ffffff;
+  background: var(--surface);
   border-radius: 24px;
   padding: 9px 20px;
   font-size: 13.5px;
@@ -790,8 +790,8 @@
 
 .track:hover {
   background: var(--primary);
-  color: #ffffff;
-  box-shadow: 0 4px 14px rgba(86, 0, 103, 0.22);
+  color: var(--surface);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 22%, transparent);
 }
 
 /* ==========================================================================
@@ -812,7 +812,7 @@
   border-radius: 18px;
   padding: 24px;
   min-height: 220px;
-  background: #ffffff;
+  background: var(--surface);
   display: flex;
   flex-direction: column;
   transition: all 0.25s ease;
@@ -820,8 +820,8 @@
 
 .addressCardDefault {
   border-color: var(--primary);
-  background: linear-gradient(180deg, #FAF4FC 0%, #FFFFFF 100%);
-  box-shadow: 0 8px 24px rgba(86, 0, 103, 0.08);
+  background: linear-gradient(180deg, #FAF4FC 0%, var(--surface) 100%);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
 .addressCard h3 {
@@ -851,7 +851,7 @@
   top: 18px;
   color: var(--primary);
   background: var(--primary-light);
-  border: 1px solid rgba(86, 0, 103, 0.15);
+  border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
   border-radius: 16px;
   padding: 5px 12px;
   font-size: 11.5px;
@@ -937,7 +937,7 @@
   padding: 0 16px;
   outline: none;
   font-size: 14.5px;
-  background: #ffffff;
+  background: var(--surface);
   transition: all 0.2s ease;
   box-sizing: border-box;
 }
@@ -984,7 +984,7 @@
 
 .cancel {
   border: 1px solid var(--border);
-  background: #ffffff;
+  background: var(--surface);
   color: var(--text-primary);
 }
 
@@ -994,13 +994,13 @@
 
 .save, .addButton {
   border: 0;
-  background: linear-gradient(135deg, var(--primary) 0%, #76008E 100%);
-  color: #ffffff;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: var(--surface);
 }
 
 .save:hover, .addButton:hover {
-  background: linear-gradient(135deg, var(--primary-dark) 0%, #560067 100%);
-  box-shadow: 0 4px 16px rgba(86, 0, 103, 0.25);
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--primary) 25%, transparent);
   transform: translateY(-1px);
 }
 
@@ -1047,20 +1047,20 @@
 .empty a, .empty button {
   border: 0;
   border-radius: 24px;
-  background: linear-gradient(135deg, var(--primary) 0%, #76008E 100%);
-  color: #fff;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: var(--surface);
   text-decoration: none;
   padding: 12px 26px;
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
   transition: all 0.2s ease;
-  box-shadow: 0 4px 14px rgba(86, 0, 103, 0.2);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
 .empty a:hover, .empty button:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(86, 0, 103, 0.3);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--primary) 30%, transparent);
 }
 
 /* ==========================================================================
@@ -1090,9 +1090,9 @@
   background: linear-gradient(
     90deg,
     rgba(245, 235, 248, 0.7) 0%,
-    rgba(255, 255, 255, 0.95) 30%,
+    color-mix(in srgb, var(--surface) 95%, transparent) 30%,
     rgba(248, 238, 222, 0.85) 50%,
-    rgba(255, 255, 255, 0.95) 70%,
+    color-mix(in srgb, var(--surface) 95%, transparent) 70%,
     rgba(245, 235, 248, 0.7) 100%
   );
   background-size: 200% 100%;
@@ -1122,8 +1122,8 @@
   );
   background-size: 200% 100%;
   animation: luxuryShimmer 2s infinite ease-in-out;
-  border: 1px solid rgba(216, 184, 120, 0.3);
-  box-shadow: 0 10px 30px rgba(86, 0, 103, 0.15);
+  border: 1px solid color-mix(in srgb, var(--secondary) 30%, transparent);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--primary) 15%, transparent);
 }
 
 .skeletonHeroLeft {
@@ -1136,8 +1136,8 @@
   width: 72px;
   height: 72px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
-  border: 2px solid rgba(216, 184, 120, 0.5);
+  background: color-mix(in srgb, var(--surface) 20%, transparent);
+  border: 2px solid color-mix(in srgb, var(--secondary) 50%, transparent);
   flex-shrink: 0;
 }
 
@@ -1151,29 +1151,29 @@
   width: 140px;
   height: 22px;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.18);
+  background: color-mix(in srgb, var(--surface) 18%, transparent);
 }
 
 .skeletonHeroTitle {
   width: 260px;
   height: 32px;
   border-radius: 8px;
-  background: rgba(255, 255, 255, 0.25);
+  background: color-mix(in srgb, var(--surface) 25%, transparent);
 }
 
 .skeletonHeroMeta {
   width: 380px;
   height: 16px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.15);
+  background: color-mix(in srgb, var(--surface) 15%, transparent);
 }
 
 .skeletonHeroBtn {
   width: 160px;
   height: 44px;
   border-radius: 24px;
-  background: rgba(216, 184, 120, 0.35);
-  border: 1px solid rgba(216, 184, 120, 0.5);
+  background: color-mix(in srgb, var(--secondary) 35%, transparent);
+  border: 1px solid color-mix(in srgb, var(--secondary) 50%, transparent);
 }
 
 /* Sidebar Skeleton Card */
@@ -1268,7 +1268,7 @@
 .skeletonMetricCard {
   height: 110px;
   border-radius: 18px;
-  border: 1.5px solid rgba(86, 0, 103, 0.08);
+  border: 1.5px solid color-mix(in srgb, var(--primary) 8%, transparent);
   padding: 20px;
   display: flex;
   align-items: center;
@@ -1305,7 +1305,7 @@
   border: 1px solid var(--border);
   border-radius: 18px;
   overflow: hidden;
-  background: #ffffff;
+  background: var(--surface);
 }
 
 .skeletonSectionCardTop {

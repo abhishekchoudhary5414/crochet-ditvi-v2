@@ -18,7 +18,7 @@ export default function NoRefundPolicy() {
       {/* 1. WHY CHOOSE THIS PRODUCT BANNER */}
       <div className={styles.whyChooseBox}>
         <h3 className={styles.whyChooseHeading}>
-          <Sparkles size={18} color="#D8B878" />
+          <Sparkles size={18} color="var(--secondary)" />
           <span>Why Choose This Product?</span>
         </h3>
         <div className={styles.featuresGrid}>
@@ -71,7 +71,7 @@ export default function NoRefundPolicy() {
             <ShieldAlert size={22} />
           </div>
           <div>
-            <span className={styles.policyEyebrow}>Sacred Merchandise Terms</span>
+            <span className={styles.policyEyebrow}>Crochet Items Terms</span>
             <h3 className={styles.policyMainTitle}>No Refund Policy</h3>
           </div>
         </div>
@@ -105,7 +105,7 @@ export default function NoRefundPolicy() {
           {/* Special Sanctification Callout */}
           <div className={styles.consecrationCallout}>
             <div className={styles.calloutTitleRow}>
-              <Sparkles size={18} color="#D8B878" />
+              <Sparkles size={18} color="var(--secondary)" />
               <h4 className={styles.calloutHeading}>
                 Why No Refund for Energy-Activated Bracelets?
               </h4>

@@ -40,10 +40,10 @@ export default function PaymentChart({ data = [] }: { data?: PaymentPoint[] }) {
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#f0e9f2" />
-              <XAxis dataKey="method" stroke="#777078" fontSize={12} />
-              <YAxis stroke="#777078" fontSize={12} tickFormatter={(v) => `₹${v}`} />
+              <XAxis dataKey="method" stroke="var(--text-secondary)" fontSize={12} />
+              <YAxis stroke="var(--text-secondary)" fontSize={12} tickFormatter={(v) => `₹${v}`} />
               <Tooltip formatter={(val: any) => formatINR(Number(val) || 0)} />
-              <Bar dataKey="amount" name="Order Value (INR)" fill="#560067" radius={[6, 6, 0, 0]} />
+              <Bar dataKey="amount" name="Order Value (INR)" fill="var(--primary)" radius={[6, 6, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         )}

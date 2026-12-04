@@ -1,9 +1,9 @@
 .footer {
-  background: linear-gradient(180deg, #3D0049 0%, #200027 100%);
-  color: #E2D9E2;
+  background: linear-gradient(180deg, var(--primary) 0%, var(--primary-dark) 100%);
+  color: var(--surface);
   padding: 70px 24px 30px;
   font-size: 13.5px;
-  border-top: 1px solid rgba(216, 184, 120, 0.35);
+  border-top: 1px solid color-mix(in srgb, var(--secondary) 35%, transparent);
   position: relative;
   overflow: hidden;
 }
@@ -46,13 +46,13 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: #FFFFFF;
+  background: var(--surface);
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 4px;
   border: 1.5px solid var(--secondary);
-  box-shadow: 0 4px 12px rgba(216, 184, 120, 0.25);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--secondary) 25%, transparent);
 }
 
 .logoImg {
@@ -71,7 +71,7 @@
   font-size: 26px;
   font-weight: 800;
   letter-spacing: 2px;
-  color: #FFFFFF;
+  color: var(--surface);
   line-height: 1.1;
 }
 
@@ -93,7 +93,7 @@
 
 .brandDesc {
   line-height: 1.65;
-  color: #C8BACB;
+  color: color-mix(in srgb, var(--surface) 82%, transparent);
   margin: 0;
   max-width: 420px;
   font-size: 13px;
@@ -101,8 +101,8 @@
 
 /* Redesigned Address & Contact Card */
 .contactCard {
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px solid rgba(216, 184, 120, 0.2);
+  background: color-mix(in srgb, var(--surface) 4%, transparent);
+  border: 1px solid color-mix(in srgb, var(--secondary) 20%, transparent);
   border-radius: 14px;
   padding: 16px 18px;
   display: flex;
@@ -140,12 +140,12 @@
 }
 
 .contactVal {
-  color: #FFFFFF;
+  color: var(--surface);
   font-weight: 600;
 }
 
 .contactLink {
-  color: #FFFFFF;
+  color: var(--surface);
   text-decoration: none;
   font-weight: 700;
   transition: color 0.2s;
@@ -175,7 +175,7 @@
   font-family: var(--font-serif);
   font-size: 16px;
   font-weight: 800;
-  color: #FFFFFF;
+  color: var(--surface);
   margin: 0 0 18px 0;
   letter-spacing: 0.5px;
   display: flex;
@@ -217,7 +217,7 @@
 }
 
 .bottomBar {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid color-mix(in srgb, var(--surface) 8%, transparent);
   padding-top: 24px;
   display: flex;
   justify-content: space-between;

@@ -818,8 +818,8 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
 
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.2rem', marginBottom: '1.2rem' }}>
             {/* Root Tier */}
-            <div style={{ background: '#FAF8FB', padding: '14px', borderRadius: '10px', border: '1px solid rgba(86, 0, 103, 0.12)' }}>
-              <strong style={{ fontSize: '13.5px', color: '#560067', display: 'block', marginBottom: '8px' }}>
+            <div style={{ background: '#FAF8FB', padding: '14px', borderRadius: '10px', border: '1px solid color-mix(in srgb, var(--primary) 12%, transparent)' }}>
+              <strong style={{ fontSize: '13.5px', color: 'var(--primary)', display: 'block', marginBottom: '8px' }}>
                 1. Root Edition
               </strong>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -846,8 +846,8 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
             </div>
 
             {/* Aura Tier */}
-            <div style={{ background: '#FAF8FB', padding: '14px', borderRadius: '10px', border: '1px solid rgba(86, 0, 103, 0.12)' }}>
-              <strong style={{ fontSize: '13.5px', color: '#560067', display: 'block', marginBottom: '8px' }}>
+            <div style={{ background: '#FAF8FB', padding: '14px', borderRadius: '10px', border: '1px solid color-mix(in srgb, var(--primary) 12%, transparent)' }}>
+              <strong style={{ fontSize: '13.5px', color: 'var(--primary)', display: 'block', marginBottom: '8px' }}>
                 2. Aura Edition
               </strong>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
@@ -874,8 +874,8 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
             </div>
 
             {/* Divine Tier */}
-            <div style={{ background: '#FAF8FB', padding: '14px', borderRadius: '10px', border: '1px solid rgba(86, 0, 103, 0.12)' }}>
-              <strong style={{ fontSize: '13.5px', color: '#560067', display: 'block', marginBottom: '8px' }}>
+            <div style={{ background: '#FAF8FB', padding: '14px', borderRadius: '10px', border: '1px solid color-mix(in srgb, var(--primary) 12%, transparent)' }}>
+              <strong style={{ fontSize: '13.5px', color: 'var(--primary)', display: 'block', marginBottom: '8px' }}>
                 3. Divine Edition
               </strong>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>

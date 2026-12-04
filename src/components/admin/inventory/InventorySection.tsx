@@ -138,7 +138,7 @@ export default function InventorySection({ onEditProduct }: InventorySectionProp
       <div className={styles.bannerHeader}>
         <div className={styles.bannerTitleArea}>
           <div className={styles.vedicTagline}>
-            <Sparkles size={13} color="#D8B878" />
+            <Sparkles size={13} color="var(--secondary)" />
             <span>Atelier Inventory Control</span>
           </div>
           <h2 className={styles.mainTitle}>Inventory & Stock Movement</h2>
@@ -257,7 +257,7 @@ export default function InventorySection({ onEditProduct }: InventorySectionProp
             <thead>
               <tr>
                 <th>Item SKU</th>
-                <th>Merchandise Item</th>
+                <th>Crochet Item</th>
                 <th>Total Stock</th>
                 <th>Sold</th>
                 <th>Available Stock</th>

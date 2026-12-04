@@ -19,7 +19,7 @@ import siteConfig from '@/data/site-config.json';
 import styles from '@/components/common/PolicyPage.module.css';
 
 export const metadata: Metadata = {
-  title: 'Privacy & Sacred Protection Policy | REHAS Sacred Merchandise',
+  title: 'Privacy & Sacred Protection Policy | Ditvi Crochet',
   description:
     'Our sacred pledge to protect patron privacy, birth details, astrological charts, and payment security under the Digital Personal Data Protection (DPDP) Act of India.',
 };

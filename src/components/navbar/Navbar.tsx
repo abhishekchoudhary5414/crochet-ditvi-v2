@@ -236,7 +236,7 @@ export default function Navbar({ cartCount = 0 }: NavbarProps) {
               />
               {isSearching && (
                 <div style={{ position: 'absolute', right: 38, display: 'flex', alignItems: 'center' }}>
-                  <CircularProgress size={16} style={{ color: '#560067' }} />
+                  <CircularProgress size={16} style={{ color: 'var(--primary)' }} />
                 </div>
               )}
               {searchQuery && (
@@ -283,7 +283,7 @@ export default function Navbar({ cartCount = 0 }: NavbarProps) {
 
               {isSearching ? (
                 <div className={styles.searchStatusBox}>
-                  <CircularProgress size={22} style={{ color: '#560067', marginBottom: 8 }} />
+                  <CircularProgress size={22} style={{ color: 'var(--primary)', marginBottom: 8 }} />
                   <p>Attuning search query with sacred catalog...</p>
                 </div>
               ) : searchResults.length > 0 ? (
@@ -402,7 +402,7 @@ export default function Navbar({ cartCount = 0 }: NavbarProps) {
                 className={styles.drawerSearchInput}
               />
               {isSearching && (
-                <CircularProgress size={14} style={{ color: '#560067', marginRight: 8 }} />
+                <CircularProgress size={14} style={{ color: 'var(--primary)', marginRight: 8 }} />
               )}
             </div>
 

@@ -6,8 +6,8 @@
 
 /* Banner Header */
 .bannerHeader {
-  background: linear-gradient(135deg, rgba(86, 0, 103, 0.06) 0%, rgba(216, 184, 120, 0.08) 100%), #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.12);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 6%, transparent) 0%, color-mix(in srgb, var(--secondary) 8%, transparent) 100%), var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
   border-radius: 16px;
   padding: 24px 28px;
   display: flex;
@@ -15,7 +15,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 20px;
-  box-shadow: 0 4px 20px rgba(86, 0, 103, 0.03);
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--primary) 3%, transparent);
 }
 
 .bannerTitleArea {
@@ -62,12 +62,12 @@
   align-items: center;
   gap: 7px;
   background: #FAF5FC;
-  border: 1.5px solid rgba(86, 0, 103, 0.2);
+  border: 1.5px solid color-mix(in srgb, var(--primary) 20%, transparent);
   border-radius: 10px;
   padding: 8px 14px;
   font-size: 13px;
   color: var(--text-primary);
-  box-shadow: 0 2px 8px rgba(86, 0, 103, 0.04);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 4%, transparent);
 }
 
 .topStockBadge span {
@@ -88,7 +88,7 @@
   background: #FAF7FB;
   padding: 4px 8px;
   border-radius: 10px;
-  border: 1px solid rgba(86, 0, 103, 0.1);
+  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .topExportLabel {
@@ -103,8 +103,8 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  background: #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.15);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
   border-radius: 6px;
   padding: 5px 10px;
   font-size: 12px;
@@ -116,7 +116,7 @@
 
 .exportBtn:hover {
   background: var(--primary);
-  color: #FFFFFF;
+  color: var(--surface);
 }
 
 .primaryBtn {
@@ -125,13 +125,13 @@
   gap: 6px;
   padding: 9px 18px;
   background: linear-gradient(135deg, var(--primary) 0%, #3D0049 100%);
-  color: #FFFFFF;
+  color: var(--surface);
   border: none;
   border-radius: 10px;
   font-weight: 700;
   font-size: 13px;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(86, 0, 103, 0.2);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 20%, transparent);
   transition: all 0.2s ease;
 }
 
@@ -148,8 +148,8 @@
 }
 
 .statCard {
-  background: #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.1);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
   border-radius: 14px;
   padding: 20px;
   display: flex;
@@ -161,7 +161,7 @@
 
 .statCard:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px rgba(86, 0, 103, 0.06);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 6%, transparent);
 }
 
 .statIconWrap {
@@ -203,11 +203,11 @@
 
 /* Form Panel */
 .formCard {
-  background: #FFFFFF;
-  border: 1.5px solid rgba(86, 0, 103, 0.2);
+  background: var(--surface);
+  border: 1.5px solid color-mix(in srgb, var(--primary) 20%, transparent);
   border-radius: 16px;
   padding: 24px;
-  box-shadow: 0 4px 20px rgba(86, 0, 103, 0.06);
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--primary) 6%, transparent);
   display: flex;
   flex-direction: column;
   gap: 18px;
@@ -225,7 +225,7 @@
 }
 
 .uploadArea {
-  border: 2px dashed rgba(86, 0, 103, 0.25);
+  border: 2px dashed color-mix(in srgb, var(--primary) 25%, transparent);
   background: #FAF7FB;
   border-radius: 12px;
   padding: 24px;
@@ -253,8 +253,8 @@
 }
 
 .controlsBar {
-  background: #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.1);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
   border-radius: 14px;
   padding: 14px 20px;
   display: flex;
@@ -269,7 +269,7 @@
   align-items: center;
   gap: 8px;
   background: #FDFBFC;
-  border: 1px solid rgba(86, 0, 103, 0.15);
+  border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
   border-radius: 10px;
   padding: 8px 14px;
   min-width: 280px;
@@ -292,8 +292,8 @@
 }
 
 .articleCard {
-  background: #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.1);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
   border-radius: 16px;
   overflow: hidden;
   display: flex;
@@ -304,7 +304,7 @@
 
 .articleCard:hover {
   transform: translateY(-3px);
-  box-shadow: 0 8px 24px rgba(86, 0, 103, 0.08);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
 .articleCover {
@@ -367,7 +367,7 @@
   flex: 1;
   background: #FAF5FC;
   color: var(--primary);
-  border: 1px solid rgba(86, 0, 103, 0.2);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
   padding: 6px 12px;
   border-radius: 8px;
   font-size: 12px;
@@ -382,7 +382,7 @@
 
 .editBtn:hover {
   background: var(--primary);
-  color: #FFFFFF;
+  color: var(--surface);
 }
 
 .delBtn {
@@ -403,5 +403,5 @@
 
 .delBtn:hover {
   background: #DC2626;
-  color: #FFFFFF;
+  color: var(--surface);
 }

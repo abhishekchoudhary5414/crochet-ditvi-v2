@@ -97,7 +97,7 @@ export default function ProductCard({
           className={styles.wishlistBtn}
           onClick={toggleWishlist}
           aria-label={isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
-          style={isWishlisted ? { color: '#E11D48', background: '#FFFFFF' } : {}}
+          style={isWishlisted ? { color: '#E11D48', background: 'var(--surface)' } : {}}
         >
           <Heart size={16} fill={isWishlisted ? '#E11D48' : 'none'} />
         </button>

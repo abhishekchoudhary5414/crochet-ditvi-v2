@@ -79,7 +79,7 @@
   top: 12px;
   right: 12px;
   background: rgba(41, 35, 41, 0.72);
-  color: #ffffff;
+  color: var(--surface);
   font-size: 0.725rem;
   font-weight: 700;
   padding: 3px 9px;
@@ -91,7 +91,7 @@
   position: absolute;
   top: 12px;
   left: 12px;
-  background: rgba(255, 255, 255, 0.9);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
   color: var(--primary);
   border: 1px solid var(--border);
   border-radius: 9999px;
@@ -109,7 +109,7 @@
 
 .zoomBtn:hover {
   background: var(--primary);
-  color: #ffffff;
+  color: var(--surface);
 }
 
 /* Lightbox Modal */
@@ -144,7 +144,7 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.92);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
   border: 1px solid var(--border);
   color: var(--primary);
   display: flex;
@@ -178,7 +178,7 @@
 
 .featureCard:hover {
   transform: translateY(-2px);
-  border-color: rgba(86, 0, 103, 0.3);
+  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
   box-shadow: var(--shadow-sm);
 }
 
@@ -228,7 +228,7 @@
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
   border: 1px solid var(--border);
   color: var(--primary);
   display: flex;
@@ -242,7 +242,7 @@
 
 .sliderArrow:hover {
   background: var(--primary);
-  color: #ffffff;
+  color: var(--surface);
 }
 
 .sliderPrev {
@@ -261,7 +261,7 @@
   display: flex;
   gap: 6px;
   z-index: 5;
-  background: rgba(255, 255, 255, 0.85);
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
   padding: 5px 10px;
   border-radius: 9999px;
 }
@@ -476,7 +476,7 @@
 .tierCardActive {
   background: var(--primary-light);
   border-color: var(--primary);
-  box-shadow: 0 4px 12px rgba(86, 0, 103, 0.12);
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 12%, transparent);
 }
 
 .tierName {
@@ -506,7 +506,7 @@
 
 .ritualCardActive {
   background: #f5e2bc;
-  box-shadow: 0 4px 14px rgba(216, 184, 120, 0.3);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--secondary) 30%, transparent);
 }
 
 .ritualCheckbox {
@@ -566,7 +566,7 @@
 
 .sizeBtnActive {
   background: var(--primary);
-  color: #ffffff;
+  color: var(--surface);
   border-color: var(--primary);
 }
 
@@ -612,7 +612,7 @@
   flex: 1;
   min-width: 200px;
   background: linear-gradient(135deg, var(--primary), var(--primary-dark));
-  color: #ffffff;
+  color: var(--surface);
   border: none;
   border-radius: var(--radius-sm);
   padding: 0.85rem 1.5rem;
@@ -623,13 +623,13 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  box-shadow: 0 6px 18px rgba(86, 0, 103, 0.25);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--primary) 25%, transparent);
   transition: all 0.2s;
 }
 
 .buyBtn:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 8px 22px rgba(86, 0, 103, 0.35);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--primary) 35%, transparent);
 }
 
 .buyBtn:disabled {
@@ -737,7 +737,7 @@
 .pinCheckBtn {
   background: var(--primary-light);
   color: var(--primary);
-  border: 1px solid rgba(86, 0, 103, 0.2);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
   border-radius: 6px;
   padding: 0 1rem;
   font-size: 0.8rem;

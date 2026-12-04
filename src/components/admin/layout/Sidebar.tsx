@@ -172,7 +172,7 @@ export default function Sidebar({
             {!collapsed && (
               <div className={styles.brandInfo}>
                 <span className={styles.brandName}>REHAS</span>
-                <span className={styles.brandRole}>Merchandise Admin</span>
+                <span className={styles.brandRole}>Ditvi Crochet Admin</span>
               </div>
             )}
           </Link>

@@ -54,12 +54,12 @@ export async function GET() {
 
     // 2. Order Fulfillment Status Series (Real Data)
     const statusColors: Record<string, string> = {
-      DELIVERED: '#218838',
-      SHIPPED: '#560067',
-      PROCESSING: '#D8B878',
-      PENDING: '#E6A23C',
-      CANCELLED: '#DC3545',
-      CONFIRMED: '#2878C7',
+      DELIVERED: 'var(--success)',
+      SHIPPED: 'var(--primary)',
+      PROCESSING: 'var(--secondary)',
+      PENDING: 'var(--warning)',
+      CANCELLED: 'var(--danger)',
+      CONFIRMED: 'var(--info)',
     };
     const statusCounts: Record<string, number> = {};
     for (const o of orders) {
@@ -69,7 +69,7 @@ export async function GET() {
     const orderStatusSeries = Object.entries(statusCounts).map(([name, value]) => ({
       name: name.charAt(0) + name.slice(1).toLowerCase(),
       value,
-      color: statusColors[name] || '#777078',
+      color: statusColors[name] || 'var(--text-secondary)',
     }));
 
     // 3. Payment Method Breakdown (Real Data)

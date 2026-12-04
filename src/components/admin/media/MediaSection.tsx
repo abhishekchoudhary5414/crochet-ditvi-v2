@@ -107,7 +107,7 @@ export default function MediaSection() {
               gap: '6px',
               padding: '9px 16px',
               background: '#FAF7FB',
-              border: '1px solid rgba(86, 0, 103, 0.2)',
+              border: '1px solid color-mix(in srgb, var(--primary) 20%, transparent)',
               borderRadius: '10px',
               color: 'var(--primary)',
               fontWeight: 700,
@@ -130,11 +130,11 @@ export default function MediaSection() {
               background: 'linear-gradient(135deg, var(--primary) 0%, #3D0049 100%)',
               border: 'none',
               borderRadius: '10px',
-              color: '#FFFFFF',
+              color: 'var(--surface)',
               fontWeight: 700,
               fontSize: '13px',
               textDecoration: 'none',
-              boxShadow: '0 4px 14px rgba(86, 0, 103, 0.2)',
+              boxShadow: '0 4px 14px color-mix(in srgb, var(--primary) 20%, transparent)',
             }}
           >
             <OpenInNewIcon fontSize="small" />
@@ -199,7 +199,7 @@ export default function MediaSection() {
           <SearchIcon fontSize="small" style={{ color: 'var(--text-secondary)' }} />
           <input
             type="text"
-            placeholder="Search merchandise media by title or SKU..."
+            placeholder="Search crochet items media by title or SKU..."
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
@@ -219,7 +219,7 @@ export default function MediaSection() {
             style={{
               padding: '6px 12px',
               borderRadius: '8px',
-              border: '1px solid rgba(86, 0, 103, 0.2)',
+              border: '1px solid color-mix(in srgb, var(--primary) 20%, transparent)',
               background: '#FAF7FB',
               color: 'var(--primary)',
               fontSize: '12px',
@@ -235,7 +235,7 @@ export default function MediaSection() {
             style={{
               padding: '6px 12px',
               borderRadius: '8px',
-              border: '1px solid rgba(86, 0, 103, 0.2)',
+              border: '1px solid color-mix(in srgb, var(--primary) 20%, transparent)',
               background: '#FAF7FB',
               color: 'var(--primary)',
               fontSize: '12px',
@@ -250,7 +250,7 @@ export default function MediaSection() {
 
       {/* 4. Media Asset Cards Grid */}
       {paginatedFiles.length === 0 ? (
-        <div style={{ textAlign: 'center', padding: '3rem', background: '#FFFFFF', borderRadius: '14px', border: '1px solid rgba(86, 0, 103, 0.1)' }}>
+        <div style={{ textAlign: 'center', padding: '3rem', background: 'var(--surface)', borderRadius: '14px', border: '1px solid color-mix(in srgb, var(--primary) 10%, transparent)' }}>
           <CloudQueueIcon fontSize="large" style={{ opacity: 0.3, marginBottom: '0.5rem', color: 'var(--primary)' }} />
           <p style={{ color: 'var(--text-secondary)', margin: 0 }}>No media files matching search filter.</p>
         </div>

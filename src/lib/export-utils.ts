@@ -22,7 +22,7 @@ export function exportToCSV(filename: string, headers: string[], rows: (string |
 
 export function exportToXLSX(filename: string, headers: string[], rows: (string | number)[][]) {
   // Generate HTML Excel table format (.xls/.xlsx compatible, natively opened by Microsoft Excel)
-  const headerHtml = headers.map((h) => `<th style="background-color:#560067;color:#ffffff;font-weight:bold;border:1px solid #ddd;padding:8px;">${escapeHtml(h)}</th>`).join('');
+  const headerHtml = headers.map((h) => `<th style="background-color:var(--primary);color:var(--surface);font-weight:bold;border:1px solid #ddd;padding:8px;">${escapeHtml(h)}</th>`).join('');
   const rowsHtml = rows
     .map(
       (r) =>

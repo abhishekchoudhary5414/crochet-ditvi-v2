@@ -158,7 +158,7 @@
 
 .confirmBtn {
   background: var(--primary);
-  color: #ffffff;
+  color: var(--surface);
   border: none;
   border-radius: var(--radius-sm);
   padding: 0.55rem 1.2rem;

@@ -6,8 +6,8 @@
 
 /* Banner / Header */
 .bannerHeader {
-  background: linear-gradient(135deg, rgba(86, 0, 103, 0.06) 0%, rgba(216, 184, 120, 0.08) 100%), #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.12);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 6%, transparent) 0%, color-mix(in srgb, var(--secondary) 8%, transparent) 100%), var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
   border-radius: 16px;
   padding: 24px 28px;
   display: flex;
@@ -15,7 +15,7 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 20px;
-  box-shadow: 0 4px 20px rgba(86, 0, 103, 0.03);
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--primary) 3%, transparent);
 }
 
 .bannerTitleArea {
@@ -61,8 +61,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  background: #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.15);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
   border-radius: 10px;
   padding: 9px 16px;
   min-width: 260px;
@@ -72,7 +72,7 @@
 
 .searchWrap:focus-within {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(86, 0, 103, 0.08);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 8%, transparent);
 }
 
 .searchInput {
@@ -86,8 +86,8 @@
 
 .statusFilterSelect {
   padding: 9px 14px;
-  background: #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.15);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
   border-radius: 10px;
   font-size: 13px;
   color: var(--text-primary);
@@ -105,20 +105,20 @@
   align-items: center;
   gap: 8px;
   background: linear-gradient(135deg, var(--primary) 0%, #700086 100%);
-  color: #FFFFFF;
+  color: var(--surface);
   border: none;
   border-radius: 10px;
   padding: 10px 18px;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(86, 0, 103, 0.2);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 20%, transparent);
   transition: all 0.2s ease;
 }
 
 .refreshButton:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(86, 0, 103, 0.3);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--primary) 30%, transparent);
   background: linear-gradient(135deg, #440052 0%, #5B006D 100%);
 }
 
@@ -135,8 +135,8 @@
 }
 
 .summaryPillCard {
-  background: #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.08);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 8%, transparent);
   border-radius: 14px;
   padding: 16px 20px;
   display: flex;
@@ -177,10 +177,10 @@
 
 /* Directory Table Card */
 .tableCard {
-  background: #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.1);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
   border-radius: 16px;
-  box-shadow: 0 4px 20px rgba(86, 0, 103, 0.03);
+  box-shadow: 0 4px 20px color-mix(in srgb, var(--primary) 3%, transparent);
   overflow: hidden;
 }
 
@@ -198,7 +198,7 @@
 
 .directoryTable thead tr {
   background: #FAF7FB;
-  border-bottom: 2px solid rgba(86, 0, 103, 0.1);
+  border-bottom: 2px solid color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .directoryTable th {
@@ -213,7 +213,7 @@
 
 .directoryTable td {
   padding: 16px 18px;
-  border-bottom: 1px solid rgba(86, 0, 103, 0.06);
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 6%, transparent);
   vertical-align: middle;
 }
 
@@ -240,7 +240,7 @@
   background: #FAF5FC;
   padding: 3px 8px;
   border-radius: 6px;
-  border: 1px solid rgba(86, 0, 103, 0.12);
+  border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
   width: fit-content;
 }
 
@@ -260,7 +260,7 @@
   height: 36px;
   border-radius: 50%;
   background: linear-gradient(135deg, var(--primary) 0%, #7B0E94 100%);
-  color: #FFFFFF;
+  color: var(--surface);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -344,8 +344,8 @@
 .fulfillmentSelect {
   padding: 6px 10px;
   border-radius: 8px;
-  border: 1px solid rgba(86, 0, 103, 0.18);
-  background: #FFFFFF;
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
+  background: var(--surface);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
@@ -356,7 +356,7 @@
 
 .fulfillmentSelect:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px rgba(86, 0, 103, 0.1);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .refundBtn {
@@ -381,7 +381,7 @@
 
 /* Skeleton Shimmer */
 .skeletonShimmer {
-  background: linear-gradient(90deg, #F5EDF8 0%, #FFFFFF 50%, #F5EDF8 100%);
+  background: linear-gradient(90deg, #F5EDF8 0%, var(--surface) 50%, #F5EDF8 100%);
   background-size: 200% 100%;
   animation: skeletonFlow 1.6s infinite ease-in-out;
   border-radius: 6px;
@@ -457,7 +457,7 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  border: 1px solid rgba(86, 0, 103, 0.16);
+  border: 1px solid color-mix(in srgb, var(--primary) 16%, transparent);
   background: #FAF7FB;
   color: var(--primary);
   display: inline-flex;
@@ -469,7 +469,7 @@
 
 .iconActionBtn:hover {
   background: var(--primary);
-  color: #FFFFFF;
+  color: var(--surface);
   border-color: var(--primary);
   transform: translateY(-1px);
 }
@@ -478,7 +478,7 @@
   width: 32px;
   height: 32px;
   border-radius: 8px;
-  border: 1px solid rgba(216, 184, 120, 0.55);
+  border: 1px solid color-mix(in srgb, var(--secondary) 55%, transparent);
   background: #FFFBEB;
   color: #92400E;
   display: inline-flex;
@@ -490,7 +490,7 @@
 
 .receiptActionBtn:hover {
   background: #D97706;
-  color: #FFFFFF;
+  color: var(--surface);
   border-color: #D97706;
   transform: translateY(-1px);
 }
@@ -512,9 +512,9 @@
   width: 100%;
   max-width: 720px;
   max-height: 90vh;
-  background: #FFFFFF;
+  background: var(--surface);
   border-radius: 18px;
-  border: 1px solid rgba(86, 0, 103, 0.14);
+  border: 1px solid color-mix(in srgb, var(--primary) 14%, transparent);
   box-shadow: 0 24px 60px rgba(32, 0, 40, 0.25);
   display: flex;
   flex-direction: column;
@@ -523,8 +523,8 @@
 
 .modalHeader {
   padding: 18px 24px;
-  background: linear-gradient(135deg, #FAF5FC 0%, #FFFFFF 100%);
-  border-bottom: 1px solid rgba(86, 0, 103, 0.1);
+  background: linear-gradient(135deg, #FAF5FC 0%, var(--surface) 100%);
+  border-bottom: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -555,8 +555,8 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 1px solid rgba(86, 0, 103, 0.15);
-  background: #FFFFFF;
+  border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
+  background: var(--surface);
   color: var(--text-secondary);
   display: inline-flex;
   align-items: center;
@@ -600,7 +600,7 @@
   gap: 14px;
   padding: 12px 14px;
   background: #FAF7FB;
-  border: 1px solid rgba(86, 0, 103, 0.1);
+  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
   border-radius: 12px;
 }
 
@@ -609,8 +609,8 @@
   height: 56px;
   border-radius: 10px;
   object-fit: cover;
-  border: 1px solid rgba(86, 0, 103, 0.12);
-  background: #FFFFFF;
+  border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
+  background: var(--surface);
   flex-shrink: 0;
 }
 
@@ -669,8 +669,8 @@
 
 .detailBox {
   padding: 14px 16px;
-  background: #FFFFFF;
-  border: 1px solid rgba(86, 0, 103, 0.1);
+  background: var(--surface);
+  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
   border-radius: 12px;
   display: flex;
   flex-direction: column;
@@ -696,7 +696,7 @@
   align-items: center;
   padding-top: 8px;
   margin-top: 4px;
-  border-top: 1px dashed rgba(86, 0, 103, 0.2);
+  border-top: 1px dashed color-mix(in srgb, var(--primary) 20%, transparent);
   font-size: 15px;
   font-weight: 800;
   color: var(--primary);
@@ -706,7 +706,7 @@
 .labelSheet {
   border: 2px solid #111827;
   border-radius: 10px;
-  background: #FFFFFF;
+  background: var(--surface);
   color: #111827;
   overflow: hidden;
 }
@@ -733,7 +733,7 @@
   border-radius: 50%;
   object-fit: contain;
   border: 1px solid #D1D5DB;
-  background: #FFFFFF;
+  background: var(--surface);
 }
 
 .labelBrandName {
@@ -777,7 +777,7 @@
   text-transform: uppercase;
   border: 1.5px solid #111827;
   background: #111827;
-  color: #FFFFFF;
+  color: var(--surface);
 }
 
 .labelAddressGrid {
@@ -894,7 +894,7 @@
 .modalFooter {
   padding: 14px 24px;
   background: #FAF7FB;
-  border-top: 1px solid rgba(86, 0, 103, 0.1);
+  border-top: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
   display: flex;
   justify-content: flex-end;
   gap: 10px;
@@ -906,13 +906,13 @@
   gap: 8px;
   padding: 10px 20px;
   background: linear-gradient(135deg, var(--primary) 0%, #700086 100%);
-  color: #FFFFFF;
+  color: var(--surface);
   border: none;
   border-radius: 10px;
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 4px 14px rgba(86, 0, 103, 0.2);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
 .printBtn:hover {
@@ -921,9 +921,9 @@
 
 .secondaryBtn {
   padding: 10px 18px;
-  background: #FFFFFF;
+  background: var(--surface);
   color: var(--text-primary);
-  border: 1px solid rgba(86, 0, 103, 0.18);
+  border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
   border-radius: 10px;
   font-size: 13px;
   font-weight: 600;

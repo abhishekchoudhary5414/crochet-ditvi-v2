@@ -251,10 +251,10 @@ export default function CartPage() {
               Your REHAS Cart is Empty
             </h2>
             <p style={{ color: 'var(--text-secondary)', margin: 0, maxWidth: '380px', fontSize: '0.9rem' }}>
-              Explore energized crystal bracelets, Rudraksha, and sacred merchandise crafted for harmony.
+              Explore energized crystal bracelets, Rudraksha, and crochet items crafted for harmony.
             </p>
             <Link href="/shop" className={styles.shopBtn}>
-              Explore Sacred Merchandise
+              Explore Crochet Items
             </Link>
           </div>
         ) : (

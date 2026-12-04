@@ -428,7 +428,7 @@ export default function ProductDetailClient({
                   <span 
                     style={{
                       background: '#DC2626',
-                      color: '#FFFFFF',
+                      color: 'var(--surface)',
                       fontSize: '11px',
                       fontWeight: 700,
                       padding: '2px 8px',
@@ -591,7 +591,7 @@ export default function ProductDetailClient({
           {actionFeedback && <div className={styles.actionFeedback}>{actionFeedback}</div>}
 
           {/* Free Delivery Banner (Configured by Admin Store Settings) */}
-          <div className={styles.pinBox} style={{ background: 'var(--primary-light)', borderColor: 'rgba(86, 0, 103, 0.18)' }}>
+          <div className={styles.pinBox} style={{ background: 'var(--primary-light)', borderColor: 'color-mix(in srgb, var(--primary) 18%, transparent)' }}>
             <span style={{ fontSize: '0.85rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--primary)' }}>
               <Truck size={17} />
               {freeShippingThreshold > 0
@@ -765,10 +765,10 @@ export default function ProductDetailClient({
 
         {/* 7. YOU MAY ALSO LIKE (Explore Other Premium Products In The Same Category) */}
         {relatedProducts && relatedProducts.length > 0 && (
-          <section style={{ marginTop: '48px', paddingTop: '32px', borderTop: '1px solid rgba(86, 0, 103, 0.1)' }}>
+          <section style={{ marginTop: '48px', paddingTop: '32px', borderTop: '1px solid color-mix(in srgb, var(--primary) 10%, transparent)' }}>
             <div style={{ marginBottom: '24px' }}>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', color: 'var(--secondary)' }}>
-                <Sparkles size={13} color="#D8B878" />
+                <Sparkles size={13} color="var(--secondary)" />
                 <span>Sacred Category Recommendations</span>
               </div>
               <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '26px', fontWeight: 800, color: 'var(--primary)', margin: '4px 0 6px 0' }}>
