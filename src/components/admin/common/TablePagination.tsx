@@ -1,7 +1,15 @@
 'use client';
 
-import React from 'react';
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, FileSpreadsheet, Download } from 'lucide-react';
+import { memo, useCallback, useId, useMemo } from 'react';
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
+  Download,
+  FileSpreadsheet,
+} from 'lucide-react';
 import styles from './TablePagination.module.css';
 
 interface TablePaginationProps {
@@ -14,7 +22,55 @@ interface TablePaginationProps {
   onExportXLSX?: () => void;
 }
 
-export default function TablePagination({
+/* Hoisted: created once. */
+const PAGE_SIZES = [10, 20, 50, 100] as const;
+const ICON = 16;
+
+/** Page numbers with gaps, e.g. 1 … 4 5 6 … 20 (all pages when there are 7 or fewer). */
+function getPageItems(current: number, total: number): (number | 'gap')[] {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+
+  const left = Math.max(2, current - 1);
+  const right = Math.min(total - 1, current + 1);
+  const items: (number | 'gap')[] = [1];
+
+  if (left > 2) items.push('gap');
+  for (let i = left; i <= right; i++) items.push(i);
+  if (right < total - 1) items.push('gap');
+  items.push(total);
+
+  return items;
+}
+
+/* Memoized so unchanged arrows don't re-render when the page changes. */
+const ArrowButton = memo(function ArrowButton({
+  label,
+  disabled,
+  hideOnPhone,
+  onClick,
+  children,
+}: {
+  label: string;
+  disabled: boolean;
+  hideOnPhone?: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
+  return (
+    <button
+      type="button"
+      disabled={disabled}
+      onClick={onClick}
+      className={`${styles.navArrow} ${hideOnPhone ? styles.hideOnPhone : ''}`}
+      title={label}
+      aria-label={label}
+    >
+      {children}
+    </button>
+  );
+});
+
+function TablePagination({
   totalItems,
   currentPage,
   pageSize,
@@ -23,116 +79,151 @@ export default function TablePagination({
   onExportCSV,
   onExportXLSX,
 }: TablePaginationProps) {
-  const isAll = pageSize === 'all';
-  const numericSize = isAll ? totalItems : pageSize;
-  const totalPages = isAll || totalItems === 0 ? 1 : Math.ceil(totalItems / (pageSize as number));
+  const selectId = useId();
 
-  const startItem = totalItems === 0 ? 0 : isAll ? 1 : (currentPage - 1) * (pageSize as number) + 1;
-  const endItem = isAll ? totalItems : Math.min(currentPage * (pageSize as number), totalItems);
+  const isAll = pageSize === 'all';
+  const size = isAll ? Math.max(totalItems, 1) : pageSize;
+  const totalPages = isAll || totalItems === 0 ? 1 : Math.ceil(totalItems / size);
+  /* Never show a page that doesn't exist, even if the parent is a render behind. */
+  const page = Math.min(Math.max(currentPage, 1), totalPages);
+
+  const startItem = totalItems === 0 ? 0 : isAll ? 1 : (page - 1) * size + 1;
+  const endItem = isAll ? totalItems : Math.min(page * size, totalItems);
+  const showPager = !isAll && totalPages > 1;
+
+  const pageItems = useMemo(() => getPageItems(page, totalPages), [page, totalPages]);
+
+  const handleSizeChange = useCallback(
+    (e: React.ChangeEvent<HTMLSelectElement>) => {
+      const v = e.target.value;
+      onPageSizeChange(v === 'all' ? 'all' : parseInt(v, 10));
+      onPageChange(1);
+    },
+    [onPageSizeChange, onPageChange],
+  );
+
+  const goFirst = useCallback(() => onPageChange(1), [onPageChange]);
+  const goPrev = useCallback(() => onPageChange(page - 1), [onPageChange, page]);
+  const goNext = useCallback(() => onPageChange(page + 1), [onPageChange, page]);
+  const goLast = useCallback(() => onPageChange(totalPages), [onPageChange, totalPages]);
 
   return (
     <div className={styles.paginationContainer}>
-      {/* Left: Export Buttons */}
-      <div className={styles.exportControls}>
-        <span className={styles.exportLabel}>Export:</span>
-        {onExportCSV && (
-          <button
-            type="button"
-            onClick={onExportCSV}
-            className={styles.exportBtn}
-            title="Download CSV Spreadsheet"
-          >
-            <Download size={13} />
-            <span>CSV</span>
-          </button>
-        )}
-        {onExportXLSX && (
-          <button
-            type="button"
-            onClick={onExportXLSX}
-            className={`${styles.exportBtn} ${styles.exportXlsx}`}
-            title="Download Microsoft Excel (XLSX) File"
-          >
-            <FileSpreadsheet size={13} />
-            <span>Excel (XLSX)</span>
-          </button>
-        )}
-      </div>
+      {/* Yarn progress: how far along the list you are (native element, no inline styles) */}
+      {showPager && (
+        <progress
+          className={styles.progress}
+          max={totalPages}
+          value={page}
+          aria-label={`Page ${page} of ${totalPages}`}
+        />
+      )}
 
-      {/* Right: Items per page & Page Navigation */}
+      {/* Export */}
+      {(onExportCSV || onExportXLSX) && (
+        <div className={styles.exportControls}>
+          <span className={styles.exportLabel}>Save list</span>
+          {onExportCSV && (
+            <button
+              type="button"
+              onClick={onExportCSV}
+              className={styles.exportBtn}
+              title="Download as CSV"
+            >
+              <Download size={14} aria-hidden="true" />
+              <span>CSV</span>
+            </button>
+          )}
+          {onExportXLSX && (
+            <button
+              type="button"
+              onClick={onExportXLSX}
+              className={`${styles.exportBtn} ${styles.exportXlsx}`}
+              title="Download as Excel (XLSX)"
+            >
+              <FileSpreadsheet size={14} aria-hidden="true" />
+              <span>Excel</span>
+            </button>
+          )}
+        </div>
+      )}
+
+      {/* Page size, range and navigation */}
       <div className={styles.navControls}>
-        {/* Page Size Selector */}
         <div className={styles.pageSizeWrap}>
-          <span className={styles.pageSizeLabel}>Rows per page:</span>
-          <select
-            value={pageSize}
-            onChange={(e) => {
-              const val = e.target.value === 'all' ? 'all' : parseInt(e.target.value, 10);
-              onPageSizeChange(val);
-              onPageChange(1);
-            }}
-            className={styles.pageSizeSelect}
-          >
-            <option value={10}>10</option>
-            <option value={20}>20</option>
-            <option value={50}>50</option>
-            <option value={100}>100</option>
-            <option value="all">All ({totalItems})</option>
-          </select>
+          <label htmlFor={selectId} className={styles.pageSizeLabel}>
+            Show
+          </label>
+          <div className={styles.selectWrap}>
+            <select
+              id={selectId}
+              value={pageSize}
+              onChange={handleSizeChange}
+              className={styles.pageSizeSelect}
+            >
+              {PAGE_SIZES.map((n) => (
+                <option key={n} value={n}>
+                  {n}
+                </option>
+              ))}
+              <option value="all">All ({totalItems})</option>
+            </select>
+            <ChevronDown size={14} className={styles.selectIcon} aria-hidden="true" />
+          </div>
         </div>
 
-        {/* Counter Info */}
-        <span className={styles.rangeInfo}>
-          {totalItems === 0 ? '0 of 0' : `${startItem}–${endItem} of ${totalItems}`}
+        <span className={styles.rangeInfo} aria-live="polite">
+          {totalItems === 0 ? 'Nothing stitched yet' : `${startItem}–${endItem} of ${totalItems}`}
         </span>
 
-        {/* Navigation Buttons */}
-        {!isAll && totalPages > 1 && (
-          <div className={styles.pageButtons}>
-            <button
-              type="button"
-              disabled={currentPage <= 1}
-              onClick={() => onPageChange(1)}
-              className={styles.navArrow}
-              title="First Page"
-            >
-              <ChevronsLeft size={15} />
-            </button>
-            <button
-              type="button"
-              disabled={currentPage <= 1}
-              onClick={() => onPageChange(currentPage - 1)}
-              className={styles.navArrow}
-              title="Previous Page"
-            >
-              <ChevronLeft size={15} />
-            </button>
+        {showPager && (
+          <nav className={styles.pageButtons} aria-label="Pagination">
+            <ArrowButton label="First page" disabled={page <= 1} onClick={goFirst} hideOnPhone>
+              <ChevronsLeft size={ICON} aria-hidden="true" />
+            </ArrowButton>
+            <ArrowButton label="Previous page" disabled={page <= 1} onClick={goPrev}>
+              <ChevronLeft size={ICON} aria-hidden="true" />
+            </ArrowButton>
 
-            <span className={styles.pageNum}>
-              {currentPage} / {totalPages}
+            {/* Tablet and up: numbered pages */}
+            <ul className={styles.pageList}>
+              {pageItems.map((item, idx) =>
+                item === 'gap' ? (
+                  <li key={`gap-${idx}`} className={styles.gap} aria-hidden="true">
+                    …
+                  </li>
+                ) : (
+                  <li key={item}>
+                    <button
+                      type="button"
+                      onClick={() => onPageChange(item)}
+                      className={`${styles.pageBtn} ${item === page ? styles.pageBtnActive : ''}`}
+                      aria-label={`Page ${item}`}
+                      aria-current={item === page ? 'page' : undefined}
+                    >
+                      {item}
+                    </button>
+                  </li>
+                ),
+              )}
+            </ul>
+
+            {/* Phones: compact counter */}
+            <span className={styles.pageCompact}>
+              {page} / {totalPages}
             </span>
 
-            <button
-              type="button"
-              disabled={currentPage >= totalPages}
-              onClick={() => onPageChange(currentPage + 1)}
-              className={styles.navArrow}
-              title="Next Page"
-            >
-              <ChevronRight size={15} />
-            </button>
-            <button
-              type="button"
-              disabled={currentPage >= totalPages}
-              onClick={() => onPageChange(totalPages)}
-              className={styles.navArrow}
-              title="Last Page"
-            >
-              <ChevronsRight size={15} />
-            </button>
-          </div>
+            <ArrowButton label="Next page" disabled={page >= totalPages} onClick={goNext}>
+              <ChevronRight size={ICON} aria-hidden="true" />
+            </ArrowButton>
+            <ArrowButton label="Last page" disabled={page >= totalPages} onClick={goLast} hideOnPhone>
+              <ChevronsRight size={ICON} aria-hidden="true" />
+            </ArrowButton>
+          </nav>
         )}
       </div>
     </div>
   );
 }
+
+export default memo(TablePagination);

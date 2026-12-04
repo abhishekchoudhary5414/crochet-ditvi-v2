@@ -1,120 +1,172 @@
 'use client';
 
-import React from 'react';
+import { memo } from 'react';
+import { Loader } from 'lucide-react';
 import styles from './SectionSkeleton.module.css';
 
+type Variant = 'overview' | 'table' | 'form' | 'cards';
+
 interface SectionSkeletonProps {
-  variant?: 'overview' | 'table' | 'form' | 'cards';
+  variant?: Variant;
 }
 
-export default function SectionSkeleton({ variant = 'table' }: SectionSkeletonProps) {
-  if (variant === 'overview') {
-    return (
-      <div className={styles.stack} aria-busy="true" aria-label="Loading dashboard overview">
-        {/* Welcome Banner Skeleton */}
-        <div className={styles.card} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '1rem' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', flex: 1, minWidth: '200px' }}>
-            <div className={styles.bone} style={{ height: '28px', width: '240px' }} />
-            <div className={styles.bone} style={{ height: '16px', width: '320px', maxWidth: '100%' }} />
-          </div>
-          <div style={{ display: 'flex', gap: '0.75rem' }}>
-            <div className={styles.bone} style={{ height: '38px', width: '140px' }} />
-            <div className={styles.bone} style={{ height: '38px', width: '130px' }} />
-          </div>
-        </div>
+/* Module-level constants: allocated once, never rebuilt on render. */
+const KPI_ITEMS = [0, 1, 2, 3] as const;
+const CHART_ITEMS = [0, 1] as const;
+const FORM_FIELDS = [0, 1, 2, 3, 4, 5] as const;
+const LIST_ITEMS = [0, 1, 2, 3] as const;
+const TABLE_ROWS = [0, 1, 2, 3, 4] as const;
 
-        {/* 4 KPI Cards Skeleton */}
-        <div className={styles.kpiGrid}>
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className={styles.kpiCard}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', flex: 1 }}>
-                <div className={styles.bone} style={{ height: '12px', width: '90px' }} />
-                <div className={styles.bone} style={{ height: '26px', width: '110px' }} />
-                <div className={styles.bone} style={{ height: '12px', width: '130px' }} />
-              </div>
-              <div className={styles.bone} style={{ height: '48px', width: '48px' }} />
-            </div>
-          ))}
-        </div>
+const COPY: Record<Variant, { label: string; text: string }> = {
+  overview: { label: 'Loading studio overview', text: 'Winding up your studio overview…' },
+  table: { label: 'Loading crochet listings', text: 'Counting stitches…' },
+  form: { label: 'Loading form', text: 'Threading the hook…' },
+  cards: { label: 'Loading yarn collection', text: 'Sorting yarn colors…' },
+};
 
-        {/* 2 Chart Cards Skeleton */}
-        <div className={styles.chartGrid}>
-          {[0, 1].map((i) => (
-            <div key={i} className={styles.card}>
-              <div className={styles.bone} style={{ height: '20px', width: '180px', marginBottom: '0.5rem' }} />
-              <div className={styles.bone} style={{ height: '12px', width: '220px', marginBottom: '1.25rem' }} />
-              <div className={styles.bone} style={{ height: '240px', width: '100%' }} />
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
+/* Builds "bone + modifier" class names. */
+const bone = (modifier: string) => `${styles.bone} ${styles[modifier]}`;
 
-  if (variant === 'form') {
-    return (
-      <div className={styles.card} aria-busy="true" aria-label="Loading form section">
-        <div className={styles.tableHeader}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-            <div className={styles.bone} style={{ height: '24px', width: '210px' }} />
-            <div className={styles.bone} style={{ height: '14px', width: '280px' }} />
-          </div>
-          <div className={styles.bone} style={{ height: '36px', width: '120px' }} />
-        </div>
-
-        <div className={styles.formGrid}>
-          {[0, 1, 2, 3, 4, 5].map((i) => (
-            <div key={i} style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem' }}>
-              <div className={styles.bone} style={{ height: '14px', width: '110px' }} />
-              <div className={styles.bone} style={{ height: '40px', width: '100%' }} />
-            </div>
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  if (variant === 'cards') {
-    return (
-      <div className={styles.card} aria-busy="true" aria-label="Loading content section">
-        <div className={styles.tableHeader}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-            <div className={styles.bone} style={{ height: '24px', width: '200px' }} />
-            <div className={styles.bone} style={{ height: '14px', width: '270px' }} />
-          </div>
-          <div className={styles.bone} style={{ height: '36px', width: '130px' }} />
-        </div>
-
-        <div className={styles.stack} style={{ gap: '0.85rem' }}>
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className={styles.bone} style={{ height: '72px', width: '100%' }} />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  // Default: 'table'
+function Status({ text }: { text: string }) {
   return (
-    <div className={styles.card} aria-busy="true" aria-label="Loading table section">
-      <div className={styles.tableHeader}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '0.4rem' }}>
-          <div className={styles.bone} style={{ height: '24px', width: '220px' }} />
-          <div className={styles.bone} style={{ height: '14px', width: '300px' }} />
+    <p className={styles.status}>
+      <Loader size={14} className={styles.spin} aria-hidden="true" />
+      {text}
+    </p>
+  );
+}
+
+function SectionHeader() {
+  return (
+    <div className={styles.header}>
+      <div className={styles.headerText}>
+        <div className={bone('headingBone')} />
+        <div className={bone('subBone')} />
+      </div>
+      <div className={bone('btnBone')} />
+    </div>
+  );
+}
+
+function OverviewSkeleton() {
+  return (
+    <div className={styles.stack}>
+      {/* Welcome banner */}
+      <div className={`${styles.card} ${styles.banner}`}>
+        <div className={bone('avatarBone')} />
+        <div className={styles.bannerText}>
+          <div className={bone('bannerTitleBone')} />
+          <div className={bone('bannerSubBone')} />
         </div>
-        <div className={styles.bone} style={{ height: '38px', width: '135px' }} />
+        <div className={styles.bannerActions}>
+          <div className={bone('btnBone')} />
+          <div className={bone('btnBoneSm')} />
+        </div>
       </div>
 
-      <div className={styles.tableRows}>
-        {[0, 1, 2, 3, 4].map((row) => (
-          <div key={row} className={styles.tableRow}>
-            <div className={styles.bone} style={{ height: '18px', width: '80%' }} />
-            <div className={styles.bone} style={{ height: '18px', width: '90%' }} />
-            <div className={styles.bone} style={{ height: '18px', width: '70%' }} />
-            <div className={styles.bone} style={{ height: '18px', width: '60%' }} />
+      {/* KPI cards */}
+      <div className={styles.kpiGrid}>
+        {KPI_ITEMS.map((i) => (
+          <div key={i} className={styles.kpiCard}>
+            <div className={styles.kpiText}>
+              <div className={bone('kpiLabelBone')} />
+              <div className={bone('kpiValueBone')} />
+              <div className={bone('kpiMetaBone')} />
+            </div>
+            <div className={bone('kpiIconBone')} />
+          </div>
+        ))}
+      </div>
+
+      {/* Chart cards */}
+      <div className={styles.chartGrid}>
+        {CHART_ITEMS.map((i) => (
+          <div key={i} className={styles.card}>
+            <div className={styles.chartHead}>
+              <div className={bone('chartTitleBone')} />
+              <div className={bone('chartSubBone')} />
+            </div>
+            <div className={bone('chartBone')} />
           </div>
         ))}
       </div>
     </div>
   );
 }
+
+function FormSkeleton() {
+  return (
+    <div className={styles.card}>
+      <SectionHeader />
+      <div className={styles.formGrid}>
+        {FORM_FIELDS.map((i) => (
+          <div key={i} className={styles.field}>
+            <div className={bone('labelBone')} />
+            <div className={bone('inputBone')} />
+          </div>
+        ))}
+        <div className={`${styles.field} ${styles.fieldWide}`}>
+          <div className={bone('labelBone')} />
+          <div className={bone('textareaBone')} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CardsSkeleton() {
+  return (
+    <div className={styles.card}>
+      <SectionHeader />
+      <div className={styles.list}>
+        {LIST_ITEMS.map((i) => (
+          <div key={i} className={styles.listItem}>
+            <div className={bone('thumbLgBone')} />
+            <div className={styles.listText}>
+              <div className={bone('listTitleBone')} />
+              <div className={bone('listSubBone')} />
+            </div>
+            <div className={bone('pillBone')} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function TableSkeleton() {
+  return (
+    <div className={styles.card}>
+      <SectionHeader />
+      <div className={styles.tableRows}>
+        {TABLE_ROWS.map((row) => (
+          <div key={row} className={styles.tableRow}>
+            <div className={styles.cellFirst}>
+              <div className={bone('thumbBone')} />
+              <div className={bone('cellA')} />
+            </div>
+            <div className={bone('cellB')} />
+            <div className={bone('cellC')} />
+            <div className={bone('cellD')} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function SectionSkeleton({ variant = 'table' }: SectionSkeletonProps) {
+  const { label, text } = COPY[variant] ?? COPY.table;
+
+  return (
+    <div className={styles.shell} role="status" aria-busy="true" aria-label={label}>
+      <Status text={text} />
+      {variant === 'overview' && <OverviewSkeleton />}
+      {variant === 'form' && <FormSkeleton />}
+      {variant === 'cards' && <CardsSkeleton />}
+      {variant !== 'overview' && variant !== 'form' && variant !== 'cards' && <TableSkeleton />}
+    </div>
+  );
+}
+
+export default memo(SectionSkeleton);

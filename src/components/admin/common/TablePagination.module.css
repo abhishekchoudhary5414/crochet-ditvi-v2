@@ -1,93 +1,147 @@
+/* All colors come from global.css variables only. */
+
 .paginationContainer {
+  position: relative;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 14px 20px;
-  background: #FAF7FB;
-  border-top: 1px solid color-mix(in srgb, var(--primary) 8%, transparent);
   flex-wrap: wrap;
-  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem 1rem;
+  padding: 0.9rem 1.25rem;
+  background: var(--background);
+  /* Dashed line reads like a row of stitches */
+  border-top: 2px dashed var(--border);
 }
 
+/* Yarn progress bar across the top edge */
+.progress {
+  position: absolute;
+  top: -2px;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  border: none;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  pointer-events: none;
+}
+
+.progress::-webkit-progress-bar {
+  background: transparent;
+}
+
+.progress::-webkit-progress-value {
+  background: linear-gradient(90deg, var(--secondary), var(--primary));
+  border-radius: 0 9999px 9999px 0;
+  transition: width 0.3s ease;
+}
+
+.progress::-moz-progress-bar {
+  background: var(--primary);
+  border-radius: 0 9999px 9999px 0;
+}
+
+/* ---------- Export ---------- */
 .exportControls {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 .exportLabel {
-  font-size: 12px;
+  font-size: 0.78rem;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
   color: var(--text-secondary);
 }
 
 .exportBtn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: 0.4rem;
+  padding: 0.4rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
   background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
-  border-radius: 8px;
-  font-size: 12px;
+  font: inherit;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--primary);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
 }
 
 .exportBtn:hover {
-  background: #FAF5FC;
   border-color: var(--primary);
+  background: var(--primary-light);
   transform: translateY(-1px);
 }
 
 .exportXlsx {
-  color: #047857;
-  border-color: #A7F3D0;
-  background: #F0FDF4;
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 35%, var(--border));
+  background: color-mix(in srgb, var(--success) 8%, var(--surface));
 }
 
 .exportXlsx:hover {
-  background: #DCFCE7;
-  border-color: #059669;
+  border-color: var(--success);
+  background: color-mix(in srgb, var(--success) 16%, var(--surface));
 }
 
+/* ---------- Navigation ---------- */
 .navControls {
   display: flex;
-  align-items: center;
-  gap: 16px;
   flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem 1.25rem;
 }
 
 .pageSizeWrap {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 0.5rem;
 }
 
 .pageSizeLabel {
-  font-size: 12.5px;
-  color: var(--text-secondary);
+  font-size: 0.8rem;
   font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.selectWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
 
 .pageSizeSelect {
-  padding: 5px 8px;
-  border-radius: 6px;
-  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
+  padding: 0.35rem 1.7rem 0.35rem 0.65rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
   background: var(--surface);
-  font-size: 12.5px;
+  font: inherit;
+  font-size: 0.8rem;
   font-weight: 700;
   color: var(--primary);
-  outline: none;
   cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color 0.2s;
+}
+
+.pageSizeSelect:hover {
+  border-color: var(--primary);
+}
+
+.selectIcon {
+  position: absolute;
+  right: 0.5rem;
+  color: var(--primary);
+  pointer-events: none;
 }
 
 .rangeInfo {
-  font-size: 12.5px;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-primary);
 }
@@ -95,36 +149,144 @@
 .pageButtons {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 0.3rem;
 }
 
-.navArrow {
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
+.navArrow,
+.pageBtn {
+  display: grid;
+  place-items: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
   background: var(--surface);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
   color: var(--primary);
-  display: flex;
-  align-items: center;
-  justify-content: center;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
 
-.navArrow:hover:not(:disabled) {
-  background: var(--primary);
-  color: var(--surface);
+.navArrow:hover:not(:disabled),
+.pageBtn:hover:not(.pageBtnActive) {
+  border-color: var(--primary);
+  background: var(--primary-light);
 }
 
 .navArrow:disabled {
-  opacity: 0.35;
+  opacity: 0.4;
   cursor: not-allowed;
 }
 
-.pageNum {
-  font-size: 12.5px;
+.pageBtnActive {
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--surface);
+  cursor: default;
+}
+
+.pageList {
+  display: none;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gap {
+  min-width: 20px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.pageCompact {
+  min-width: 3.2rem;
+  text-align: center;
+  font-size: 0.85rem;
   font-weight: 700;
-  color: var(--primary);
-  padding: 0 4px;
+  color: var(--primary-dark);
+}
+
+.exportBtn:focus-visible,
+.pageSizeSelect:focus-visible,
+.navArrow:focus-visible,
+.pageBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Tablet and up: numbered pages ---------- */
+@media (min-width: 640px) {
+  .pageList {
+    display: flex;
+  }
+
+  .pageCompact {
+    display: none;
+  }
+}
+
+/* ---------- Phones ---------- */
+@media (max-width: 639px) {
+  .paginationContainer {
+    flex-direction: column;
+    align-items: stretch;
+    padding: 0.85rem 1rem calc(0.85rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .exportControls {
+    justify-content: space-between;
+  }
+
+  .exportLabel {
+    margin-right: auto;
+  }
+
+  .exportBtn {
+    flex: 1;
+    justify-content: center;
+    min-height: 40px;
+  }
+
+  .navControls {
+    justify-content: space-between;
+  }
+
+  .pageButtons {
+    width: 100%;
+    justify-content: center;
+    gap: 0.6rem;
+  }
+
+  .navArrow {
+    min-width: 40px;
+    height: 40px;
+  }
+
+  .hideOnPhone {
+    display: none;
+  }
+
+  .pageSizeSelect {
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .exportBtn,
+  .navArrow,
+  .pageBtn,
+  .progress::-webkit-progress-value {
+    transition: none;
+  }
+
+  .exportBtn:hover {
+    transform: none;
+  }
 }

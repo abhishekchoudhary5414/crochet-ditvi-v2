@@ -1,24 +1,215 @@
-@keyframes shimmer {
-  0% {
-    background-position: -400px 0;
-  }
-  100% {
-    background-position: 400px 0;
+/* All colors come from global.css variables only. */
+
+/* ---------- Shell: one shared shimmer for the whole skeleton ---------- */
+.shell {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radius-md, 12px);
+}
+
+/* A single moving highlight (GPU transform) instead of one animation per bone. */
+.shell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(100deg,
+      transparent 30%,
+      color-mix(in srgb, var(--surface) 70%, transparent) 50%,
+      transparent 70%);
+  transform: translateX(-100%);
+  animation: sweep 1.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes sweep {
+  to {
+    transform: translateX(100%);
   }
 }
 
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Status pill ---------- */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 9999px;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+/* ---------- Bones ---------- */
 .bone {
-  background: linear-gradient(
-    90deg,
-    #f2ebf3 25%,
-    #faf6fb 50%,
-    #f2ebf3 75%
-  );
-  background-size: 800px 100%;
-  animation: shimmer 1.4s infinite linear;
-  border-radius: var(--radius-sm);
+  display: block;
+  max-width: 100%;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--secondary-light);
 }
 
+/* Section header */
+.headingBone {
+  height: 24px;
+  width: 220px;
+}
+
+.subBone {
+  height: 14px;
+  width: 300px;
+}
+
+.btnBone {
+  height: 38px;
+  width: 135px;
+}
+
+.btnBoneSm {
+  height: 38px;
+  width: 120px;
+}
+
+/* Overview banner */
+.avatarBone {
+  height: 52px;
+  width: 52px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--primary-light);
+}
+
+.bannerTitleBone {
+  height: 28px;
+  width: 240px;
+}
+
+.bannerSubBone {
+  height: 16px;
+  width: 320px;
+}
+
+/* KPI */
+.kpiLabelBone {
+  height: 12px;
+  width: 90px;
+}
+
+.kpiValueBone {
+  height: 26px;
+  width: 110px;
+}
+
+.kpiMetaBone {
+  height: 12px;
+  width: 130px;
+}
+
+.kpiIconBone {
+  height: 48px;
+  width: 48px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--primary-light);
+}
+
+/* Charts */
+.chartTitleBone {
+  height: 20px;
+  width: 180px;
+}
+
+.chartSubBone {
+  height: 12px;
+  width: 220px;
+}
+
+.chartBone {
+  height: clamp(180px, 28vw, 250px);
+  width: 100%;
+}
+
+/* Form */
+.labelBone {
+  height: 14px;
+  width: 110px;
+}
+
+.inputBone {
+  height: 40px;
+  width: 100%;
+}
+
+.textareaBone {
+  height: 96px;
+  width: 100%;
+}
+
+/* Table */
+.thumbBone {
+  height: 40px;
+  width: 40px;
+  flex-shrink: 0;
+  background: var(--primary-light);
+}
+
+.cellA {
+  height: 18px;
+  width: 70%;
+}
+
+.cellB {
+  height: 18px;
+  width: 90%;
+}
+
+.cellC {
+  height: 18px;
+  width: 70%;
+}
+
+.cellD {
+  height: 18px;
+  width: 60%;
+}
+
+/* Cards list */
+.thumbLgBone {
+  height: 56px;
+  width: 56px;
+  flex-shrink: 0;
+  background: var(--primary-light);
+}
+
+.listTitleBone {
+  height: 16px;
+  width: 60%;
+}
+
+.listSubBone {
+  height: 12px;
+  width: 40%;
+}
+
+.pillBone {
+  height: 26px;
+  width: 80px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+}
+
+/* ---------- Containers ---------- */
 .stack {
   display: flex;
   flex-direction: column;
@@ -26,13 +217,36 @@
 }
 
 .card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
   padding: 1.5rem;
-  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm, 0 1px 3px color-mix(in srgb, var(--text-primary) 10%, transparent));
 }
 
+/* Banner */
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+}
+
+.bannerText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 200px;
+}
+
+.bannerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* KPI */
 .kpiGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -40,50 +254,129 @@
 }
 
 .kpiCard {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  padding: 1.25rem 1.5rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface);
 }
 
+.kpiText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+/* Charts */
 .chartGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 1.5rem;
 }
 
-.tableHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 1.25rem;
-  gap: 1rem;
-}
-
-.tableRows {
+.chartHead {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
 }
 
-.tableRow {
-  display: grid;
-  grid-template-columns: 1fr 2fr 1fr 1fr;
+/* Section header: dashed line reads like a row of stitches */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 1rem;
-  padding: 0.75rem 0;
-  border-bottom: 1px solid var(--border);
+  margin-bottom: 1.25rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px dashed var(--border);
 }
 
+.headerText {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+/* Form */
 .formGrid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 1.25rem;
 }
 
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.fieldWide {
+  grid-column: 1 / -1;
+}
+
+/* Cards list */
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.listItem {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-md, 12px);
+}
+
+.listText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+/* Table */
+.tableRows {
+  display: flex;
+  flex-direction: column;
+}
+
+.tableRow {
+  display: grid;
+  grid-template-columns: 1.5fr 2fr 1fr 1fr;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px dashed var(--border);
+}
+
+.tableRow:last-child {
+  border-bottom: none;
+}
+
+.cellFirst {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 991px) {
+  .card {
+    padding: 1.25rem;
+  }
+}
+
+/* ---------- Mobile ---------- */
 @media (max-width: 768px) {
   .tableRow {
     grid-template-columns: 1fr 1fr;
@@ -91,5 +384,33 @@
 
   .formGrid {
     grid-template-columns: 1fr;
+  }
+
+  .bannerActions {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .card {
+    padding: 1rem;
+  }
+
+  .listItem {
+    padding: 0.75rem;
+  }
+
+  .pillBone {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shell::after {
+    display: none;
+  }
+
+  .spin {
+    animation: none;
   }
 }
