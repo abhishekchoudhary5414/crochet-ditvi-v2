@@ -1,0 +1,546 @@
+/* ---------- Section: soft blush backdrop ---------- */
+.section {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: 28px 10px 36px;
+  background-color: var(--primary-light);
+  background-image: radial-gradient(
+    color-mix(in srgb, var(--primary) 16%, transparent) 1.4px,
+    transparent 1.8px
+  );
+  background-size: 22px 22px;
+}
+
+/* ---------- Floating fabric panel with a stitched edge ---------- */
+.panel {
+  position: relative;
+  z-index: 2;
+  max-width: var(--container-width, 1200px);
+  margin: 0 auto;
+  padding: 40px 12px 36px;
+  border-radius: 26px;
+  background: var(--surface);
+  box-shadow: 0 18px 44px color-mix(in srgb, var(--primary-dark) 16%, transparent);
+}
+
+/* Stitched seam running around the inside of the panel */
+.panel::before {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 2px dashed var(--secondary);
+  border-radius: 20px;
+  pointer-events: none;
+}
+
+/* ---------- Background crochet decoration ---------- */
+.decorLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.decor {
+  position: absolute;
+  display: block;
+  opacity: 0.5;
+  animation: drift 9s ease-in-out infinite;
+}
+
+.decor svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.yarnBall {
+  top: 4px;
+  left: -14px;
+  width: 64px;
+  height: 64px;
+  color: var(--primary);
+  --rot: -12deg;
+}
+
+.hook {
+  top: 2px;
+  right: -8px;
+  width: 60px;
+  height: 60px;
+  color: var(--secondary);
+  --rot: 8deg;
+  animation-delay: -3s;
+}
+
+.granny {
+  bottom: 2px;
+  left: -10px;
+  width: 64px;
+  height: 64px;
+  color: var(--secondary);
+  --rot: 14deg;
+  animation-delay: -5s;
+}
+
+.flower {
+  bottom: 0;
+  right: -12px;
+  width: 68px;
+  height: 68px;
+  color: var(--primary);
+  --rot: 10deg;
+  animation-delay: -2s;
+}
+
+.heart {
+  top: 30%;
+  right: 1%;
+  width: 34px;
+  height: 34px;
+  color: var(--danger);
+  opacity: 0.4;
+  --rot: 12deg;
+  animation-delay: -4s;
+}
+
+.sparkle {
+  top: 22%;
+  left: 1.5%;
+  width: 34px;
+  height: 34px;
+  color: var(--secondary);
+  --rot: 0deg;
+  animation-delay: -1s;
+}
+
+.bloom {
+  bottom: 34%;
+  left: 1%;
+  width: 40px;
+  height: 40px;
+  color: var(--primary);
+  opacity: 0.35;
+  --rot: -14deg;
+  animation-delay: -6s;
+}
+
+.sweater {
+  bottom: 38%;
+  right: 1.5%;
+  width: 42px;
+  height: 42px;
+  color: var(--info);
+  opacity: 0.35;
+  --rot: 10deg;
+  animation-delay: -7s;
+}
+
+.hideOnMobile {
+  display: none;
+}
+
+@keyframes drift {
+  0%,
+  100% {
+    transform: translateY(0) rotate(var(--rot, 0deg));
+  }
+  50% {
+    transform: translateY(-8px) rotate(calc(var(--rot, 0deg) + 4deg));
+  }
+}
+
+/* ---------- Header ---------- */
+.header {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 36px;
+  text-align: center;
+}
+
+.heading {
+  margin: 0 0 10px;
+  color: var(--primary-dark);
+  font-family: var(--font-serif);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.chain {
+  width: 140px;
+  height: auto;
+  stroke: var(--secondary);
+}
+
+.description {
+  max-width: 500px;
+  margin: 14px 0 0;
+  color: var(--text-secondary);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+/* ---------- Tabs with a sliding thumb ---------- */
+.tabList {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: min(100%, 320px);
+  margin-top: 24px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--secondary-light);
+}
+
+.thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: var(--primary);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.tabList[data-active='newArrivals'] .thumb {
+  transform: translateX(100%);
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: color 0.25s ease;
+}
+
+.tab:hover {
+  color: var(--primary-dark);
+}
+
+.tabActive,
+.tabActive:hover {
+  color: var(--surface);
+}
+
+.tab:focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 2px;
+}
+
+/* ---------- Product grid: 2 per row on mobile ---------- */
+.productGrid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 12px;
+  animation: fadeIn 0.35s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.item {
+  position: relative;
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--text-primary) 9%, transparent);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.item:hover,
+.item:focus-within {
+  transform: translateY(-6px);
+  box-shadow: 0 16px 30px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+/* Hang-tag badge on the top edge of each card */
+.badge {
+  position: absolute;
+  top: -12px;
+  left: 14px;
+  z-index: 3;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--primary);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--text-primary) 25%, transparent);
+  color: var(--surface);
+  font-size: 12px;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.badgeTop {
+  background: var(--secondary);
+  color: var(--text-primary);
+}
+
+.badgeNew {
+  background: var(--success);
+}
+
+/* ---------- Empty state ---------- */
+.emptyState {
+  position: relative;
+  z-index: 1;
+  padding: 48px 24px;
+  border: 2px dashed var(--secondary);
+  border-radius: var(--radius-lg, 16px);
+  background: var(--secondary-light);
+  text-align: center;
+}
+
+.emptyTitle {
+  margin: 0 0 6px;
+  color: var(--primary-dark);
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.emptyText {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 15px;
+}
+
+/* ---------- CTA ---------- */
+.ctaWrapper {
+  position: relative;
+  z-index: 1;
+  margin-top: 36px;
+  text-align: center;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 8px 8px 26px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--surface);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.cta:hover {
+  background: var(--primary-dark);
+}
+
+.cta:focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 3px;
+}
+
+.ctaArrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--primary);
+  transition: transform 0.2s ease;
+}
+
+.cta:hover .ctaArrow {
+  transform: translateX(3px);
+}
+
+/* ---------- Tablet (640px+): 2 x 2 larger cards ---------- */
+@media (min-width: 640px) {
+  .section {
+    padding: 56px 28px 64px;
+  }
+
+  .panel {
+    padding: 56px 32px 48px;
+    border-radius: 32px;
+  }
+
+  .panel::before {
+    inset: 8px;
+    border-radius: 25px;
+  }
+
+  .heading {
+    font-size: 36px;
+  }
+
+  .chain {
+    width: 170px;
+  }
+
+  .productGrid {
+    gap: 40px 28px;
+  }
+
+  .hideOnMobile {
+    display: block;
+  }
+
+  .yarnBall {
+    top: 14px;
+    left: 4px;
+    width: 90px;
+    height: 90px;
+  }
+
+  .hook {
+    top: 12px;
+    right: 6px;
+    width: 80px;
+    height: 80px;
+  }
+
+  .granny {
+    bottom: 10px;
+    left: 6px;
+    width: 90px;
+    height: 90px;
+  }
+
+  .flower {
+    bottom: 8px;
+    right: 6px;
+    width: 96px;
+    height: 96px;
+  }
+
+  .badge {
+    top: -14px;
+    left: 18px;
+    padding: 5px 14px;
+    font-size: 13px;
+  }
+}
+
+/* ---------- Laptop (1024px+): 4 across ---------- */
+@media (min-width: 1024px) {
+  .section {
+    padding: 80px 40px 88px;
+  }
+
+  .panel {
+    padding: 72px 56px 60px;
+    border-radius: 40px;
+  }
+
+  .panel::before {
+    inset: 10px;
+    border-radius: 31px;
+  }
+
+  .heading {
+    font-size: 42px;
+  }
+
+  .description {
+    font-size: 16px;
+  }
+
+  .productGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 32px;
+  }
+
+  .yarnBall {
+    top: 24px;
+    left: 14px;
+    width: 120px;
+    height: 120px;
+  }
+
+  .hook {
+    top: 28px;
+    right: 18px;
+    width: 100px;
+    height: 100px;
+  }
+
+  .granny {
+    bottom: 20px;
+    left: 16px;
+    width: 110px;
+    height: 110px;
+  }
+
+  .flower {
+    bottom: 18px;
+    right: 16px;
+    width: 120px;
+    height: 120px;
+  }
+}
+
+/* ---------- Large desktop (1440px+) ---------- */
+@media (min-width: 1440px) {
+  .section {
+    padding: 100px 48px 108px;
+  }
+
+  .panel {
+    padding: 84px 72px 72px;
+  }
+
+  .heading {
+    font-size: 48px;
+  }
+
+  .chain {
+    width: 210px;
+  }
+
+  .productGrid {
+    gap: 40px;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .productGrid,
+  .decor {
+    animation: none;
+    transform: rotate(var(--rot, 0deg));
+  }
+
+  .item,
+  .thumb,
+  .tab,
+  .cta,
+  .ctaArrow {
+    transition: none;
+  }
+
+  .item:hover,
+  .item:focus-within,
+  .cta:hover .ctaArrow {
+    transform: none;
+  }
+}
