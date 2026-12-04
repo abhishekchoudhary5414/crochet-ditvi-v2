@@ -10,6 +10,7 @@ import AboutBrand from '@/components/about/AboutBrand';
 import NewArrivalsSection from '@/components/home/NewArrivalsSection';
 import WhyUs from '@/components/why-us/WhyUs';
 import Testimonials from '@/components/testimonials/Testimonials';
+import YouTubeGallery from '@/components/youtube/YouTubeGallery';
 import InstagramGallery from '@/components/instagram/InstagramGallery';
 import BlogSection from '@/components/blog/BlogSection';
 import Newsletter from '@/components/newsletter/Newsletter';
@@ -147,6 +148,9 @@ export default async function HomePage() {
 
         {/* K. Customer Testimonials */}
         <Testimonials />
+
+        {/* K2. YouTube Gallery */}
+        <YouTubeGallery />
 
         {/* L. Instagram Gallery */}
         <InstagramGallery />

@@ -2,9 +2,10 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Camera, ArrowRight, ExternalLink } from 'lucide-react';
+import { Camera, ArrowRight } from 'lucide-react';
 import styles from './InstagramGallery.module.css';
 import { INSTAGRAM_POSTS, INSTAGRAM_URL } from './InstagramPosts';
+import InstagramPostCard from './InstagramPostCard';
 
 const VISIBLE_POSTS = 4;
 
@@ -62,7 +63,7 @@ const Heart = () => (
 const Thread = () => (
   <svg className={styles.thread} viewBox="0 0 260 24" fill="none" aria-hidden="true">
     <path
-      d="M4 14c14-12 24 12 38 0s24 12 38 0 24 12 38 0 24 12 38 0 24 12 38 0 24 12 38 0"
+      d="M4 14c14-12 24 12 38 0s24 12 38 0 24 12 38 0 24 12 38 0 24 12 38 0 24 12 38 0 24 12 38 0"
       stroke="currentColor"
       strokeWidth="3"
       strokeLinecap="round"
@@ -70,40 +71,6 @@ const Thread = () => (
     />
   </svg>
 );
-
-/* ---------- One embedded Instagram post ---------- */
-
-function PostCard({ embedUrl, url, index }: { embedUrl: string; url: string; index: number }) {
-  const [loaded, setLoaded] = useState(false);
-
-  return (
-    <article className={styles.card}>
-      <div className={styles.frame}>
-        {!loaded && (
-          <div className={styles.skeleton} aria-hidden="true">
-            <span className={styles.skeletonMotif}>
-              <YarnBall />
-            </span>
-          </div>
-        )}
-        <iframe
-          src={embedUrl}
-          title={`Instagram post ${index + 1} from @ditvicrochet`}
-          className={styles.iframe}
-          data-loaded={loaded ? 'true' : 'false'}
-          loading="lazy"
-          scrolling="no"
-          allowFullScreen
-          onLoad={() => setLoaded(true)}
-        />
-      </div>
-      <a href={url} target="_blank" rel="noopener noreferrer" className={styles.openLink}>
-        <ExternalLink size={14} aria-hidden="true" />
-        Open on Instagram
-      </a>
-    </article>
-  );
-}
 
 /* ---------- Section ---------- */
 
@@ -152,7 +119,7 @@ export default function InstagramGallery() {
         {posts.length > 0 ? (
           <div className={styles.grid}>
             {posts.map((post, i) => (
-              <PostCard key={post.url} embedUrl={post.embedUrl} url={post.url} index={i} />
+              <InstagramPostCard key={post.url} embedUrl={post.embedUrl} url={post.url} index={i} />
             ))}
           </div>
         ) : (
