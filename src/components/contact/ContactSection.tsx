@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { Send, CheckCircle, AlertCircle, Phone, Mail, MapPin, Clock, MessageCircle } from 'lucide-react';
 import siteConfig from '@/data/site-config.json';
 import styles from './ContactSection.module.css';
@@ -68,6 +69,8 @@ function FlowerSvg() {
 }
 
 export default function ContactSection() {
+  const pathname = usePathname();
+  const showBreadcrumb = pathname === '/contact';
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -110,16 +113,16 @@ export default function ContactSection() {
         <span className={`${styles.decor} ${styles.flower}`}><FlowerSvg /></span>
       </div>
 
-
-
-
       <div className={styles.container}>
-        <BreadcrumbNav
-          items={[
-            { label: 'Home', href: '/' },
-            { label: 'Contact Us', href: '/contact' },
-          ]}
-        />
+        {showBreadcrumb && (
+          <BreadcrumbNav
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'Contact Us', href: '/contact' },
+            ]}
+          />
+        )}
+
         {/* Header */}
         <div className={styles.header}>
           <h2 id="contact-heading" className={styles.title}>
