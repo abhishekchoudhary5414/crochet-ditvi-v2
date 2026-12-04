@@ -1,229 +1,316 @@
+/* ==========================================================================
+   About brand: stitched photo collage + story.
+   Colours come ONLY from global.css variables (no hard-coded colours).
+   Breakpoints: mobile (<640) | tablet (640-1023) | laptop (1024+)
+   ========================================================================== */
+
 .section {
-  padding: 100px 24px;
-  background: linear-gradient(180deg, var(--surface) 0%, #FAF5FC 100%);
+  padding: 64px 20px;
+  background: var(--secondary-light);
   border-bottom: 1px solid var(--border);
 }
 
 .container {
-  max-width: var(--container-width);
-  margin: 0 auto;
   display: grid;
-  grid-template-columns: 1fr 1.08fr;
-  align-items: center;
-  gap: 72px;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 56px;
+  width: 100%;
+  max-width: var(--container-width, 1240px);
+  margin: 0 auto;
 }
 
-.visualColumn {
+/* ---------- Photos ---------- */
+.visual {
   position: relative;
-  display: flex;
-  padding-bottom: 28px;
+  min-width: 0;
+  padding-bottom: 36px;
 }
 
-.primaryImageWrap {
+.mainFrame,
+.subFrame {
   position: relative;
-  width: 82%;
-  aspect-ratio: 4 / 5;
-  border-radius: 22px;
-  overflow: hidden;
-  box-shadow: 0 20px 48px rgba(57, 0, 68, 0.18);
-  border: 3px solid var(--surface);
+  margin: 0;
+  padding: 10px;
+  background: var(--surface);
 }
 
-.imageOverlay {
+/* Stitched seam around each photo */
+.mainFrame::after,
+.subFrame::after {
+  content: '';
   position: absolute;
-  inset: 0;
-  background: linear-gradient(to top, rgba(57, 0, 68, 0.25) 0%, transparent 45%);
+  inset: 4px;
+  z-index: 2;
+  border: 2px dashed var(--secondary);
   pointer-events: none;
 }
 
-.secondaryImageWrap {
-  position: absolute;
-  width: 48%;
-  aspect-ratio: 1 / 1;
-  bottom: 0;
-  right: 0;
+.mainFrame {
+  width: 82%;
+  border-radius: 22px;
+  box-shadow: 0 24px 40px -20px color-mix(in srgb, var(--primary-dark) 50%, transparent);
+}
+
+.mainFrame::after {
   border-radius: 18px;
-  overflow: hidden;
-  box-shadow: 0 16px 38px rgba(32, 0, 40, 0.24);
-  border: 3px solid var(--secondary);
-  background: var(--primary-dark);
 }
 
-.floatingBadge {
+.subFrame {
   position: absolute;
-  top: 22px;
-  right: 12px;
-  background: color-mix(in srgb, var(--surface) 96%, transparent);
-  backdrop-filter: blur(8px);
-  border: 1px solid color-mix(in srgb, var(--secondary) 55%, transparent);
+  right: 0;
+  bottom: 0;
+  width: 46%;
+  border-radius: 50%;
+  box-shadow: 0 18px 30px -14px color-mix(in srgb, var(--primary-dark) 55%, transparent);
+}
+
+.subFrame::after {
+  border-radius: 50%;
+}
+
+.photo {
+  position: relative;
+  overflow: hidden;
+  background: var(--primary-light);
+}
+
+.mainFrame .photo {
+  aspect-ratio: 4 / 5;
   border-radius: 14px;
-  padding: 10px 14px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  box-shadow: 0 10px 28px color-mix(in srgb, var(--primary) 14%, transparent);
 }
 
-.floatingBadgeIcon {
-  color: var(--secondary);
-  flex-shrink: 0;
-}
-
-.floatingBadge strong {
-  display: block;
-  font-size: 12.5px;
-  font-weight: 800;
-  color: var(--primary);
-  line-height: 1.2;
-}
-
-.floatingBadge span {
-  display: block;
-  font-size: 11px;
-  color: var(--text-secondary);
+.subFrame .photo {
+  aspect-ratio: 1 / 1;
+  border-radius: 50%;
 }
 
 .image {
-  width: 100%;
-  height: 100%;
   object-fit: cover;
 }
 
-.textContent {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
+/* Washi tape holding the photo */
+.tape {
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  z-index: 3;
+  width: 86px;
+  height: 22px;
+  margin-left: -43px;
+  transform: rotate(-3deg);
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--secondary) 60%, transparent);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--text-primary) 15%, transparent);
 }
 
-.subtitle {
-  display: inline-flex;
+.badge {
+  position: absolute;
+  top: 20px;
+  right: 0;
+  z-index: 4;
+  display: flex;
   align-items: center;
-  gap: 6px;
-  width: fit-content;
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  color: var(--secondary);
-}
-
-.title {
-  font-family: var(--font-serif);
-  font-size: 38px;
-  font-weight: 800;
-  color: var(--primary);
-  line-height: 1.2;
-  margin: 0;
-}
-
-.lead {
-  font-size: 16.5px;
-  font-weight: 600;
-  color: var(--primary-dark);
-  line-height: 1.6;
-  margin: 0;
-  padding-left: 14px;
-  border-left: 3px solid var(--secondary);
-}
-
-.body {
-  font-size: 15px;
-  line-height: 1.75;
-  color: var(--text-secondary);
-  margin: 0;
-}
-
-.highlights {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-  margin: 8px 0;
-}
-
-.highlightItem {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  padding: 14px;
+  gap: 10px;
+  padding: 10px 16px 10px 10px;
+  border: 2px dashed var(--secondary);
+  border-radius: 999px;
   background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
-  border-radius: 14px;
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 4%, transparent);
+  box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--primary-dark) 45%, transparent);
 }
 
-.highlightIconWrap {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: #FAF5FC;
-  border: 1px solid color-mix(in srgb, var(--secondary) 40%, transparent);
+.badgeIcon {
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-}
-
-.highlightIcon {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--primary-light);
   color: var(--primary);
 }
 
-.highlightItem strong {
+.badge strong {
   display: block;
-  font-size: 13.5px;
+  color: var(--primary-dark);
+  font-size: 13px;
   font-weight: 700;
-  color: var(--text-primary);
+  line-height: 1.2;
 }
 
-.highlightItem p {
-  font-size: 12.5px;
+.badge span:not(.badgeIcon) {
+  display: block;
   color: var(--text-secondary);
-  margin: 3px 0 0;
+  font-size: 12px;
+}
+
+/* ---------- Text ---------- */
+.text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 18px;
+  min-width: 0;
+}
+
+.title {
+  max-width: 18ch;
+  margin: 0;
+  color: var(--primary-dark);
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 6vw, 2.6rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 48ch;
+  margin: 0;
+  padding-left: 14px;
+  border-left: 3px dashed var(--secondary);
+  color: var(--text-primary);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.body {
+  max-width: 56ch;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.highlights {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  width: 100%;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.highlight {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px;
+  border: 2px dashed var(--border);
+  border-radius: 18px;
+  background: var(--surface);
+}
+
+.highlightIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.highlight strong {
+  display: block;
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.highlight p {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
   line-height: 1.45;
 }
 
+/* ---------- Button ---------- */
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  justify-content: center;
+  gap: 10px;
+  min-height: 50px;
+  margin-top: 8px;
+  padding: 0 26px;
+  border-radius: 999px;
+  background: var(--primary);
   color: var(--surface);
-  padding: 14px 28px;
-  border-radius: var(--radius-md);
+  box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--primary-dark) 70%, transparent);
+  font-size: 15px;
   font-weight: 700;
-  font-size: 14.5px;
   text-decoration: none;
-  width: fit-content;
-  margin-top: 6px;
-  box-shadow: 0 8px 22px color-mix(in srgb, var(--primary) 22%, transparent);
-  transition: all 0.25s ease;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn:hover {
-  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
   transform: translateY(-2px);
-  box-shadow: 0 12px 26px color-mix(in srgb, var(--primary) 30%, transparent);
+  background: var(--primary-dark);
+  box-shadow: 0 14px 24px -10px color-mix(in srgb, var(--primary-dark) 75%, transparent);
 }
 
-@media (max-width: 992px) {
+.arrow {
+  transition: transform 0.2s ease;
+}
+
+.btn:hover .arrow {
+  transform: translateX(4px);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+@media (min-width: 640px) {
   .section {
-    padding: 72px 20px;
+    padding: 80px 32px;
   }
-  .container {
-    grid-template-columns: 1fr;
-    gap: 52px;
+
+  .highlights {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .title {
-    font-size: 30px;
+
+  .visual {
+    max-width: 560px;
   }
 }
 
-@media (max-width: 560px) {
-  .highlights {
-    grid-template-columns: 1fr;
+@media (min-width: 1024px) {
+  .section {
+    padding: 104px 48px;
   }
-  .floatingBadge {
-    top: 12px;
-    right: 6px;
-    padding: 8px 10px;
+
+  .container {
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: 72px;
+  }
+
+  .visual {
+    max-width: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .arrow {
+    transition: none;
+  }
+
+  .btn:hover,
+  .btn:hover .arrow {
+    transform: none;
   }
 }

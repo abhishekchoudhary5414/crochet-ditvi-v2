@@ -1,77 +1,94 @@
-import React from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { Sparkles, Sun, ShieldCheck, ArrowRight } from 'lucide-react';
+import { ArrowRight, Heart, Leaf, Sparkles } from 'lucide-react';
 import styles from './AboutBrand.module.css';
+
+/* ---------------------------------------------------------------------------
+   EDIT THE TEXT, LINKS AND PHOTOS HERE
+   Photos go in /public/images/crochet/ (main: portrait 4:5, small: square).
+   --------------------------------------------------------------------------- */
+const CONTENT = {
+  title: 'Every stitch is made by hand, one piece at a time',
+  lead: 'We crochet amigurumi, bags, home decor and wearables in small batches, and we never rush a stitch.',
+  body: 'Each piece starts with soft, skin-friendly yarn, chosen for how it feels as much as how it looks. We check every seam, stuff every toy by hand and pack each order with care, so it is ready to gift. Want different shades? Tell us your colours and we will make it yours.',
+  mainImage: { src: '/images/crochet/about-workshop.jpg', alt: 'Hands crocheting a soft toy' },
+  smallImage: { src: '/images/crochet/about-yarn.jpg', alt: 'Skeins of soft yarn in natural shades' },
+  badge: { title: 'Made to order', note: 'Your colours, your size' },
+  cta: { label: 'Browse the shop', href: '/shop' },
+};
+
+const HIGHLIGHTS = [
+  { icon: Leaf, title: 'Soft, gentle yarn', note: 'Skin-friendly for babies and adults alike.' },
+  { icon: Heart, title: 'Small batches', note: 'Every piece is finished and checked by hand.' },
+];
 
 export default function AboutBrand() {
   return (
-    <section className={styles.section}>
+    <section className={styles.section} aria-labelledby="about-title">
       <div className={styles.container}>
-        <div className={styles.visualColumn}>
-          <div className={styles.primaryImageWrap}>
-            <img
-              src="/images/rehas-philosophy.jpg"
-              alt="REHAS Vedic Crystal Consecration"
-              className={styles.image}
-            />
-            <div className={styles.imageOverlay} />
-          </div>
+        {/* ---------- Photos ---------- */}
+        <div className={styles.visual}>
+          <figure className={styles.mainFrame}>
+            <span className={styles.tape} aria-hidden="true" />
+            <div className={styles.photo}>
+              <Image
+                src={CONTENT.mainImage.src}
+                alt={CONTENT.mainImage.alt}
+                fill
+                sizes="(max-width: 1024px) 80vw, 460px"
+                className={styles.image}
+              />
+            </div>
+          </figure>
 
-          <div className={styles.secondaryImageWrap}>
-            <img
-              src="/images/courses/astrology.jpg"
-              alt="Vedic Astrology & Natural Gemstones"
-              className={styles.image}
-            />
-          </div>
+          <figure className={styles.subFrame}>
+            <div className={styles.photo}>
+              <Image
+                src={CONTENT.smallImage.src}
+                alt={CONTENT.smallImage.alt}
+                fill
+                sizes="(max-width: 1024px) 40vw, 240px"
+                className={styles.image}
+              />
+            </div>
+          </figure>
 
-          <div className={styles.floatingBadge}>
-            <Sparkles size={16} className={styles.floatingBadgeIcon} />
+          <div className={styles.badge}>
+            <span className={styles.badgeIcon}>
+              <Sparkles size={16} aria-hidden="true" />
+            </span>
             <div>
-              <strong>Prana-Pratishtha</strong>
-              <span>Vedic Mantra Energized</span>
+              <strong>{CONTENT.badge.title}</strong>
+              <span>{CONTENT.badge.note}</span>
             </div>
           </div>
         </div>
 
-        <div className={styles.textContent}>
-          <span className={styles.subtitle}>
-            <Sparkles size={13} /> The REHAS Philosophy
-          </span>
-          <h2 className={styles.title}>Cosmic Alignment, Crafted with Vedic Integrity</h2>
+        {/* ---------- Text ---------- */}
+        <div className={styles.text}>
+          <h2 id="about-title" className={styles.title}>
+            {CONTENT.title}
+          </h2>
+          <p className={styles.lead}>{CONTENT.lead}</p>
+          <p className={styles.body}>{CONTENT.body}</p>
 
-          <p className={styles.lead}>
-            REHAS bridges ancient Vedic astrology, planetary gemstone science, and modern conscious living.
-          </p>
+          <ul className={styles.highlights}>
+            {HIGHLIGHTS.map(({ icon: Icon, title, note }) => (
+              <li key={title} className={styles.highlight}>
+                <span className={styles.highlightIcon}>
+                  <Icon size={20} aria-hidden="true" />
+                </span>
+                <div>
+                  <strong>{title}</strong>
+                  <p>{note}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
 
-          <p className={styles.body}>
-            Founded on the principle that crystals are living geological capacitors of frequency, our crochet items is never treated as mundane costume jewellery. Each bead is ethically sourced, lab-verified, and passed through ancient consecration ceremonies — sanctified with planetary beeja mantras and lunar energization.
-          </p>
-
-          <div className={styles.highlights}>
-            <div className={styles.highlightItem}>
-              <div className={styles.highlightIconWrap}>
-                <Sun size={20} className={styles.highlightIcon} />
-              </div>
-              <div>
-                <strong>Kundli Alignment</strong>
-                <p>Curated to soothe malefic planetary transits (Shani, Rahu, Mangal).</p>
-              </div>
-            </div>
-            <div className={styles.highlightItem}>
-              <div className={styles.highlightIconWrap}>
-                <ShieldCheck size={20} className={styles.highlightIcon} />
-              </div>
-              <div>
-                <strong>Certified Authenticity</strong>
-                <p>100% natural, unheated, undyed gemstone beads with certificate.</p>
-              </div>
-            </div>
-          </div>
-
-          <Link href="/shop" className={styles.btn}>
-            <span>Discover the Collection</span>
-            <ArrowRight size={16} />
+          <Link href={CONTENT.cta.href} className={styles.btn}>
+            <span>{CONTENT.cta.label}</span>
+            <ArrowRight size={18} className={styles.arrow} aria-hidden="true" />
           </Link>
         </div>
       </div>
