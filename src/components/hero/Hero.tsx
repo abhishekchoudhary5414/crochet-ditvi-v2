@@ -1,364 +1,427 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Gift, Heart, Scissors } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, Heart, ImagePlus } from 'lucide-react';
 import styles from './Hero.module.css';
 
 /* ---------------------------------------------------------------------------
-   Sample catalogue for the interactive showcase.
-   Edit labels, prices and `href` values to match your real categories.
+   EDIT THIS LIST to add your own crochet photos.
+   1. Put your images in /public/images/crochet/ (or any URL allowed in
+      next.config.js).
+   2. Change `image`, `alt`, text, price and `href` for each card.
+   Works with 2 to 6 items. Tip: portrait or square photos, about 900 x 1000 px,
+   under 300 KB.
    --------------------------------------------------------------------------- */
-type Shape = 'toy' | 'bag' | 'home' | 'wear';
-
-const ITEMS: {
+interface ShowcaseItem {
   id: string;
   label: string;
   title: string;
   note: string;
   price: string;
   href: string;
-  shape: Shape;
-}[] = [
-    {
-      id: 'amigurumi',
-      label: 'Amigurumi',
-      title: 'Little stuffed friends',
-      note: 'Soft toys, stitched and stuffed by hand',
-      price: 'Starting at ₹399',
-      href: '/shop?category=amigurumi&page=1',
-      shape: 'toy',
-    },
-    {
-      id: 'bags',
-      label: 'Bags',
-      title: 'Everyday crochet bags',
-      note: 'Sturdy stitches, made to carry daily',
-      price: 'Starting at ₹699',
-      href: '/shop?category=bags&page=1',
-      shape: 'bag',
-    },
-    {
-      id: 'home',
-      label: 'Home decor',
-      title: 'Doilies, coasters & wall pieces',
-      note: 'Small details that warm up a room',
-      price: 'Starting at ₹199',
-      href: '/shop?category=home-decor&page=1',
-      shape: 'home',
-    },
-    {
-      id: 'wearables',
-      label: 'Wearables',
-      title: 'Beanies, scarves & more',
-      note: 'Made in soft, skin-friendly yarn',
-      price: 'Starting at ₹549',
-      href: '/shop?category=wearables&page=1',
-      shape: 'wear',
-    },
-  ];
+  image: string;
+  alt: string;
+}
 
-/* Yarn shades, all mapped to colours defined in global.css */
-const TONES = [
-  { id: 'terra', label: 'Terracotta' },
-  { id: 'gold', label: 'Natural yarn' },
-  { id: 'cocoa', label: 'Cocoa' },
-  { id: 'sage', label: 'Sage' },
-  { id: 'blue', label: 'Dusty blue' },
-  { id: 'blush', label: 'Blush' },
+const ITEMS: ShowcaseItem[] = [
+  {
+    id: 'amigurumi',
+    label: 'Amigurumi',
+    title: 'Little stuffed friends',
+    note: 'Soft toys, stitched and stuffed by hand',
+    price: 'Starting at ₹399',
+    href: '/shop?category=amigurumi&page=1',
+    image: '/images/crochet/amigurumi.jpg',
+    alt: 'Handmade crochet amigurumi toy',
+  },
+  {
+    id: 'bags',
+    label: 'Bags',
+    title: 'Everyday crochet bags',
+    note: 'Sturdy stitches, made to carry daily',
+    price: 'Starting at ₹699',
+    href: '/shop?category=bags&page=1',
+    image: '/images/crochet/bags.jpg',
+    alt: 'Handmade crochet bag',
+  },
+  {
+    id: 'home',
+    label: 'Home decor',
+    title: 'Doilies, coasters & wall pieces',
+    note: 'Small details that warm up a room',
+    price: 'Starting at ₹199',
+    href: '/shop?category=home-decor&page=1',
+    image: '/images/crochet/home-decor.jpg',
+    alt: 'Handmade crochet home decor',
+  },
+  {
+    id: 'wearables',
+    label: 'Wearables',
+    title: 'Beanies, scarves & more',
+    note: 'Made in soft, skin-friendly yarn',
+    price: 'Starting at ₹549',
+    href: '/shop?category=wearables&page=1',
+    image: '/images/crochet/wearables.jpg',
+    alt: 'Handmade crochet beanie and scarf',
+  },
 ];
 
-const PERKS = [
-  { icon: Scissors, title: 'Handmade to order', sub: 'Every piece, one maker' },
-  { icon: Heart, title: 'Soft, skin-friendly yarn', sub: 'Gentle on little hands too' },
-  { icon: Gift, title: 'Gift-ready', sub: 'Wrapped with a handwritten note' },
-];
+const AUTOPLAY_MS = 6000;
+const SWIPE_PX = 60;
 
-/* Crochet bunting: flags hang along a curved string (viewBox is 1000 x 76) */
-const FLAG_COUNT = 9;
-const FLAGS = Array.from({ length: FLAG_COUNT }, (_, i) => {
-  const t = (i + 0.5) / FLAG_COUNT;
-  const y = (1 - t) * (1 - t) * 4 + 2 * (1 - t) * t * 76 + t * t * 4;
-  return { i, x: t * 100, y, tone: TONES[i % TONES.length].id };
+/* Scallops of the crocheted doily behind the cards (computed once) */
+const SCALLOPS = Array.from({ length: 18 }, (_, i) => {
+  const a = (i / 18) * Math.PI * 2;
+  return {
+    cx: Number((100 + Math.cos(a) * 85).toFixed(2)),
+    cy: Number((100 + Math.sin(a) * 85).toFixed(2)),
+  };
 });
 
-type CssVars = React.CSSProperties & Record<`--${string}`, string | number>;
-
-function GrannySquare({ className }: { className: string }) {
+function Doily() {
   return (
-    <svg className={className} viewBox="0 0 100 100" fill="none" aria-hidden="true">
-      <rect x="5" y="5" width="90" height="90" rx="12" className={styles.gsOuter} />
-      <rect x="19" y="19" width="62" height="62" rx="9" className={styles.gsMid} />
-      <rect x="32" y="32" width="36" height="36" rx="6" className={styles.gsInner} />
-      <circle cx="50" cy="50" r="7" className={styles.gsCore} />
+    <svg className={styles.doily} viewBox="0 0 200 200" aria-hidden="true">
+      <g className={styles.doilyScallops}>
+        {SCALLOPS.map((s, i) => (
+          <circle key={i} cx={s.cx} cy={s.cy} r="14" />
+        ))}
+      </g>
+      <circle className={styles.doilyDisc} cx="100" cy="100" r="88" />
+      <circle className={styles.doilyRound} cx="100" cy="100" r="76" />
+      <circle className={styles.doilyRound} cx="100" cy="100" r="64" />
+    </svg>
+  );
+}
+
+function YarnBall({ turns }: { turns: number }) {
+  return (
+    <svg
+      viewBox="0 0 100 100"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="3"
+      strokeLinecap="round"
+      aria-hidden="true"
+    >
+      <g className={styles.ballSpin} style={{ transform: `rotate(${turns * 90}deg)` }}>
+        <circle cx="46" cy="50" r="34" fill="currentColor" fillOpacity="0.18" />
+        <path d="M13 42 Q46 64 79 38" />
+        <path d="M16 60 Q46 82 74 64" />
+        <path d="M30 20 Q54 46 68 80" />
+        <path d="M14 52 Q30 32 58 18" />
+      </g>
+      <path d="M72 76 C88 84 78 94 96 92" />
+    </svg>
+  );
+}
+
+function CrochetHook() {
+  return (
+    <svg viewBox="0 0 170 26" aria-hidden="true">
+      {/* hooked tip + shaft */}
+      <path
+        d="M40 13 H14 C6 13 4 6 10 5"
+        fill="none"
+        stroke="var(--secondary)"
+        strokeWidth="5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <rect x="36" y="10.5" width="40" height="5" rx="2.5" fill="var(--secondary)" />
+      {/* thumb rest */}
+      <rect x="62" y="6" width="26" height="14" rx="7" fill="var(--secondary)" />
+      {/* handle */}
+      <rect x="86" y="7" width="80" height="12" rx="6" fill="var(--primary)" />
+      <rect x="100" y="7" width="3" height="12" fill="var(--primary-dark)" opacity="0.35" />
+      <rect x="114" y="7" width="3" height="12" fill="var(--primary-dark)" opacity="0.35" />
     </svg>
   );
 }
 
 export default function Hero() {
-  const [activeId, setActiveId] = useState(ITEMS[0].id);
-  const [tone, setTone] = useState(TONES[0].id);
+  const [active, setActive] = useState(0);
+  const [turns, setTurns] = useState(0); // total steps taken, drives the yarn ball roll
   const [wished, setWished] = useState<string[]>([]);
-  const [squish, setSquish] = useState(false);
-  const [swing, setSwing] = useState(false);
+  const [failed, setFailed] = useState<string[]>([]);
+  const [paused, setPaused] = useState(false);
 
-  const rootRef = useRef<HTMLElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
+  const deckRef = useRef<HTMLDivElement>(null);
+  const dragStart = useRef<number | null>(null);
+  const dragMoved = useRef(false);
 
-  const active = ITEMS.find((i) => i.id === activeId) ?? ITEMS[0];
-  const isWished = wished.includes(active.id);
+  const count = ITEMS.length;
 
-  /* Pointer: parallax for the whole hero, 3D tilt for the product */
-  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
-    if (e.pointerType === 'touch') return;
-    const root = rootRef.current;
-    if (root) {
-      const r = root.getBoundingClientRect();
-      root.style.setProperty('--px', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
-      root.style.setProperty('--py', (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+  const go = (index: number, direction = 1) => {
+    setActive(((index % count) + count) % count);
+    setTurns((t) => t + direction);
+  };
+
+  const next = () => go(active + 1, 1);
+  const prev = () => go(active - 1, -1);
+
+  const roleOf = (pos: number) => {
+    if (pos === 0) return 'front';
+    if (pos === 1) return 'next';
+    if (pos === count - 1 && count > 2) return 'prev';
+    if (pos === 2) return 'back';
+    return 'hidden';
+  };
+
+  /* ---------- Pointer: hover tilt (mouse) and drag / swipe (all inputs) ---------- */
+  const setVar = (name: string, value: string) => deckRef.current?.style.setProperty(name, value);
+
+  const resetDrag = () => {
+    setVar('--drag-x', '0px');
+    setVar('--drag-n', '0');
+    deckRef.current?.removeAttribute('data-dragging');
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    dragStart.current = e.clientX;
+    dragMoved.current = false;
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const deck = deckRef.current;
+    if (!deck) return;
+
+    if (dragStart.current !== null) {
+      const dx = e.clientX - dragStart.current;
+      if (Math.abs(dx) > 6) {
+        dragMoved.current = true;
+        deck.setAttribute('data-dragging', 'true');
+        setVar('--drag-x', `${dx}px`);
+        setVar('--drag-n', String(Math.max(-12, Math.min(12, dx / 14))));
+      }
+      return;
     }
-    const stage = stageRef.current;
-    if (stage) {
-      const s = stage.getBoundingClientRect();
-      const x = (e.clientX - s.left) / s.width - 0.5;
-      const y = (e.clientY - s.top) / s.height - 0.5;
-      const clamp = (v: number) => Math.max(-0.6, Math.min(0.6, v));
-      stage.style.setProperty('--tilt-x', `${(clamp(x) * 18).toFixed(2)}deg`);
-      stage.style.setProperty('--tilt-y', `${(clamp(-y) * 14).toFixed(2)}deg`);
+
+    if (e.pointerType !== 'mouse') return;
+    const rect = deck.getBoundingClientRect();
+    const x = (e.clientX - rect.left) / rect.width - 0.5;
+    const y = (e.clientY - rect.top) / rect.height - 0.5;
+    setVar('--tilt-x', `${(x * 12).toFixed(2)}deg`);
+    setVar('--tilt-y', `${(-y * 10).toFixed(2)}deg`);
+  };
+
+  const endDrag = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (dragStart.current === null) return;
+    const dx = e.clientX - dragStart.current;
+    dragStart.current = null;
+    resetDrag();
+    if (Math.abs(dx) > SWIPE_PX) (dx < 0 ? next : prev)();
+  };
+
+  const handlePointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
+    endDrag(e);
+    setVar('--tilt-x', '0deg');
+    setVar('--tilt-y', '0deg');
+    setPaused(false);
+  };
+
+  /* A drag must never count as a click on a card, link or button */
+  const swallowClickAfterDrag = (e: React.MouseEvent) => {
+    if (dragMoved.current) {
+      e.preventDefault();
+      e.stopPropagation();
+      dragMoved.current = false;
     }
   };
 
-  const handlePointerLeave = () => {
-    rootRef.current?.style.setProperty('--px', '0');
-    rootRef.current?.style.setProperty('--py', '0');
-    stageRef.current?.style.setProperty('--tilt-x', '0deg');
-    stageRef.current?.style.setProperty('--tilt-y', '0deg');
+  const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowRight') next();
+    if (e.key === 'ArrowLeft') prev();
   };
 
-  const bump = () => {
-    setSquish(true);
-    window.setTimeout(() => setSquish(false), 500);
-  };
+  const toggleWish = (id: string) =>
+    setWished((w) => (w.includes(id) ? w.filter((x) => x !== id) : [...w, id]));
 
-  const kickYarn = () => {
-    setSwing(true);
-    window.setTimeout(() => setSwing(false), 2200);
-  };
+  const markFailed = (id: string) => setFailed((f) => (f.includes(id) ? f : [...f, id]));
 
-  const toggleWish = () =>
-    setWished((w) => (w.includes(active.id) ? w.filter((id) => id !== active.id) : [...w, active.id]));
+  const current = ITEMS[active];
 
   return (
-    <section
-      ref={rootRef}
-      className={styles.heroRoot}
-      aria-labelledby="hero-title"
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
+    <div
+      className={styles.root}
+      aria-roledescription="carousel"
+      aria-label="Crochet categories"
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+      onKeyDown={handleKeyDown}
     >
-      {/* ===================== Background: the crochet workshop ===================== */}
-      <div className={styles.decor} aria-hidden="true">
-        <div className={styles.poolOne} />
-        <div className={styles.poolTwo} />
-        <div className={styles.knit} />
-
-        {/* A running stitch that wanders across the hero */}
-        <svg className={styles.runningStitch} viewBox="0 0 1000 300" preserveAspectRatio="none" fill="none">
-          <path
-            className={styles.stitchLine}
-            vectorEffect="non-scaling-stroke"
-            d="M-20 230 C 150 130, 260 290, 420 210 S 700 120, 820 210 S 960 260, 1020 180"
-          />
-        </svg>
-
-        {/* Granny squares */}
-        <div className={`${styles.granny} ${styles.grannyA}`}><GrannySquare className={styles.grannySvg} /></div>
-        <div className={`${styles.granny} ${styles.grannyB}`}><GrannySquare className={styles.grannySvg} /></div>
-        <div className={`${styles.granny} ${styles.grannyC}`}><GrannySquare className={styles.grannySvg} /></div>
-
-        {/* Loose yarn balls that drift with the pointer */}
-        <div className={`${styles.bgBall} ${styles.toned} ${styles.ballA}`} data-tone="gold" />
-        <div className={`${styles.bgBall} ${styles.toned} ${styles.ballB}`} data-tone="sage" />
-        <div className={`${styles.bgBall} ${styles.toned} ${styles.ballC}`} data-tone="blush" />
-
-        {/* Crossed crochet hooks */}
-        <svg className={styles.hooks} viewBox="0 0 180 180" fill="none">
-          <g className={styles.hookA}>
-            <line x1="22" y1="162" x2="64" y2="120" className={styles.hookGrip} />
-            <line x1="64" y1="120" x2="138" y2="46" className={styles.hookShaft} />
-            <path d="M138 46 q 12 -12 22 -6 q -8 2 -10 10" className={styles.hookHead} />
-          </g>
-          <g className={styles.hookB}>
-            <line x1="158" y1="162" x2="116" y2="120" className={styles.hookGrip} />
-            <line x1="116" y1="120" x2="42" y2="46" className={styles.hookShaft} />
-            <path d="M42 46 q -12 -12 -22 -6 q 8 2 10 10" className={styles.hookHead} />
-          </g>
-        </svg>
-
-        {/* Stitched trim along the bottom edge */}
-        <div className={styles.trim} />
-      </div>
-
-      {/* Crochet bunting along the top. Hover a flag to make it swing */}
-      <div className={styles.bunting} aria-hidden="true">
-        <svg className={styles.buntingString} viewBox="0 0 1000 76" preserveAspectRatio="none" fill="none">
-          <path d="M0 4 Q 500 76 1000 4" vectorEffect="non-scaling-stroke" />
-        </svg>
-        {FLAGS.map((f) => (
-          <span
-            key={f.i}
-            className={`${styles.flag} ${styles.toned}`}
-            data-tone={f.tone}
-            style={{ '--x': f.x, '--y': f.y, '--i': f.i } as CssVars}
-          />
-        ))}
-      </div>
-
-      {/* Hanging yarn ball (laptop and up). Click it to set it swinging */}
-      <button
-        type="button"
-        className={`${styles.hang} ${swing ? styles.hangSwing : ''}`}
-        onClick={kickYarn}
-        aria-label="Give the hanging yarn ball a swing"
+      <div
+        ref={deckRef}
+        className={styles.deck}
+        onPointerEnter={(e) => e.pointerType === 'mouse' && setPaused(true)}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onPointerLeave={handlePointerLeave}
+        onClickCapture={swallowClickAfterDrag}
       >
-        <span className={styles.hangThread} />
-        <span className={`${styles.hangBall} ${styles.stitched} ${styles.toned}`} data-tone="terra" />
-      </button>
+        {/* Backdrop: crocheted doily + a thread that is pulled again on every change */}
+        <Doily />
+        <svg className={styles.thread} viewBox="0 0 400 440" preserveAspectRatio="none" fill="none" aria-hidden="true">
+          <path
+            className={styles.threadRun}
+            d="M24 412 C 70 330, 10 250, 62 170 S 40 80, 30 52"
+            vectorEffect="non-scaling-stroke"
+          />
+          <path
+            key={active}
+            className={styles.threadDraw}
+            pathLength={1}
+            d="M24 412 C 70 330, 10 250, 62 170 S 40 80, 30 52"
+            vectorEffect="non-scaling-stroke"
+          />
+        </svg>
 
-      {/* ===================== Content ===================== */}
-      <div className={styles.wrapper}>
-        <div className={styles.grid}>
-          {/* ---------- Left: message + actions ---------- */}
-          <div className={styles.textColumn}>
-            <p className={styles.badge}>
-              <span className={styles.badgeDot} />
-              Taking custom orders
-            </p>
+        {/* Cards: the active one sits in front, neighbours peek out from behind */}
+        {ITEMS.map((item, i) => {
+          const pos = (i - active + count) % count;
+          const role = roleOf(pos);
+          const isFront = role === 'front';
+          const hasImage = !failed.includes(item.id);
+          const isWished = wished.includes(item.id);
 
-            <h1 id="hero-title" className={styles.title}>
-              Handmade crochet, stitched slowly and made to be loved
-            </h1>
+          return (
+            <article
+              key={item.id}
+              className={styles.card}
+              data-role={role}
+              aria-hidden={!isFront}
+              onClick={() => {
+                if (role === 'next' || role === 'back') go(i, 1);
+                else if (role === 'prev') go(i, -1);
+              }}
+            >
+              <div className={styles.frame}>
+                <span className={styles.tape} aria-hidden="true" />
 
-            <p className={styles.subtitle}>
-              Amigurumi, bags, home pieces and wearables, made by hand in soft yarn.
-              Choose a shade, or send us your idea for a custom piece.
-            </p>
-
-            <div className={styles.actions}>
-              <Link href="/shop" className={styles.ctaPrimary}>
-                <span>Shop crochet</span>
-                <ArrowRight size={18} />
-              </Link>
-              <Link href="/shop?custom=1" className={styles.ctaSecondary}>
-                Request a custom piece
-              </Link>
-            </div>
-
-            <ul className={styles.perks}>
-              {PERKS.map(({ icon: Icon, title, sub }) => (
-                <li key={title} className={styles.perk}>
-                  <span className={styles.perkIcon}>
-                    <Icon size={17} />
-                  </span>
-                  <span className={styles.perkText}>
-                    <span className={styles.perkTitle}>{title}</span>
-                    <span className={styles.perkSub}>{sub}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* ---------- Right: interactive showcase ---------- */}
-          <div className={styles.visualColumn}>
-            <div ref={stageRef} className={`${styles.stage} ${styles.toned}`} data-tone={tone}>
-              <svg
-                key={active.id}
-                className={styles.thread}
-                viewBox="0 0 400 400"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  className={styles.threadPath}
-                  d="M-10 330 C 60 380, 120 250, 190 300 S 330 380, 410 250"
-                />
-                <path
-                  className={styles.threadPathAlt}
-                  d="M-10 70 C 80 20, 150 130, 230 80 S 340 20, 410 110"
-                />
-              </svg>
-
-              <button
-                type="button"
-                key={`${active.id}-shape`}
-                className={styles.shapeWrap}
-                onClick={bump}
-                aria-label={`Squish the ${active.label} sample`}
-              >
-                <span
-                  className={`${styles.shape} ${styles.stitched} ${styles[active.shape]} ${squish ? styles.squish : ''
-                    }`}
-                >
-                  {active.shape === 'toy' && <span className={styles.face} />}
-                </span>
-              </button>
-
-              <div className={styles.infoCard} aria-live="polite">
-                <div className={styles.infoText}>
-                  <span className={styles.infoTitle}>{active.title}</span>
-                  <span className={styles.infoNote}>{active.note}</span>
-                  <span className={styles.infoPrice}>{active.price}</span>
+                <div className={styles.photo}>
+                  {hasImage ? (
+                    <Image
+                      src={item.image}
+                      alt={isFront ? item.alt : ''}
+                      fill
+                      sizes="(max-width: 640px) 70vw, (max-width: 1024px) 380px, 420px"
+                      className={styles.img}
+                      priority={i === 0}
+                      draggable={false}
+                      onError={() => markFailed(item.id)}
+                    />
+                  ) : (
+                    <div className={styles.placeholder}>
+                      <ImagePlus size={30} aria-hidden="true" />
+                      <span>Add your {item.label.toLowerCase()} photo</span>
+                    </div>
+                  )}
+                  <span className={styles.chip}>{item.label}</span>
                 </div>
-                <button
-                  type="button"
-                  className={`${styles.wish} ${isWished ? styles.wishOn : ''}`}
-                  onClick={toggleWish}
-                  aria-pressed={isWished}
-                  aria-label={isWished ? `Remove ${active.label} from favourites` : `Save ${active.label} to favourites`}
-                >
-                  <Heart size={18} fill={isWished ? 'currentColor' : 'none'} />
-                </button>
-                <Link href={active.href} className={styles.infoLink} aria-label={`Shop ${active.label}`}>
-                  <ArrowRight size={18} />
-                </Link>
+
+                <div className={styles.caption}>
+                  <div className={styles.captionText}>
+                    <h3 className={styles.cTitle}>{item.title}</h3>
+                    <p className={styles.cNote}>{item.note}</p>
+                    <span className={styles.cPrice}>{item.price}</span>
+                  </div>
+
+                  <button
+                    type="button"
+                    className={`${styles.wish} ${isWished ? styles.wishOn : ''}`}
+                    onClick={() => toggleWish(item.id)}
+                    aria-pressed={isWished}
+                    aria-label={isWished ? `Remove ${item.label} from favourites` : `Save ${item.label} to favourites`}
+                    tabIndex={isFront ? 0 : -1}
+                  >
+                    <Heart size={18} fill={isWished ? 'currentColor' : 'none'} aria-hidden="true" />
+                  </button>
+
+                  <Link
+                    href={item.href}
+                    className={styles.go}
+                    aria-label={`Shop ${item.label}`}
+                    tabIndex={isFront ? 0 : -1}
+                    draggable={false}
+                  >
+                    <span className={styles.goText}>Shop</span>
+                    <ArrowRight size={18} aria-hidden="true" />
+                  </Link>
+                </div>
               </div>
-            </div>
+            </article>
+          );
+        })}
 
-            <div className={styles.tabs} role="tablist" aria-label="Crochet categories">
-              {ITEMS.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={item.id === activeId}
-                  className={`${styles.tab} ${item.id === activeId ? styles.tabActive : ''}`}
-                  onClick={() => setActiveId(item.id)}
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-
-            <div className={styles.swatches} role="radiogroup" aria-label="Preview yarn shade">
-              <span className={styles.swatchLabel}>Try a shade</span>
-              {TONES.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={t.id === tone}
-                  aria-label={t.label}
-                  title={t.label}
-                  data-tone={t.id}
-                  className={`${styles.swatch} ${styles.toned} ${t.id === tone ? styles.swatchActive : ''}`}
-                  onClick={() => setTone(t.id)}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
+        {/* Decorations on top of the cards */}
+        <span className={styles.hook} aria-hidden="true">
+          <CrochetHook />
+        </span>
+        <span className={styles.sticker} aria-hidden="true">
+          <span>Hand</span>
+          <span>made</span>
+        </span>
+        <span className={styles.ball} aria-hidden="true">
+          <YarnBall turns={turns} />
+        </span>
       </div>
-    </section>
+
+      {/* A thread that is "pulled" while the timer runs: stitches fill in, then the next card shows */}
+      <div className={styles.meta}>
+        <span className={styles.metaLabel} aria-live="polite">
+          {current.label}
+        </span>
+        <span className={styles.metaCount}>
+          {active + 1} of {count}
+        </span>
+      </div>
+      <div className={styles.progress} aria-hidden="true">
+        <span
+          key={active}
+          className={styles.progressFill}
+          style={{ animationDuration: `${AUTOPLAY_MS}ms` }}
+          data-paused={paused}
+          onAnimationEnd={next}
+        />
+      </div>
+
+      {/* Controls: arrows plus photo thumbnails */}
+      <div className={styles.controls}>
+        <button type="button" className={styles.arrow} onClick={prev} aria-label="Previous category">
+          <ChevronLeft size={20} aria-hidden="true" />
+        </button>
+
+        <div className={styles.thumbs} role="tablist" aria-label="Choose a category">
+          {ITEMS.map((item, i) => (
+            <button
+              key={item.id}
+              type="button"
+              role="tab"
+              aria-selected={i === active}
+              aria-label={item.label}
+              className={`${styles.thumb} ${i === active ? styles.thumbActive : ''}`}
+              onClick={() => go(i, i > active ? 1 : -1)}
+            >
+              <span className={styles.thumbImg}>
+                {failed.includes(item.id) ? (
+                  <ImagePlus size={16} aria-hidden="true" />
+                ) : (
+                  <Image src={item.image} alt="" fill sizes="64px" className={styles.thumbPhoto} />
+                )}
+              </span>
+              <span className={styles.thumbLabel}>{item.label}</span>
+            </button>
+          ))}
+        </div>
+
+        <button type="button" className={styles.arrow} onClick={next} aria-label="Next category">
+          <ChevronRight size={20} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
   );
 }

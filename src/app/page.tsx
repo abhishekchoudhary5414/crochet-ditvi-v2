@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import HeaderStickyGroup from '@/components/layout/HeaderStickyGroup';
-import Hero from '@/components/hero/Hero';
+import HeroSection from '@/components/hero/HeroSection';
 import Categories from '@/components/categories/Categories';
 import BestSellersSection from '@/components/home/BestSellersSection';
 import AboutBrand from '@/components/about/AboutBrand';
@@ -121,7 +121,7 @@ export default async function HomePage() {
       {/* Main Content Area Padded Down to Account for Fixed Header */}
       <div style={{ paddingTop: '112px' }}>
         {/* C. Clean, Simple Hero Section */}
-        <Hero />
+        <HeroSection />
 
         {/* D. Shop by Category (Horizontal on Mobile) */}
         <Categories categories={categories} />
