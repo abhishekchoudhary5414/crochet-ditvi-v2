@@ -1,93 +1,132 @@
 /* ==========================================================
-   Ditvi Crochet - Add / Edit Product
+   Ditvi Crochet - Add / Edit Product (full-width redesign)
    Mobile-first. Colours come only from global.css variables.
    ========================================================== */
 
 .wrapper {
-  margin: 0 auto;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  width: 100%;
+  box-sizing: border-box;
   padding: 1rem;
-  box-shadow: var(--shadow-sm);
+  background: var(--background);
 }
 
-/* ---------- Top bar ---------- */
+.wrapper *,
+.wrapper *::before,
+.wrapper *::after {
+  box-sizing: border-box;
+}
+
+/* ---------- Hero header ---------- */
 .topBar {
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 0.85rem;
+  gap: 1rem;
+  padding: 1.1rem;
   margin-bottom: 1rem;
+  border-radius: var(--radius-md);
+  color: var(--surface);
+  background: linear-gradient(120deg, var(--primary-dark), var(--primary) 70%, var(--secondary));
+  box-shadow: var(--shadow-sm);
 }
 
 .titleGroup {
   display: flex;
-  align-items: center;
-  gap: 0.75rem;
+  align-items: flex-start;
+  gap: 0.85rem;
   min-width: 0;
 }
 
-.title {
-  font-family: var(--font-serif);
-  font-size: 1.2rem;
+.eyebrow {
+  margin: 0 0 0.2rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  line-height: 1.25;
-  color: var(--primary);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--secondary-light);
+}
+
+.title {
   margin: 0;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  line-height: 1.25;
+  font-weight: 700;
+  color: var(--surface);
   overflow-wrap: anywhere;
 }
 
-.subtitle {
-  margin: 0.15rem 0 0;
-  font-size: 0.78rem;
-  color: var(--text-secondary);
+.heroChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.65rem;
+}
+
+.chip {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  color: var(--primary-dark);
+  background: var(--secondary-light);
 }
 
 .backBtn,
 .secondaryBtn {
-  background: var(--background);
-  border: 1px solid var(--border);
-  color: var(--text-primary);
-  border-radius: var(--radius-sm);
-  padding: 0.55rem 0.9rem;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.4rem;
-  white-space: nowrap;
   flex-shrink: 0;
+  white-space: nowrap;
+  padding: 0.6rem 0.95rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
   transition: border-color 0.2s, color 0.2s, background 0.2s;
 }
 
 .backBtn:hover,
 .secondaryBtn:hover {
-  border-color: var(--primary);
   color: var(--primary);
   background: var(--primary-light);
+  border-color: var(--primary);
+}
+
+.topBar .backBtn {
+  color: var(--surface);
+  background: color-mix(in srgb, var(--surface) 16%, transparent);
+  border-color: color-mix(in srgb, var(--surface) 35%, transparent);
+}
+
+.topBar .backBtn:hover {
+  color: var(--primary-dark);
+  background: var(--surface);
+  border-color: var(--surface);
 }
 
 .templateBtn {
-  background: var(--secondary-light);
-  color: var(--primary-dark);
-  border: 1px solid var(--secondary);
-  border-radius: var(--radius-sm);
-  padding: 0.6rem 0.95rem;
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  transition: background 0.2s, transform 0.2s;
+  gap: 0.45rem;
+  padding: 0.65rem 1rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  background: var(--secondary-light);
+  border: 1px solid var(--secondary);
+  border-radius: 999px;
+  cursor: pointer;
+  transition: transform 0.2s, background 0.2s;
 }
 
 .templateBtn:hover {
-  background: var(--secondary);
+  background: var(--surface);
   transform: translateY(-1px);
 }
 
@@ -96,7 +135,11 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  margin-bottom: 1.1rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
 }
 
 .progressBar {
@@ -128,27 +171,28 @@
 
 .progressText {
   font-size: 0.75rem;
-  font-weight: 700;
-  color: var(--primary-dark);
+  font-weight: 800;
   white-space: nowrap;
+  color: var(--primary-dark);
 }
 
 .alertError {
+  margin-bottom: 1rem;
+  padding: 0.8rem 1rem;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--danger);
   background: color-mix(in srgb, var(--danger) 10%, var(--surface));
   border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--surface));
-  color: var(--danger);
-  padding: 0.75rem 1rem;
   border-radius: var(--radius-sm);
-  font-size: 0.85rem;
-  font-weight: 600;
-  margin-bottom: 1rem;
 }
 
 /* ---------- Layout ---------- */
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 1.25rem;
+  gap: 1rem;
+  width: 100%;
 }
 
 .form {
@@ -162,17 +206,19 @@
   display: none;
 }
 
-/* ---------- Accordion sections ---------- */
+/* ---------- Section cards ---------- */
 .section {
+  background: var(--surface);
   border: 1px solid var(--border);
+  border-left: 4px solid var(--border);
   border-radius: var(--radius-sm);
-  background: var(--background);
+  box-shadow: var(--shadow-sm);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .sectionOpen {
-  border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 8%, transparent);
+  border-left-color: var(--primary);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .sectionHeader {
@@ -181,33 +227,44 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
-  padding: 0.95rem 1rem;
+  padding: 0.9rem 1rem;
+  text-align: left;
+  color: var(--text-primary);
   background: transparent;
   border: none;
   cursor: pointer;
-  color: var(--primary);
-  text-align: left;
 }
 
 .sectionHeader:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: -2px;
-  border-radius: var(--radius-sm);
 }
 
 .sectionTitle {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
+  gap: 0.7rem;
+  min-width: 0;
   font-family: var(--font-serif);
   font-size: 1rem;
   font-weight: 700;
-  min-width: 0;
 }
 
-.sectionIcon {
+.sectionIconWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
-  color: var(--secondary);
+  width: 2.1rem;
+  height: 2.1rem;
+  color: var(--primary);
+  background: var(--primary-light);
+  border-radius: 50%;
+}
+
+.sectionOpen .sectionIconWrap {
+  color: var(--surface);
+  background: var(--primary);
 }
 
 .sectionMeta {
@@ -221,11 +278,11 @@
   display: inline-flex;
   align-items: center;
   gap: 0.2rem;
-  background: color-mix(in srgb, var(--success) 14%, var(--surface));
-  color: var(--success);
+  padding: 0.15rem 0.55rem;
   font-size: 0.68rem;
-  font-weight: 700;
-  padding: 0.15rem 0.5rem;
+  font-weight: 800;
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
   border-radius: 999px;
 }
 
@@ -270,7 +327,7 @@
   color: var(--text-secondary);
 }
 
-/* ---------- Grids (auto-responsive, no breakpoints needed) ---------- */
+/* ---------- Grids (auto-responsive) ---------- */
 .grid2,
 .grid2Tight,
 .grid3,
@@ -280,7 +337,7 @@
 }
 
 .grid2 {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
 }
 
 .grid2Tight {
@@ -289,11 +346,11 @@
 }
 
 .grid3 {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
 }
 
 .tierGrid {
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   margin-bottom: 1.1rem;
 }
 
@@ -321,7 +378,7 @@
 
 .label {
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-primary);
 }
 
@@ -333,22 +390,22 @@
 .input,
 .textarea {
   width: 100%;
-  padding: 0.65rem 0.85rem;
-  font-size: 1rem;
-  /* 16px prevents iOS zoom on focus */
+  padding: 0.7rem 0.9rem;
   font-family: inherit;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
+  font-size: 1rem;
+  /* 16px prevents iOS zoom */
   color: var(--text-primary);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
 }
 
 .textarea {
-  resize: vertical;
   min-height: 3rem;
   line-height: 1.5;
+  resize: vertical;
 }
 
 .input::placeholder,
@@ -359,18 +416,19 @@
 
 .input:hover,
 .textarea:hover {
-  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
 }
 
 .input:focus,
 .textarea:focus {
+  background: var(--surface);
   border-color: var(--primary);
   box-shadow: 0 0 0 3px var(--primary-light);
 }
 
 .monoInput {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.02em;
 }
 
@@ -381,22 +439,22 @@
 
 .iconBtn {
   flex-shrink: 0;
-  width: 2.6rem;
-  background: var(--background);
-  border: 1px solid var(--border);
-  color: var(--text-primary);
-  border-radius: var(--radius-sm);
-  cursor: pointer;
+  width: 2.75rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  color: var(--text-primary);
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
   transition: all 0.2s;
 }
 
 .iconBtn:hover {
-  border-color: var(--primary);
   color: var(--primary);
   background: var(--primary-light);
+  border-color: var(--primary);
 }
 
 .hiddenInput {
@@ -409,20 +467,20 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.35rem;
-  padding: 1.5rem 1rem;
-  background: var(--surface);
+  gap: 0.4rem;
+  padding: 1.75rem 1rem;
+  text-align: center;
   color: var(--primary);
-  border: 2px dashed color-mix(in srgb, var(--primary) 45%, var(--border));
+  background: var(--primary-light);
+  border: 2px dashed color-mix(in srgb, var(--primary) 50%, var(--border));
   border-radius: var(--radius-sm);
   cursor: pointer;
-  text-align: center;
   transition: background 0.2s, border-color 0.2s, transform 0.2s;
 }
 
 .dropzone:hover:not(:disabled),
 .dropzoneActive {
-  background: var(--primary-light);
+  background: var(--secondary-light);
   border-color: var(--primary);
 }
 
@@ -436,8 +494,8 @@
 }
 
 .dropzoneText {
-  font-size: 0.92rem;
-  font-weight: 700;
+  font-size: 0.95rem;
+  font-weight: 800;
 }
 
 .dropzoneSub {
@@ -460,15 +518,15 @@
 
 .urlIcon {
   position: absolute;
-  left: 0.8rem;
   top: 50%;
+  left: 0.85rem;
   transform: translateY(-50%);
   color: var(--text-secondary);
   pointer-events: none;
 }
 
 .urlInput {
-  padding-left: 2.4rem;
+  padding-left: 2.5rem;
 }
 
 /* ---------- Media grid ---------- */
@@ -480,44 +538,44 @@
 }
 
 .mediaCard {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
   box-shadow: var(--shadow-sm);
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: transform 0.2s;
 }
 
 .mediaCard:hover {
-  transform: translateY(-2px);
+  transform: translateY(-3px);
 }
 
 .mediaThumbWrap {
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  background: var(--primary-light);
   overflow: hidden;
+  background: var(--primary-light);
 }
 
 .mediaThumb {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
 }
 
 .posBadge {
   position: absolute;
   top: 6px;
   left: 6px;
-  background: var(--primary);
-  color: var(--surface);
+  padding: 2px 8px;
   font-size: 0.66rem;
-  font-weight: 700;
-  padding: 2px 7px;
+  font-weight: 800;
+  color: var(--surface);
+  background: var(--primary);
   border-radius: 999px;
 }
 
@@ -526,9 +584,9 @@
   top: 6px;
   right: 6px;
   display: inline-flex;
-  background: var(--text-primary);
-  color: var(--surface);
   padding: 3px;
+  color: var(--surface);
+  background: var(--text-primary);
   border-radius: 999px;
 }
 
@@ -538,8 +596,8 @@
   justify-content: space-between;
   gap: 0.25rem;
   padding: 0.4rem;
-  border-top: 1px solid var(--border);
   background: var(--background);
+  border-top: 1px solid var(--border);
 }
 
 .actionGroup {
@@ -548,22 +606,22 @@
 }
 
 .iconActionBtn {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  color: var(--text-primary);
-  border-radius: 6px;
-  width: 28px;
-  height: 28px;
-  cursor: pointer;
+  width: 30px;
+  height: 30px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
   transition: all 0.15s;
 }
 
 .iconActionBtn:hover:not(:disabled) {
-  background: var(--primary-light);
   color: var(--primary);
+  background: var(--primary-light);
   border-color: var(--primary);
 }
 
@@ -577,20 +635,21 @@
 }
 
 .deleteActionBtn:hover:not(:disabled) {
-  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
   color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
   border-color: color-mix(in srgb, var(--danger) 40%, var(--surface));
 }
 
 /* ---------- Size pricing cards ---------- */
 .tierCard {
-  background: var(--surface);
-  padding: 0.9rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid color-mix(in srgb, var(--primary) 16%, transparent);
   display: flex;
   flex-direction: column;
   gap: 0.75rem;
+  padding: 1rem;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--secondary);
+  border-radius: var(--radius-sm);
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
@@ -608,36 +667,37 @@
 
 .tierTitle {
   display: block;
-  font-size: 0.95rem;
+  font-family: var(--font-serif);
+  font-size: 1rem;
   color: var(--primary);
 }
 
 .discountBadge {
-  background: color-mix(in srgb, var(--success) 14%, var(--surface));
-  color: var(--success);
+  padding: 0.2rem 0.6rem;
   font-size: 0.7rem;
   font-weight: 800;
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
   white-space: nowrap;
+  color: var(--success);
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+  border-radius: 999px;
 }
 
 .addOnBox {
-  background: var(--secondary-light);
-  border: 1px solid color-mix(in srgb, var(--secondary) 50%, transparent);
-  border-radius: var(--radius-sm);
-  padding: 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
+  padding: 1rem;
+  background: var(--secondary-light);
+  border: 1px solid color-mix(in srgb, var(--secondary) 55%, transparent);
+  border-radius: var(--radius-sm);
 }
 
 .addOnTitle {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  color: var(--primary-dark);
   font-size: 0.9rem;
+  color: var(--primary-dark);
 }
 
 /* ---------- FAQ ---------- */
@@ -645,10 +705,10 @@
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--primary-dark);
   margin-bottom: 0.65rem;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--primary-dark);
 }
 
 .faqList {
@@ -661,8 +721,8 @@
   display: flex;
   align-items: flex-start;
   gap: 0.6rem;
-  background: var(--surface);
   padding: 0.75rem;
+  background: var(--background);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
 }
@@ -676,67 +736,68 @@
 }
 
 .faqRow .iconBtn {
-  height: 2.6rem;
+  height: 2.75rem;
 }
 
 .addFaqBtn {
   align-self: flex-start;
-  background: var(--primary-light);
-  color: var(--primary);
-  border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
-  border-radius: var(--radius-sm);
-  padding: 0.55rem 1rem;
-  font-size: 0.82rem;
-  font-weight: 700;
-  cursor: pointer;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--primary);
+  background: var(--primary-light);
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
+  border-radius: 999px;
+  cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
 
 .addFaqBtn:hover {
-  background: var(--primary);
   color: var(--surface);
+  background: var(--primary);
 }
 
-/* ---------- Footer actions (sticky, thumb-friendly) ---------- */
+/* ---------- Footer actions (sticky) ---------- */
 .footerActions {
   position: sticky;
   bottom: 0;
   z-index: 5;
   display: flex;
   gap: 0.75rem;
-  padding: 0.85rem 0;
+  padding: 0.85rem 1rem;
   background: var(--surface);
-  border-top: 1px solid var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 -4px 16px color-mix(in srgb, var(--text-primary) 8%, transparent);
 }
 
 .footerActions .secondaryBtn,
 .footerActions .submitBtn {
   flex: 1;
-  padding: 0.8rem 1rem;
+  padding: 0.85rem 1rem;
 }
 
 .submitBtn {
-  background: var(--primary);
-  color: var(--surface);
-  border: none;
-  border-radius: var(--radius-sm);
-  font-size: 0.92rem;
-  font-weight: 700;
-  cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--surface);
+  background: linear-gradient(120deg, var(--primary), var(--primary-dark));
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
 }
 
 .submitBtn:hover:not(:disabled) {
-  background: var(--primary-dark);
   transform: translateY(-1px);
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 30%, transparent);
+  box-shadow: 0 8px 18px color-mix(in srgb, var(--primary) 32%, transparent);
 }
 
 .submitBtn:disabled {
@@ -755,12 +816,12 @@
   }
 }
 
-/* ---------- Live preview card ---------- */
+/* ---------- Live preview ---------- */
 .previewCard {
+  overflow: hidden;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
-  overflow: hidden;
   box-shadow: var(--shadow-sm);
 }
 
@@ -771,10 +832,10 @@
 }
 
 .previewImg {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  display: block;
 }
 
 .previewEmpty {
@@ -784,27 +845,27 @@
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  color: var(--text-secondary);
   font-size: 0.8rem;
+  color: var(--text-secondary);
 }
 
 .previewOff {
   position: absolute;
   top: 10px;
   left: 10px;
-  background: var(--primary);
-  color: var(--surface);
+  padding: 0.25rem 0.65rem;
   font-size: 0.72rem;
   font-weight: 800;
-  padding: 0.25rem 0.6rem;
+  color: var(--surface);
+  background: var(--primary);
   border-radius: 999px;
 }
 
 .previewBody {
-  padding: 1rem;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  padding: 1rem;
 }
 
 .previewName {
@@ -829,12 +890,12 @@
 .previewPriceRow {
   display: flex;
   align-items: baseline;
-  gap: 0.5rem;
   flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
 .previewPrice {
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   font-weight: 800;
   color: var(--primary);
 }
@@ -851,13 +912,13 @@
 }
 
 .checklist {
-  list-style: none;
-  margin: 0.5rem 0 0;
-  padding: 0.75rem 0 0;
-  border-top: 1px dashed var(--border);
   display: flex;
   flex-direction: column;
   gap: 0.4rem;
+  margin: 0.5rem 0 0;
+  padding: 0.75rem 0 0;
+  list-style: none;
+  border-top: 1px dashed var(--border);
 }
 
 .checkItem {
@@ -869,12 +930,12 @@
 }
 
 .checkItem svg {
-  padding: 2px;
-  border-radius: 50%;
-  border: 1px solid var(--border);
-  background: var(--background);
-  color: transparent;
   box-sizing: content-box;
+  padding: 2px;
+  color: transparent;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 50%;
 }
 
 .checkDone {
@@ -882,29 +943,25 @@
 }
 
 .checkDone svg {
+  color: var(--surface);
   background: var(--success);
   border-color: var(--success);
-  color: var(--surface);
 }
 
 /* ==========================================================
    Responsive
    ========================================================== */
 
-/* Large phones / small tablets */
 @media (min-width: 640px) {
-  .wrapper {
-    padding: 1.5rem;
-  }
-
   .topBar {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+    padding: 1.4rem 1.5rem;
   }
 
   .title {
-    font-size: 1.4rem;
+    font-size: 1.6rem;
   }
 
   .input,
@@ -912,12 +969,12 @@
     font-size: 0.9rem;
   }
 
-  .sectionContent {
-    padding: 0.25rem 1.25rem 1.25rem;
-  }
-
   .sectionHeader {
     padding: 1rem 1.25rem;
+  }
+
+  .sectionContent {
+    padding: 0.25rem 1.25rem 1.25rem;
   }
 
   .urlRow {
@@ -925,7 +982,7 @@
   }
 
   .mediaGrid {
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
     gap: 1rem;
   }
 
@@ -940,19 +997,14 @@
   .footerActions .secondaryBtn,
   .footerActions .submitBtn {
     flex: 0 0 auto;
-    min-width: 160px;
+    min-width: 170px;
   }
 }
 
-/* Laptops: add the live preview sidebar */
 @media (min-width: 1024px) {
-  .wrapper {
-    padding: 1.75rem;
-  }
-
   .layout {
-    grid-template-columns: minmax(0, 1fr) 300px;
-    gap: 1.75rem;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    gap: 1.25rem;
     align-items: start;
   }
 
@@ -963,14 +1015,12 @@
   }
 }
 
-/* Large desktops */
 @media (min-width: 1440px) {
   .layout {
-    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-columns: minmax(0, 1fr) 380px;
   }
 }
 
-/* Respect reduced-motion preferences */
 @media (prefers-reduced-motion: reduce) {
 
   .sectionBody,

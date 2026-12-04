@@ -438,7 +438,9 @@ const Section = memo(function Section({ id, title, icon: Icon, open, onToggle, d
         aria-controls={`section-${id}`}
       >
         <span className={styles.sectionTitle}>
-          <Icon size={18} className={styles.sectionIcon} />
+          <span className={styles.sectionIconWrap}>
+            <Icon size={18} />
+          </span>
           {title}
         </span>
         <span className={styles.sectionMeta}>
@@ -980,8 +982,13 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
             <span>Back</span>
           </button>
           <div>
+            <p className={styles.eyebrow}>Ditvi Crochet · Handmade catalogue</p>
             <h2 className={styles.title}>{isEdit ? `Edit: ${initialProduct.name}` : 'Add New Crochet Product'}</h2>
-            <p className={styles.subtitle}>Ditvi Crochet · Handmade catalogue</p>
+            <div className={styles.heroChips}>
+              <span className={styles.chip}>{mediaList.length} media</span>
+              <span className={styles.chip}>{toLines(form.features).length} features</span>
+              <span className={styles.chip}>{faqList.filter((f) => f.question.trim()).length} FAQs</span>
+            </div>
           </div>
         </div>
 
