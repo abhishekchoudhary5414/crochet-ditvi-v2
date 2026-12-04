@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { MessageCircle } from 'lucide-react';
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import siteConfig from '@/data/site-config.json';
 import styles from './WhatsAppFloat.module.css';
 
@@ -47,12 +47,11 @@ export default function WhatsAppFloat({
       rel="noopener noreferrer"
       className={styles.floatBtn}
       onClick={handleClick}
-      aria-label={`Chat with ${siteConfig.brand.name} Astrologer on WhatsApp`}
+      aria-label={`Chat with ${siteConfig.brand.name} Ditvi Crochet on WhatsApp`}
     >
       <div className={styles.iconCircle}>
-        <MessageCircle size={28} />
+        <WhatsAppIcon sx={{ fontSize: 30 }} />
       </div>
-      <span className={styles.label}>Ditvi Crochet WhatsApp</span>
     </a>
   );
 }
