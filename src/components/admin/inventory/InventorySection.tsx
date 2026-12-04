@@ -1,24 +1,29 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import {
-  Warehouse,
-  ShoppingBag,
-  RotateCcw,
-  XCircle,
-  CheckCircle2,
   AlertTriangle,
-  Search,
-  RefreshCw,
-  Sparkles,
-  Edit,
+  CheckCircle2,
   Download,
   FileSpreadsheet,
-  Layers,
+  Package,
+  PackageX,
+  Pencil,
+  RefreshCw,
+  RotateCcw,
+  Scissors,
+  Search,
+  Warehouse,
+  X,
+  XCircle,
 } from 'lucide-react';
 import TablePagination from '@/components/admin/common/TablePagination';
 import { exportToCSV, exportToXLSX } from '@/lib/export-utils';
 import styles from './InventorySection.module.css';
+
+/* ------------------------------------------------------------------ */
+/* Types & constants                                                   */
+/* ------------------------------------------------------------------ */
 
 interface InventoryProduct {
   id: string;
@@ -38,368 +43,449 @@ interface InventorySectionProps {
   onEditProduct?: (product: any) => void;
 }
 
+type StockStatus = 'in' | 'low' | 'out';
+type StatusFilter = 'all' | StockStatus;
+
+interface Row {
+  product: InventoryProduct;
+  available: number;
+  sold: number;
+  total: number;
+  status: StockStatus;
+  category: string;
+  search: string;
+}
+
+const LOW_STOCK_LIMIT = 5;
+const FALLBACK_IMAGE = '/images/ditvi-logo.png';
+const EXPORT_HEADERS = ['SKU', 'Item Name', 'Category', 'Total Stock', 'Sold', 'Available Stock', 'Cancel', 'Refund', 'Stock Status'];
+const STATUS_LABEL: Record<StockStatus, string> = { in: 'In Stock', low: 'Low Stock', out: 'Out of Stock' };
+const SKELETON_ROWS = [1, 2, 3, 4];
+
+const FILTERS: { key: StatusFilter; label: string }[] = [
+  { key: 'all', label: 'All Items' },
+  { key: 'in', label: 'In Stock' },
+  { key: 'low', label: 'Low Stock' },
+  { key: 'out', label: 'Out of Stock' },
+];
+
+const toRow = (p: InventoryProduct): Row => {
+  const available = p.stockQuantity ?? 0;
+  const sold = p.soldCount || 0;
+  const category = p.category?.name || 'Uncategorised';
+  return {
+    product: p,
+    available,
+    sold,
+    total: available + sold,
+    status: available === 0 ? 'out' : available <= LOW_STOCK_LIMIT ? 'low' : 'in',
+    category,
+    search: `${p.sku} ${p.name} ${category}`.toLowerCase(),
+  };
+};
+
+const handleImgError = (e: React.SyntheticEvent<HTMLImageElement>) => {
+  const img = e.currentTarget;
+  if (!img.src.includes(FALLBACK_IMAGE)) img.src = FALLBACK_IMAGE;
+};
+
+const STATUS_CLASS: Record<StockStatus, string> = {
+  in: styles.stockIn,
+  low: styles.stockLow,
+  out: styles.stockOut,
+};
+
+const METER_CLASS: Record<StockStatus, string> = {
+  in: styles.meterIn,
+  low: styles.meterLow,
+  out: styles.meterOut,
+};
+
+/* ------------------------------------------------------------------ */
+/* Memoised row                                                        */
+/* ------------------------------------------------------------------ */
+
+interface RowProps {
+  row: Row;
+  onEdit?: (product: any) => void;
+}
+
+const InventoryRow = memo(function InventoryRow({ row, onEdit }: RowProps) {
+  const { product: p, available, sold, total, status, category } = row;
+  return (
+    <tr>
+      <td data-label="SKU">
+        <span className={styles.skuBadge}>{p.sku}</span>
+      </td>
+
+      <td data-label="Crochet Item" className={styles.cellItem}>
+        <div className={styles.productCell}>
+          {p.primaryImage ? (
+            <img
+              src={p.primaryImage}
+              alt={p.name}
+              className={styles.productThumb}
+              loading="lazy"
+              decoding="async"
+              referrerPolicy="no-referrer"
+              onError={handleImgError}
+            />
+          ) : (
+            <span className={styles.productThumbEmpty}>
+              <Package size={18} />
+            </span>
+          )}
+          <div className={styles.productText}>
+            <span className={styles.productName}>{p.name}</span>
+            <span className={styles.categoryTag}>{category}</span>
+          </div>
+        </div>
+      </td>
+
+      <td data-label="Total Stock">
+        <span className={styles.numStrong}>{total} units</span>
+      </td>
+
+      <td data-label="Sold">
+        <span className={sold > 0 ? styles.numSold : styles.numMuted}>{sold} sold</span>
+      </td>
+
+      <td data-label="Available">
+        <div className={styles.availableCell}>
+          <span className={styles.numAvailable}>{available} units</span>
+          <progress className={`${styles.meter} ${METER_CLASS[status]}`} value={available} max={total || 1} aria-label="Available share of total stock" />
+        </div>
+      </td>
+
+      <td data-label="Cancel">
+        {p.cancelledCount > 0 ? (
+          <span className={styles.pillDanger}>
+            <XCircle size={12} />
+            {p.cancelledCount} cancelled
+          </span>
+        ) : (
+          <span className={styles.numMuted}>0</span>
+        )}
+      </td>
+
+      <td data-label="Refund">
+        {p.refundedCount > 0 ? (
+          <span className={styles.pillInfo}>
+            <RotateCcw size={12} />
+            {p.refundedCount} restored
+          </span>
+        ) : (
+          <span className={styles.numMuted}>0</span>
+        )}
+      </td>
+
+      <td data-label="Status">
+        <span className={`${styles.stockBadge} ${STATUS_CLASS[status]}`}>{STATUS_LABEL[status]}</span>
+      </td>
+
+      <td data-label="Action" className={styles.cellAction}>
+        {onEdit && (
+          <button type="button" onClick={() => onEdit(p)} className={styles.actionEditBtn} aria-label={`Edit ${p.name}`}>
+            <Pencil size={13} />
+            <span>Edit</span>
+          </button>
+        )}
+      </td>
+    </tr>
+  );
+});
+
+/* ------------------------------------------------------------------ */
+/* Main component                                                      */
+/* ------------------------------------------------------------------ */
+
 export default function InventorySection({ onEditProduct }: InventorySectionProps) {
   const [products, setProducts] = useState<InventoryProduct[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
-
-  // Pagination state
+  const [statusFilter, setStatusFilter] = useState<StatusFilter>('all');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState<number | 'all'>(10);
 
-  async function loadInventory() {
+  const deferredQuery = useDeferredValue(searchQuery);
+
+  const loadInventory = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
     try {
-      const res = await fetch('/api/admin/products');
+      const res = await fetch('/api/admin/products', { signal });
       if (res.ok) {
         const data = await res.json();
         if (data.products) setProducts(data.products);
       }
-    } catch (err) {
-      console.error('Failed to load inventory:', err);
+    } catch (err: any) {
+      if (!signal?.aborted && err?.name !== 'AbortError') console.error('Failed to load inventory:', err);
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
-  }
-
-  useEffect(() => {
-    loadInventory();
   }, []);
 
-  const filtered = products.filter((p) => {
-    if (!searchQuery.trim()) return true;
-    const q = searchQuery.toLowerCase().trim();
-    return (
-      p.sku.toLowerCase().includes(q) ||
-      p.name.toLowerCase().includes(q) ||
-      (p.category?.name && p.category.name.toLowerCase().includes(q))
-    );
-  });
+  useEffect(() => {
+    const controller = new AbortController();
+    loadInventory(controller.signal);
+    return () => controller.abort('Component unmounted');
+  }, [loadInventory]);
 
-  // Export handlers
-  function handleExportCSV() {
-    const headers = ['SKU', 'Item Name', 'Category', 'Total Stock', 'Sold', 'Available Stock', 'Cancel', 'Refund', 'Stock Status'];
-    const rows = filtered.map((p) => {
-      const available = p.stockQuantity ?? 0;
-      const sold = p.soldCount || 0;
-      const totalStock = available + sold;
-      return [
-        p.sku,
-        p.name,
-        p.category?.name || 'Vedic Bracelets',
-        totalStock,
-        sold,
-        available,
-        p.cancelledCount || 0,
-        p.refundedCount || 0,
-        available === 0 ? 'Out of Stock' : available <= 5 ? 'Low Stock' : 'In Stock',
-      ];
-    });
-    exportToCSV('REHAS_Inventory_Report', headers, rows);
-  }
+  // Derived fields are computed once per data load, not on every render
+  const rows = useMemo(() => products.map(toRow), [products]);
 
-  function handleExportXLSX() {
-    const headers = ['SKU', 'Item Name', 'Category', 'Total Stock', 'Sold', 'Available Stock', 'Cancel', 'Refund', 'Stock Status'];
-    const rows = filtered.map((p) => {
-      const available = p.stockQuantity ?? 0;
-      const sold = p.soldCount || 0;
-      const totalStock = available + sold;
-      return [
-        p.sku,
-        p.name,
-        p.category?.name || 'Vedic Bracelets',
-        totalStock,
-        sold,
-        available,
-        p.cancelledCount || 0,
-        p.refundedCount || 0,
-        available === 0 ? 'Out of Stock' : available <= 5 ? 'Low Stock' : 'In Stock',
-      ];
-    });
-    exportToXLSX('REHAS_Inventory_Report', headers, rows);
-  }
+  const totals = useMemo(() => {
+    const t = { stock: 0, sold: 0, cancelled: 0, refunded: 0, in: 0, low: 0, out: 0 };
+    for (const r of rows) {
+      t.stock += r.available;
+      t.sold += r.sold;
+      t.cancelled += r.product.cancelledCount || 0;
+      t.refunded += r.product.refundedCount || 0;
+      t[r.status] += 1;
+    }
+    return t;
+  }, [rows]);
 
-  // Pagination slice
+  const filtered = useMemo(() => {
+    const q = deferredQuery.trim().toLowerCase();
+    return rows.filter((r) => (statusFilter === 'all' || r.status === statusFilter) && (!q || r.search.includes(q)));
+  }, [rows, deferredQuery, statusFilter]);
+
   const totalItems = filtered.length;
-  const pagedProducts =
-    pageSize === 'all'
-      ? filtered
-      : filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const pageCount = pageSize === 'all' ? 1 : Math.max(1, Math.ceil(totalItems / pageSize));
+  const validPage = Math.min(currentPage, pageCount);
 
-  // Overall metric totals
-  const totalStock = products.reduce((sum, p) => sum + (p.stockQuantity ?? 0), 0);
-  const totalSold = products.reduce((sum, p) => sum + (p.soldCount || 0), 0);
-  const totalCancelled = products.reduce((sum, p) => sum + (p.cancelledCount || 0), 0);
-  const totalRefunded = products.reduce((sum, p) => sum + (p.refundedCount || 0), 0);
+  const pagedRows = useMemo(
+    () => (pageSize === 'all' ? filtered : filtered.slice((validPage - 1) * pageSize, validPage * pageSize)),
+    [filtered, pageSize, validPage]
+  );
+
+  /* ---------- handlers ---------- */
+
+  const onSearch = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(e.target.value);
+    setCurrentPage(1);
+  }, []);
+
+  const clearSearch = useCallback(() => {
+    setSearchQuery('');
+    setCurrentPage(1);
+  }, []);
+
+  const onFilter = useCallback((key: StatusFilter) => {
+    setStatusFilter(key);
+    setCurrentPage(1);
+  }, []);
+
+  const onPageSizeChange = useCallback((size: number | 'all') => {
+    setPageSize(size);
+    setCurrentPage(1);
+  }, []);
+
+  const exportRows = useCallback(
+    () =>
+      filtered.map((r) => [
+        r.product.sku,
+        r.product.name,
+        r.category,
+        r.total,
+        r.sold,
+        r.available,
+        r.product.cancelledCount || 0,
+        r.product.refundedCount || 0,
+        STATUS_LABEL[r.status],
+      ]),
+    [filtered]
+  );
+
+  const handleExportCSV = useCallback(
+    () => exportToCSV('DitviCrochet_Inventory_Report', EXPORT_HEADERS, exportRows()),
+    [exportRows]
+  );
+
+  const handleExportXLSX = useCallback(
+    () => exportToXLSX('DitviCrochet_Inventory_Report', EXPORT_HEADERS, exportRows()),
+    [exportRows]
+  );
+
+  const refresh = useCallback(() => loadInventory(), [loadInventory]);
+
+  const dash = loading ? '…' : undefined;
+  const counts: Record<StatusFilter, number> = { all: rows.length, in: totals.in, low: totals.low, out: totals.out };
+
+  /* ---------- render ---------- */
 
   return (
     <div className={styles.container}>
-      {/* Banner Header with Vedic Theme */}
-      <div className={styles.bannerHeader}>
+      {/* Hero */}
+      <header className={styles.bannerHeader}>
         <div className={styles.bannerTitleArea}>
-          <div className={styles.vedicTagline}>
-            <Sparkles size={13} color="var(--secondary)" />
-            <span>Atelier Inventory Control</span>
-          </div>
-          <h2 className={styles.mainTitle}>Inventory & Stock Movement</h2>
+          <span className={styles.tagline}>
+            <Scissors size={14} />
+            <span>Ditvi Crochet · Studio Inventory</span>
+          </span>
+          <h2 className={styles.mainTitle}>Inventory &amp; Stock Movement</h2>
           <p className={styles.mainSubtitle}>
-            Live stock balances, realized sales, and restored units from cancelled & refunded orders
+            Live stock of your handmade pieces, units sold, and items restored from cancelled and refunded orders.
           </p>
         </div>
 
         <div className={styles.controlsArea}>
-          {/* Prominent Total Stocks Counter Badge */}
           <div className={styles.topStockBadge}>
-            <Warehouse size={15} color="var(--primary)" />
-            <span>Total Available Stock:</span>
-            <strong>{loading ? '...' : `${totalStock} Units`}</strong>
+            <Warehouse size={16} />
+            <span>Available now</span>
+            <strong>{dash ?? `${totals.stock} units`}</strong>
           </div>
 
-          {/* Top Export Group */}
-          <div className={styles.topExportGroup}>
-            <span className={styles.topExportLabel}>Export:</span>
-            <button
-              type="button"
-              onClick={handleExportCSV}
-              className={styles.topExportBtn}
-              title="Download Inventory CSV"
-            >
-              <Download size={13} />
-              <span>CSV</span>
+          <div className={styles.exportGroup}>
+            <button type="button" onClick={handleExportCSV} className={styles.exportBtn} title="Download CSV">
+              <Download size={14} />
+              CSV
             </button>
-            <button
-              type="button"
-              onClick={handleExportXLSX}
-              className={`${styles.topExportBtn} ${styles.topExportXlsx}`}
-              title="Download Inventory Excel (XLSX)"
-            >
-              <FileSpreadsheet size={13} />
-              <span>Excel (XLSX)</span>
+            <button type="button" onClick={handleExportXLSX} className={styles.exportBtn} title="Download Excel">
+              <FileSpreadsheet size={14} />
+              Excel
             </button>
           </div>
 
-          <div className={styles.searchWrap}>
-            <Search size={16} color="var(--primary)" />
-            <input
-              type="text"
-              placeholder="Search by SKU, bracelet name, stone..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className={styles.searchInput}
-            />
-          </div>
-
-          <button
-            type="button"
-            className={styles.refreshButton}
-            onClick={loadInventory}
-            disabled={loading}
-          >
-            <RefreshCw size={15} className={loading ? 'animate-spin' : ''} />
-            <span>{loading ? 'Refreshing...' : 'Refresh Stock'}</span>
+          <button type="button" className={styles.refreshButton} onClick={refresh} disabled={loading}>
+            <RefreshCw size={16} className={loading ? styles.spin : undefined} />
+            <span>{loading ? 'Refreshing…' : 'Refresh Stock'}</span>
           </button>
         </div>
+      </header>
+
+      {/* Stat cards */}
+      <section className={styles.summaryRow} aria-label="Inventory summary">
+        <div className={styles.summaryCard}>
+          <div className={`${styles.summaryIcon} ${styles.toneBrand}`}>
+            <Warehouse size={22} />
+          </div>
+          <div className={styles.summaryContent}>
+            <span className={styles.summaryLabel}>Available Stock</span>
+            <span className={styles.summaryValue}>{dash ?? totals.stock}</span>
+          </div>
+        </div>
+
+        <div className={styles.summaryCard}>
+          <div className={`${styles.summaryIcon} ${styles.toneSuccess}`}>
+            <CheckCircle2 size={22} />
+          </div>
+          <div className={styles.summaryContent}>
+            <span className={styles.summaryLabel}>Units Sold</span>
+            <span className={styles.summaryValue}>{dash ?? totals.sold}</span>
+          </div>
+        </div>
+
+        <div className={styles.summaryCard}>
+          <div className={`${styles.summaryIcon} ${styles.toneInfo}`}>
+            <RotateCcw size={22} />
+          </div>
+          <div className={styles.summaryContent}>
+            <span className={styles.summaryLabel}>Refund Restocks</span>
+            <span className={styles.summaryValue}>{dash ?? totals.refunded}</span>
+          </div>
+        </div>
+
+        <div className={styles.summaryCard}>
+          <div className={`${styles.summaryIcon} ${styles.toneDanger}`}>
+            <XCircle size={22} />
+          </div>
+          <div className={styles.summaryContent}>
+            <span className={styles.summaryLabel}>Cancelled Orders</span>
+            <span className={styles.summaryValue}>{dash ?? totals.cancelled}</span>
+          </div>
+        </div>
+      </section>
+
+      {/* Toolbar */}
+      <div className={styles.controlsBar}>
+        <div className={styles.searchWrapper}>
+          <Search size={18} className={styles.searchIcon} />
+          <input
+            type="search"
+            placeholder="Search by SKU, item name or collection…"
+            value={searchQuery}
+            onChange={onSearch}
+            className={styles.searchInput}
+            aria-label="Search inventory"
+          />
+          {searchQuery && (
+            <button type="button" onClick={clearSearch} className={styles.clearBtn} aria-label="Clear search">
+              <X size={16} />
+            </button>
+          )}
+        </div>
+
+        <div className={styles.filterRow} role="group" aria-label="Filter by stock status">
+          {FILTERS.map((f) => (
+            <button
+              key={f.key}
+              type="button"
+              onClick={() => onFilter(f.key)}
+              aria-pressed={statusFilter === f.key}
+              className={statusFilter === f.key ? `${styles.filterChip} ${styles.filterChipActive}` : styles.filterChip}
+            >
+              {f.key === 'low' && <AlertTriangle size={13} />}
+              {f.key === 'out' && <PackageX size={13} />}
+              {f.label}
+              <span className={styles.filterCount}>{counts[f.key]}</span>
+            </button>
+          ))}
+        </div>
       </div>
 
-      {/* Metric Pills Row */}
-      <div className={styles.summaryRow}>
-        <div className={styles.summaryPillCard}>
-          <div className={styles.summaryPillIcon} style={{ background: '#FAF5FC', color: 'var(--primary)' }}>
-            <Warehouse size={20} />
-          </div>
-          <div className={styles.summaryPillContent}>
-            <span className={styles.summaryPillLabel}>Available Stock</span>
-            <span className={styles.summaryPillValue}>{loading ? '...' : totalStock}</span>
-          </div>
-        </div>
-
-        <div className={styles.summaryPillCard}>
-          <div className={styles.summaryPillIcon} style={{ background: '#ECFDF5', color: '#059669' }}>
-            <CheckCircle2 size={20} />
-          </div>
-          <div className={styles.summaryPillContent}>
-            <span className={styles.summaryPillLabel}>Units Sold</span>
-            <span className={styles.summaryPillValue} style={{ color: '#059669' }}>
-              {loading ? '...' : totalSold}
-            </span>
-          </div>
-        </div>
-
-        <div className={styles.summaryPillCard}>
-          <div className={styles.summaryPillIcon} style={{ background: '#FFF1F2', color: '#E11D48' }}>
-            <RotateCcw size={20} />
-          </div>
-          <div className={styles.summaryPillContent}>
-            <span className={styles.summaryPillLabel}>Refund Restores</span>
-            <span className={styles.summaryPillValue} style={{ color: '#E11D48' }}>
-              {loading ? '...' : totalRefunded}
-            </span>
-          </div>
-        </div>
-
-        <div className={styles.summaryPillCard}>
-          <div className={styles.summaryPillIcon} style={{ background: '#FEF2F2', color: '#DC2626' }}>
-            <XCircle size={20} />
-          </div>
-          <div className={styles.summaryPillContent}>
-            <span className={styles.summaryPillLabel}>Cancelled Orders</span>
-            <span className={styles.summaryPillValue} style={{ color: '#DC2626' }}>
-              {loading ? '...' : totalCancelled}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Dedicated Table Card with Pagination */}
+      {/* Table card */}
       <div className={styles.tableCard}>
-        <div className={styles.tableResponsive}>
-          <table className={styles.directoryTable}>
-            <thead>
-              <tr>
-                <th>Item SKU</th>
-                <th>Crochet Item</th>
-                <th>Total Stock</th>
-                <th>Sold</th>
-                <th>Available Stock</th>
-                <th>Cancel</th>
-                <th>Refund</th>
-                <th>Stock Status</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {loading ? (
-                [1, 2, 3].map((n) => (
-                  <tr key={`skel-inv-${n}`} className={styles.tableRow}>
-                    <td><div className={`${styles.skelBox} ${styles.skeletonShimmer}`} style={{ width: '100px' }} /></td>
-                    <td><div className={`${styles.skelBox} ${styles.skeletonShimmer}`} style={{ width: '180px' }} /></td>
-                    <td><div className={`${styles.skelPill} ${styles.skeletonShimmer}`} /></td>
-                    <td><div className={`${styles.skelPill} ${styles.skeletonShimmer}`} /></td>
-                    <td><div className={`${styles.skelPill} ${styles.skeletonShimmer}`} /></td>
-                    <td><div className={`${styles.skelPill} ${styles.skeletonShimmer}`} /></td>
-                    <td><div className={`${styles.skelPill} ${styles.skeletonShimmer}`} /></td>
-                    <td><div className={`${styles.skelPill} ${styles.skeletonShimmer}`} style={{ width: '90px' }} /></td>
-                    <td><div className={`${styles.skelPill} ${styles.skeletonShimmer}`} style={{ width: '60px' }} /></td>
-                  </tr>
-                ))
-              ) : pagedProducts.length === 0 ? (
+        {loading ? (
+          <div className={styles.skeletonList} aria-busy="true">
+            {SKELETON_ROWS.map((n) => (
+              <div key={n} className={styles.skelRow}>
+                <div className={`${styles.skelThumb} ${styles.shimmer}`} />
+                <div className={styles.skelLines}>
+                  <div className={`${styles.skelLine} ${styles.skelWide} ${styles.shimmer}`} />
+                  <div className={`${styles.skelLine} ${styles.skelNarrow} ${styles.shimmer}`} />
+                </div>
+                <div className={`${styles.skelPill} ${styles.shimmer}`} />
+              </div>
+            ))}
+          </div>
+        ) : pagedRows.length === 0 ? (
+          <div className={styles.emptyState}>
+            <PackageX size={36} />
+            <div className={styles.emptyTitle}>No crochet items found</div>
+            <p>No products match your current search or filter.</p>
+          </div>
+        ) : (
+          <div className={styles.tableResponsive}>
+            <table className={styles.directoryTable}>
+              <thead>
                 <tr>
-                  <td colSpan={9}>
-                    <div className={styles.emptyState}>
-                      <div className={styles.emptyTitle}>No Inventory Items Found</div>
-                      <p>No products match your current search.</p>
-                    </div>
-                  </td>
+                  <th>SKU</th>
+                  <th>Crochet Item</th>
+                  <th>Total Stock</th>
+                  <th>Sold</th>
+                  <th>Available</th>
+                  <th>Cancel</th>
+                  <th>Refund</th>
+                  <th>Status</th>
+                  <th>Action</th>
                 </tr>
-              ) : (
-                pagedProducts.map((p) => {
-                  const availableQty = p.stockQuantity ?? 0;
-                  const soldQty = p.soldCount || 0;
-                  const totalProductStock = availableQty + soldQty;
-                  const statusLabel = availableQty === 0 ? 'Out of Stock' : availableQty <= 5 ? 'Low Stock' : 'In Stock';
-                  const statusClass = availableQty === 0 ? styles.stockOut : availableQty <= 5 ? styles.stockLow : styles.stockIn;
+              </thead>
+              <tbody>
+                {pagedRows.map((row) => (
+                  <InventoryRow key={row.product.id} row={row} onEdit={onEditProduct} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
 
-                  return (
-                    <tr key={p.id} className={styles.tableRow}>
-                      {/* SKU */}
-                      <td><span className={styles.skuBadge}>{p.sku}</span></td>
-
-                      {/* Product Name & Category */}
-                      <td>
-                        <div className={styles.productCell}>
-                          {p.primaryImage && (
-                            <img
-                              src={p.primaryImage}
-                              alt={p.name}
-                              className={styles.productThumb}
-                              onError={(e) => { (e.target as HTMLImageElement).src = '/images/rehas-logo.png'; }}
-                            />
-                          )}
-                          <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                            <span className={styles.productName}>{p.name}</span>
-                            <span className={styles.categoryTag}>{p.category?.name || 'Sacred Gemstones'}</span>
-                          </div>
-                        </div>
-                      </td>
-
-                      {/* Total Stock Column */}
-                      <td>
-                        <strong style={{ fontSize: '13.5px', color: '#0F172A', fontWeight: 800 }}>
-                          {totalProductStock} units
-                        </strong>
-                      </td>
-
-                      {/* Sold Count */}
-                      <td>
-                        <strong style={{ color: p.soldCount > 0 ? '#059669' : 'var(--text-tertiary)' }}>
-                          {p.soldCount || 0} sold
-                        </strong>
-                      </td>
-
-                      {/* Available Stock */}
-                      <td>
-                        <strong style={{ fontSize: '14px', color: 'var(--primary)', fontWeight: 800 }}>
-                          {availableQty} units
-                        </strong>
-                      </td>
-
-                      {/* Cancel Column */}
-                      <td>
-                        {p.cancelledCount > 0 ? (
-                          <span style={{ color: '#DC2626', fontWeight: 700, background: '#FEF2F2', padding: '3px 8px', borderRadius: '6px', border: '1px solid #FECACA' }}>
-                            ✕ {p.cancelledCount} cancelled
-                          </span>
-                        ) : (
-                          <span style={{ color: 'var(--text-tertiary)', fontSize: '12px' }}>0</span>
-                        )}
-                      </td>
-
-                      {/* Refund Column */}
-                      <td>
-                        {p.refundedCount > 0 ? (
-                          <span style={{ color: '#E11D48', fontWeight: 700, background: '#FFF1F2', padding: '3px 8px', borderRadius: '6px', border: '1px solid #FECDD3' }}>
-                            ✓ {p.refundedCount} restored
-                          </span>
-                        ) : (
-                          <span style={{ color: 'var(--text-tertiary)', fontSize: '12px' }}>0</span>
-                        )}
-                      </td>
-
-                      {/* Stock Status Badge */}
-                      <td>
-                        <span className={`${styles.stockBadge} ${statusClass}`}>
-                          {statusLabel}
-                        </span>
-                      </td>
-
-                      {/* Action */}
-                      <td>
-                        {onEditProduct && (
-                          <button
-                            type="button"
-                            onClick={() => onEditProduct(p)}
-                            className={styles.actionEditBtn}
-                          >
-                            <Edit size={12} />
-                            <span>Edit</span>
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-
-        {/* Custom Pagination & CSV/XLSX Export Bar */}
         <TablePagination
           totalItems={totalItems}
-          currentPage={currentPage}
+          currentPage={validPage}
           pageSize={pageSize}
           onPageChange={setCurrentPage}
-          onPageSizeChange={setPageSize}
+          onPageSizeChange={onPageSizeChange}
           onExportCSV={handleExportCSV}
           onExportXLSX={handleExportXLSX}
         />
