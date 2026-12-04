@@ -1,154 +1,267 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import type { SvgIconComponent } from '@mui/icons-material';
+import InstagramIcon from '@mui/icons-material/Instagram';
+import PinterestIcon from '@mui/icons-material/Pinterest';
+import YouTubeIcon from '@mui/icons-material/YouTube';
+import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import Link from 'next/link';
 import Image from 'next/image';
-import {
-  Sparkles,
-  MapPin,
-  PhoneCall,
-  Clock,
-  CheckCircle2,
-  Lock,
-} from 'lucide-react';
+import { MapPin, PhoneCall, Clock, ChevronDown, ArrowUp, Lock, Heart } from 'lucide-react';
 import siteConfig from '@/data/site-config.json';
-import WhatsAppFooterLink from '@/components/whatsapp/WhatsAppFooterLink';
 import styles from './Footer.module.css';
 
-export default function Footer() {
+/* ---------- Content ---------- */
+type Social = {
+  name: string;
+  handle: string;
+  href: string;
+  Icon: SvgIconComponent;
+};
+
+type FooterLink = { label: string; href: string; external?: boolean };
+type LinkGroup = { id: string; title: string; links: FooterLink[] };
+
+const SOCIALS: Social[] = [
+  { name: 'Instagram', handle: '@ditvicrochet', href: 'https://www.instagram.com/ditvicrochet', Icon: InstagramIcon },
+  { name: 'Pinterest', handle: '@ditvicrochet', href: 'https://www.pinterest.com/ditvicrochet', Icon: PinterestIcon },
+  { name: 'YouTube', handle: '@ditvicrochet', href: 'https://www.youtube.com/@ditvicrochet', Icon: YouTubeIcon },
+  { name: 'WhatsApp Channel', handle: 'Join channel', href: 'https://whatsapp.com/channel/0029Vb8yxiYLNSZz50O43w0w', Icon: WhatsAppIcon },
+];
+
+const WHATSAPP_CHANNEL = 'https://whatsapp.com/channel/0029Vb8yxiYLNSZz50O43w0w';
+
+const LINK_GROUPS: LinkGroup[] = [
+  {
+    id: 'shop',
+    title: 'Shop',
+    links: [
+      { label: 'All crochet items', href: '/shop' },
+      { label: 'Amigurumi & toys', href: '/shop?category=amigurumi' },
+      { label: 'Bags & accessories', href: '/shop?category=bags' },
+      { label: 'Home decor', href: '/shop?category=decor' },
+      { label: 'Custom orders', href: '/custom-order' },
+    ],
+  },
+  {
+    id: 'learn',
+    title: 'Learn & Explore',
+    links: [
+      { label: 'About Ditvi Crochet', href: '/about' },
+      { label: 'Blog & tutorials', href: '/blog' },
+      { label: 'Partners', href: '/partners' },
+      { label: 'Track your order', href: '/track-order' },
+      { label: 'My account', href: '/account' },
+    ],
+  },
+  {
+    id: 'help',
+    title: 'Help & Policies',
+    links: [
+      { label: 'Privacy policy', href: '/privacy-policy' },
+      { label: 'Terms & conditions', href: '/terms-and-conditions' },
+      { label: 'Sitemap', href: '/sitemap.xml', external: true },
+    ],
+  },
+];
+
+export default function Footer(): React.JSX.Element {
   const fullAddress = 'REHAS, Chanakya Nagar Road, Agam Kua, Patna, Bihar, India - 800007';
   const phoneNumber = '+91 9517973153';
   const rawPhone = '919517973153';
-  const hours = '24 Hours (Always Available)';
+  const hours = 'Open 24 hours';
+
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 500);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const scrollTop = () => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  };
 
   return (
     <footer className={styles.footer}>
       <div className={styles.container}>
+        {/* WhatsApp channel call-to-action */}
+        <section className={styles.channelCard} aria-labelledby="channel-title">
+          <div className={styles.channelIcon}>
+            <WhatsAppIcon fontSize="inherit" />
+          </div>
+          <div className={styles.channelText}>
+            <h3 id="channel-title" className={styles.channelTitle}>
+              New patterns and fresh stitches, first on WhatsApp
+            </h3>
+            <p className={styles.channelDesc}>
+              Join our channel for new product drops, offers and crochet tips. No group chatter, just updates.
+            </p>
+          </div>
+          <a
+            href={WHATSAPP_CHANNEL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={styles.channelBtn}
+          >
+            Join the channel
+          </a>
+        </section>
+
         <div className={styles.grid}>
-          {/* Brand & Address Column */}
+          {/* Brand column */}
           <div className={styles.brandCol}>
-            <div className={styles.logo}>
-              <div className={styles.logoImageWrap}>
+            <Link href="/" className={styles.logo} aria-label={`${siteConfig.brand.name} home`}>
+              <span className={styles.logoImageWrap}>
                 <Image
                   src={siteConfig.brand.logo}
-                  alt={`${siteConfig.brand.name} Emblem`}
+                  alt=""
                   width={44}
                   height={44}
                   className={styles.logoImg}
                 />
-              </div>
-              <div className={styles.logoTextCol}>
+              </span>
+              <span className={styles.logoTextCol}>
                 <span className={styles.logoMain}>{siteConfig.brand.name}</span>
-                <span className={styles.logoSub}>
-                  <Sparkles size={11} className={styles.sparkle} /> {siteConfig.brand.subName}
-                </span>
-              </div>
-            </div>
+                {siteConfig.brand.subName && (
+                  <span className={styles.logoSub}>{siteConfig.brand.subName}</span>
+                )}
+              </span>
+            </Link>
 
-            <p className={styles.brandDesc}>
-              {siteConfig.brand.description}
-            </p>
+            <p className={styles.brandDesc}>{siteConfig.brand.description}</p>
 
-            {/* Redesigned Contact & Physical Address Box */}
-            <div className={styles.contactCard}>
-              {/* Physical Location */}
-              <div className={styles.contactRow}>
-                <MapPin size={17} className={styles.contactIcon} />
-                <div className={styles.contactText}>
-                  <span className={styles.contactLabel}>Consecrated Atelier &amp; Center:</span>
-                  <span className={styles.contactVal}>{fullAddress}</span>
-                </div>
-              </div>
-
-              {/* Phone & WhatsApp Contact */}
-              <div className={styles.contactRow}>
-                <PhoneCall size={17} className={styles.contactIcon} />
-                <div className={styles.contactText}>
-                  <span className={styles.contactLabel}>Patron Helpline &amp; Ditvi Crochet WhatsApp:</span>
-                  <a href={`tel:${phoneNumber}`} className={styles.contactLink}>
-                    {phoneNumber}
+            {/* Social tiles */}
+            <ul className={styles.socialGrid} aria-label="Follow Ditvi Crochet">
+              {SOCIALS.map(({ name, handle, href, Icon }) => (
+                <li key={name}>
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={styles.socialTile}
+                    aria-label={`${name}: ${handle}`}
+                  >
+                    <span className={styles.socialIcon}>
+                      <Icon fontSize="inherit" />
+                    </span>
+                    <span className={styles.socialMeta}>
+                      <span className={styles.socialName}>{name}</span>
+                      <span className={styles.socialHandle}>{handle}</span>
+                    </span>
                   </a>
-                </div>
-              </div>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-              {/* Availability Hours */}
-              <div className={styles.contactRow}>
-                <Clock size={17} className={styles.contactIcon} />
-                <div className={styles.contactText}>
-                  <span className={styles.contactLabel}>Operating Hours:</span>
-                  <span className={styles.hoursPill}>
-                    <CheckCircle2 size={12} />
-                    <span>{hours}</span>
-                  </span>
+          {/* Link columns (accordion on mobile) */}
+          {LINK_GROUPS.map((group) => {
+            const open = openId === group.id;
+            return (
+              <nav key={group.id} className={styles.linkGroup} aria-label={group.title}>
+                <button
+                  type="button"
+                  className={styles.groupToggle}
+                  aria-expanded={open}
+                  aria-controls={`footer-${group.id}`}
+                  onClick={() => setOpenId(open ? null : group.id)}
+                >
+                  <span className={styles.heading}>{group.title}</span>
+                  <ChevronDown size={18} className={`${styles.chevron} ${open ? styles.chevronOpen : ''}`} />
+                </button>
+                <div
+                  id={`footer-${group.id}`}
+                  className={`${styles.groupBody} ${open ? styles.groupBodyOpen : ''}`}
+                >
+                  <ul className={styles.linkList}>
+                    {group.links.map((l) => (
+                      <li key={l.href}>
+                        {l.external ? (
+                          <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>
+                        ) : (
+                          <Link href={l.href}>{l.label}</Link>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              </div>
+              </nav>
+            );
+          })}
+        </div>
+
+        {/* Contact strip */}
+        <div className={styles.contactStrip}>
+          <div className={styles.contactItem}>
+            <MapPin size={18} className={styles.contactIcon} />
+            <div>
+              <span className={styles.contactLabel}>Studio</span>
+              <span className={styles.contactVal}>{fullAddress}</span>
             </div>
           </div>
-
-          {/* Sacred Courses */}
-          <div>
-            <h4 className={styles.heading}>Sacred Courses</h4>
-            <ul className={styles.linkList}>
-              <li><a href="https://www.rehas.in/courses/healing" target="_blank" rel="noopener noreferrer">Healing Courses</a></li>
-              <li><a href="https://www.rehas.in/courses/therapy" target="_blank" rel="noopener noreferrer">Therapy Courses</a></li>
-              <li><a href="https://www.rehas.in/courses/astrology" target="_blank" rel="noopener noreferrer">Astrology Courses</a></li>
-              <li><a href="https://www.rehas.in/courses/myt" target="_blank" rel="noopener noreferrer">M.Y.T. Wisdom</a></li>
-              <li><a href="https://www.rehas.in/courses/mind-reading" target="_blank" rel="noopener noreferrer">Mind Reading Courses</a></li>
-            </ul>
+          <div className={styles.contactItem}>
+            <PhoneCall size={18} className={styles.contactIcon} />
+            <div>
+              <span className={styles.contactLabel}>Call or WhatsApp</span>
+              <a href={`tel:${phoneNumber.replace(/\s/g, '')}`} className={styles.contactLink}>
+                {phoneNumber}
+              </a>
+              <a
+                href={`https://wa.me/${rawPhone}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={styles.chatLink}
+              >
+                Chat now
+              </a>
+            </div>
           </div>
-
-          {/* Customer Support & Policies */}
-          <div>
-            <h4 className={styles.heading}>Customer Sanctuary</h4>
-            <ul className={styles.linkList}>
-              <li><Link href="/about">About Sacred REHAS</Link></li>
-              <li><Link href="/blog">Vedic Astrology &amp; Articles</Link></li>
-              <li><Link href="/partners">Partners &amp; Canonical Network</Link></li>
-              <li><Link href="/track-order">Track Indian Courier Status</Link></li>
-              <li><Link href="/privacy-policy">Privacy &amp; Sacred Policy</Link></li>
-              <li><Link href="/terms-and-conditions">Terms &amp; Conditions</Link></li>
-            </ul>
-          </div>
-
-          {/* Portals & Direct WhatsApp */}
-          <div>
-            <h4 className={styles.heading}>Connect &amp; Support</h4>
-            <ul className={styles.linkList}>
-              <li>
-                <WhatsAppFooterLink phone={rawPhone}>
-                  Chat on WhatsApp ({phoneNumber})
-                </WhatsAppFooterLink>
-              </li>
-              <li><Link href="/account">Patron Account &amp; Orders</Link></li>
-              <li><Link href="/admin/dashboard">Store Admin Dashboard</Link></li>
-              <li><a href="/sitemap.xml" target="_blank">Dynamic XML Sitemap</a></li>
-              <li><a href="/llms.txt" target="_blank">AI Index (llms.txt)</a></li>
-            </ul>
+          <div className={styles.contactItem}>
+            <Clock size={18} className={styles.contactIcon} />
+            <div>
+              <span className={styles.contactLabel}>Support</span>
+              <span className={styles.hoursPill}>
+                <span className={styles.dot} aria-hidden="true" />
+                {hours}
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Bottom Bar */}
+        {/* Bottom bar */}
         <div className={styles.bottomBar}>
           <p>
-            © {new Date().getFullYear()} {siteConfig.brand.name} {siteConfig.brand.subName}. All rights reserved. Consecrated in Patna, Bihar, India.
+            © {new Date().getFullYear()} {siteConfig.brand.name}. Handmade with <Heart size={12} className={styles.heart} aria-label="love" /> in Patna, Bihar.
           </p>
           <div className={styles.badges}>
             <span className={styles.badgeItem}>
-              <Lock size={12} /> Razorpay 256-Bit SSL
+              <Lock size={12} /> Secure payments by Razorpay
             </span>
-            <span>•</span>
             <span className={styles.badgeItem}>
               Powered by{' '}
-              <a
-                href="https://www.anksquare.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className={styles.contactLink}
-              >
-                www.anksquare.com
+              <a href="https://www.anksquare.com" target="_blank" rel="noopener noreferrer" className={styles.contactLink}>
+                anksquare.com
               </a>
             </span>
           </div>
         </div>
       </div>
+
+      <button
+        type="button"
+        onClick={scrollTop}
+        className={`${styles.topBtn} ${showTop ? styles.topBtnShow : ''}`}
+        aria-label="Back to top"
+        tabIndex={showTop ? 0 : -1}
+      >
+        <ArrowUp size={20} />
+      </button>
     </footer>
   );
 }
