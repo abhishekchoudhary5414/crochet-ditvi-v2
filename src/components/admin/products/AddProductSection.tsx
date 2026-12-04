@@ -1,17 +1,129 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
-import ArrowBackIcon from '@mui/icons-material/ArrowBack';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
-import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
-import SaveOutlinedIcon from '@mui/icons-material/SaveOutlined';
-import CurrencyRupeeIcon from '@mui/icons-material/CurrencyRupee';
-import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
-import AddCircleOutlineOutlinedIcon from '@mui/icons-material/AddCircleOutlineOutlined';
-import RefreshIcon from '@mui/icons-material/Refresh';
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Check,
+  ChevronDown,
+  CircleHelp,
+  Gift,
+  ImageIcon,
+  IndianRupee,
+  Link2,
+  Loader2,
+  PackageOpen,
+  Palette,
+  PlusCircle,
+  RefreshCw,
+  Ruler,
+  Save,
+  Sparkles,
+  Trash2,
+  UploadCloud,
+  Video,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import styles from './AddProductSection.module.css';
+
+/* ------------------------------------------------------------------ */
+/* Types                                                               */
+/* ------------------------------------------------------------------ */
+
+interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+interface MediaItem {
+  id: string;
+  url: string;
+  previewUrl?: string;
+  type: 'image' | 'video';
+  name: string;
+  fileId?: string;
+}
+
+interface Category {
+  id: string;
+  name: string;
+}
+
+interface AddProductSectionProps {
+  initialProduct?: any;
+  onCancel: () => void;
+  onSuccess: (product: any, isEdit: boolean) => void;
+}
+
+/**
+ * NOTE: API field names (rootPrice, auraPrice, divinePrice, energyRitual*, zodiacSigns,
+ * rulingPlanet, mulankNumber, beadType, spiritualSignificance) are kept so your backend and
+ * storefront keep working. In the UI they are now crochet concepts:
+ *   rootPrice/auraPrice/divinePrice -> Small / Medium / Large size
+ *   energyRitualPrice/Desc          -> Gift wrap & personal note add-on
+ *   zodiacSigns                     -> Colour options
+ *   rulingPlanet                    -> Yarn type
+ *   mulankNumber                    -> Making time
+ *   beadType                        -> Stitch type
+ *   spiritualSignificance           -> Story & gifting ideas
+ */
+interface FormState {
+  name: string;
+  sku: string;
+  stockQuantity: string;
+  categoryId: string;
+  colorOptions: string;
+  yarnType: string;
+  makingTime: string;
+  smallPrice: string;
+  smallMrp: string;
+  mediumPrice: string;
+  mediumMrp: string;
+  largePrice: string;
+  largeMrp: string;
+  addOnPrice: string;
+  addOnDesc: string;
+  summary: string;
+  hook: string;
+  bestFor: string;
+  features: string;
+  benefits: string;
+  care: string;
+  howTo: string;
+  story: string;
+  badges: string;
+  material: string;
+  stitchType: string;
+  size: string;
+  weight: string;
+  origin: string;
+}
+
+type SectionKey = 'media' | 'basic' | 'pricing' | 'story' | 'details' | 'specs';
+
+/* ------------------------------------------------------------------ */
+/* Helpers (module scope = created once, no re-allocation per render)  */
+/* ------------------------------------------------------------------ */
+
+const EMPTY_FAQ: FaqItem = { question: '', answer: '' };
+const MAX_DIM = 1600;
+const UPLOAD_CONCURRENCY = 3;
+const FALLBACK_IMAGE = '/images/ditvi-logo.png';
+const DEFAULT_BADGES =
+  '100% Handmade with Love\nSoft & Skin-Friendly Yarn\nMade to Order\nTrusted by 300+ Happy Customers';
+const DEFAULT_ADDON_DESC =
+  'Beautifully packed in an eco-friendly gift box with a handwritten note, ready to surprise someone special.';
+
+const toLines = (value: string): string[] =>
+  value
+    .split('\n')
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+const joinLines = (value: unknown, fallback = ''): string =>
+  Array.isArray(value) ? value.join('\n') : fallback;
+
+const uid = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
 function generateSku(productName: string): string {
   const words = productName
@@ -20,7 +132,7 @@ function generateSku(productName: string): string {
     .replace(/[^A-Z0-9\s]/g, '')
     .split(/\s+/)
     .filter(Boolean);
-  let prefix = 'PRD';
+  let prefix = 'CRO';
   if (words.length >= 2) {
     prefix = words
       .slice(0, 3)
@@ -29,19 +141,22 @@ function generateSku(productName: string): string {
   } else if (words.length === 1 && words[0].length >= 2) {
     prefix = words[0].slice(0, 3);
   }
-  const num = Math.floor(1000 + Math.random() * 9000);
-  return `RH-${prefix}-${num}`;
+  return `DC-${prefix}-${Math.floor(1000 + Math.random() * 9000)}`;
 }
 
-interface FaqItem {
-  question: string;
-  answer: string;
+function discountPercent(price: string, mrp: string): number {
+  const p = Number(price);
+  const m = Number(mrp);
+  if (!p || !m || m <= p) return 0;
+  return Math.round((1 - p / m) * 100);
 }
 
-/**
- * Compresses an image file client-side using HTML5 Canvas (max 1600px, WebP 82% quality)
- * for fast storefront loading before uploading to Google Drive.
- */
+function formatINR(value: string): string {
+  const n = Number(value);
+  return n ? `₹${n.toLocaleString('en-IN')}` : '—';
+}
+
+/** Compresses an image client-side (max 1600px, WebP 82%) before uploading. */
 async function compressImageFile(file: File): Promise<File> {
   if (!file.type.startsWith('image/') || file.type === 'image/svg+xml' || file.type === 'image/gif') {
     return file;
@@ -53,16 +168,15 @@ async function compressImageFile(file: File): Promise<File> {
 
     img.onload = () => {
       URL.revokeObjectURL(objectUrl);
-      const maxDim = 1600;
       let { width, height } = img;
 
-      if (width > maxDim || height > maxDim) {
+      if (width > MAX_DIM || height > MAX_DIM) {
         if (width >= height) {
-          height = Math.round((height * maxDim) / width);
-          width = maxDim;
+          height = Math.round((height * MAX_DIM) / width);
+          width = MAX_DIM;
         } else {
-          width = Math.round((width * maxDim) / height);
-          height = maxDim;
+          width = Math.round((width * MAX_DIM) / height);
+          height = MAX_DIM;
         }
       }
 
@@ -78,6 +192,9 @@ async function compressImageFile(file: File): Promise<File> {
       ctx.drawImage(img, 0, 0, width, height);
       canvas.toBlob(
         (blob) => {
+          // Release canvas memory immediately
+          canvas.width = 0;
+          canvas.height = 0;
           if (!blob) {
             resolve(file);
             return;
@@ -103,63 +220,383 @@ async function compressImageFile(file: File): Promise<File> {
   });
 }
 
-interface MediaItem {
-  id: string;
-  url: string;
-  previewUrl?: string;
-  type: 'image' | 'video';
-  name: string;
-  fileId?: string;
+async function uploadMedia(file: File, folder: string): Promise<MediaItem> {
+  const toSend = file.type.startsWith('image/') ? await compressImageFile(file) : file;
+  const body = new FormData();
+  body.append('file', toSend);
+  body.append('category', folder);
+
+  const res = await fetch('/api/admin/drive/upload', { method: 'POST', body });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || `Upload failed for ${toSend.name}`);
+
+  return {
+    id: uid(),
+    url: data.url || data.thumbnail || '',
+    previewUrl: URL.createObjectURL(toSend),
+    type: toSend.type.startsWith('video/') ? 'video' : 'image',
+    name: toSend.name,
+    fileId: data.fileId,
+  };
 }
 
-interface AddProductSectionProps {
-  initialProduct?: any;
-  onCancel: () => void;
-  onSuccess: (product: any, isEdit: boolean) => void;
+function folderFor(name: string): string {
+  return (name.trim() || 'Product-Uploads').replace(/[^a-zA-Z0-9 _-]/g, '');
 }
+
+function initForm(p: any): FormState {
+  const sc = p?.structuredContent || {};
+  const spec = sc.specifications || {};
+  const mrp = sc.tierOriginalPrices || {};
+  return {
+    name: p?.name || '',
+    sku: p?.sku || generateSku(p?.name || ''),
+    stockQuantity: p?.stockQuantity !== undefined ? String(p.stockQuantity) : '10',
+    categoryId: p?.categoryId || '',
+    colorOptions: p?.zodiacSigns || '',
+    yarnType: p?.rulingPlanet || '',
+    makingTime: p?.mulankNumber || '',
+    smallPrice: p?.rootPrice ? String(p.rootPrice) : p?.price ? String(p.price) : '499',
+    smallMrp: mrp.root ? String(mrp.root) : p?.compareAtPrice ? String(p.compareAtPrice) : '699',
+    mediumPrice: p?.auraPrice ? String(p.auraPrice) : '799',
+    mediumMrp: mrp.aura ? String(mrp.aura) : '1099',
+    largePrice: p?.divinePrice ? String(p.divinePrice) : '1199',
+    largeMrp: mrp.divine ? String(mrp.divine) : '1599',
+    addOnPrice: p?.energyRitualPrice !== undefined ? String(p.energyRitualPrice) : '99',
+    addOnDesc: p?.energyRitualDesc || DEFAULT_ADDON_DESC,
+    summary: sc.productSummary || p?.description || '',
+    hook: sc.emotionalHook || p?.shortDescription || '',
+    bestFor: sc.bestFor || '',
+    features: joinLines(sc.keyFeatures),
+    benefits: joinLines(sc.benefits),
+    care: joinLines(sc.careInstructions),
+    howTo: joinLines(sc.howToUse),
+    story: joinLines(sc.spiritualSignificance),
+    badges: joinLines(sc.trustBadges, DEFAULT_BADGES),
+    material: spec.material || p?.primaryCrystal || '',
+    stitchType: spec.beadType || 'Single & Half Double Crochet',
+    size: spec.size || 'Approx. 25 cm',
+    weight: spec.weight || 'Light & Soft',
+    origin: spec.origin || 'Handmade in India',
+  };
+}
+
+const SAMPLE_FORM: Omit<FormState, 'sku'> = {
+  name: 'Amigurumi Teddy Bear',
+  stockQuantity: '10',
+  categoryId: '',
+  colorOptions: 'Cream, Caramel Brown, Dusty Pink, Sky Blue',
+  yarnType: 'Soft Milk Cotton',
+  makingTime: '3-5 days',
+  smallPrice: '499',
+  smallMrp: '699',
+  mediumPrice: '799',
+  mediumMrp: '1099',
+  largePrice: '1199',
+  largeMrp: '1599',
+  addOnPrice: '99',
+  addOnDesc: DEFAULT_ADDON_DESC,
+  summary:
+    'This Amigurumi Teddy Bear is lovingly crocheted by hand using ultra-soft milk cotton yarn. Every stitch is tight and even, so the bear holds its shape beautifully and stays safe for little hands. Stuffed with hypoallergenic fibre fill and finished with embroidered features, it makes a cuddly companion for kids and a charming decor piece for grown-ups.',
+  hook: 'Handmade with love, stitch by stitch, to become your favourite cuddle buddy.',
+  bestFor:
+    'Baby showers, birthdays, newborn photoshoots, nursery decor and thoughtful gifts for someone special.',
+  features:
+    'Hand-crocheted with premium milk cotton yarn\nTight stitches that keep stuffing secure\nEmbroidered eyes and nose (no small parts)\nHypoallergenic polyfill stuffing\nAvailable in multiple colours and sizes\nOptional gift wrap with a handwritten note',
+  benefits:
+    'Soft, gentle and safe for babies and kids\nLong-lasting and keeps its shape after cuddles\nUnique handmade charm, no two are exactly alike\nA personal gift that feels truly special\nAdds warmth and character to any room',
+  care: 'Spot clean gently with mild soap and a damp cloth\nHand wash in cool water if needed\nReshape and air dry away from direct sunlight\nAvoid tumble drying or bleach',
+  howTo:
+    'Place on a shelf, crib-side or bed as decor\nUse as a cuddle toy for kids above 6 months\nGift it with a personalised note\nUse as a prop for baby photoshoots',
+  story:
+    'Perfect baby shower and newborn gift\nA keepsake that grows with your child\nGreat for birthdays and anniversaries\nCustom colours available on request',
+  badges: DEFAULT_BADGES,
+  material: 'Milk Cotton Yarn',
+  stitchType: 'Single Crochet (Amigurumi)',
+  size: 'Small 18 cm / Medium 25 cm / Large 35 cm',
+  weight: 'Light & Soft',
+  origin: 'Handmade in India',
+};
+
+const SAMPLE_FAQS: FaqItem[] = [
+  {
+    question: 'Is it safe for babies?',
+    answer: 'Yes. Features are embroidered (no plastic parts) and the yarn is soft, skin-friendly cotton.',
+  },
+  {
+    question: 'Can I choose a custom colour?',
+    answer: 'Absolutely! Message us your preferred colours and we will crochet it to order.',
+  },
+  {
+    question: 'How long does it take to make?',
+    answer: 'Each piece is made to order and usually ships in 3-5 working days.',
+  },
+  {
+    question: 'How do I wash it?',
+    answer: 'Spot clean with mild soap, or hand wash gently in cool water and air dry.',
+  },
+];
+
+/* ------------------------------------------------------------------ */
+/* Small memoised building blocks                                      */
+/* ------------------------------------------------------------------ */
+
+type FieldChange = React.ChangeEventHandler<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>;
+
+interface TextFieldProps {
+  label: string;
+  name: keyof FormState;
+  value: string;
+  onChange: FieldChange;
+  type?: 'text' | 'number';
+  placeholder?: string;
+  hint?: string;
+  mono?: boolean;
+  min?: number;
+}
+
+const TextField = memo(function TextField({
+  label,
+  name,
+  value,
+  onChange,
+  type = 'text',
+  placeholder,
+  hint,
+  mono,
+  min,
+}: TextFieldProps) {
+  return (
+    <div className={styles.inputGroup}>
+      <label htmlFor={name} className={styles.label}>
+        {label}
+      </label>
+      <input
+        id={name}
+        name={name}
+        type={type}
+        inputMode={type === 'number' ? 'numeric' : undefined}
+        min={min}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        className={mono ? `${styles.input} ${styles.monoInput}` : styles.input}
+      />
+      {hint && <span className={styles.hint}>{hint}</span>}
+    </div>
+  );
+});
+
+interface AreaFieldProps {
+  label: string;
+  name: keyof FormState;
+  value: string;
+  onChange: FieldChange;
+  rows?: number;
+  placeholder?: string;
+  hint?: string;
+}
+
+const AreaField = memo(function AreaField({ label, name, value, onChange, rows = 4, placeholder, hint }: AreaFieldProps) {
+  return (
+    <div className={styles.inputGroup}>
+      <label htmlFor={name} className={styles.label}>
+        {label}
+      </label>
+      <textarea
+        id={name}
+        name={name}
+        rows={rows}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        className={styles.textarea}
+      />
+      {hint && <span className={styles.hint}>{hint}</span>}
+    </div>
+  );
+});
+
+interface SectionProps {
+  id: SectionKey;
+  title: string;
+  icon: LucideIcon;
+  open: boolean;
+  onToggle: (id: SectionKey) => void;
+  done?: boolean;
+  children: React.ReactNode;
+}
+
+const Section = memo(function Section({ id, title, icon: Icon, open, onToggle, done, children }: SectionProps) {
+  return (
+    <section className={open ? `${styles.section} ${styles.sectionOpen}` : styles.section}>
+      <button
+        type="button"
+        className={styles.sectionHeader}
+        onClick={() => onToggle(id)}
+        aria-expanded={open}
+        aria-controls={`section-${id}`}
+      >
+        <span className={styles.sectionTitle}>
+          <Icon size={18} className={styles.sectionIcon} />
+          {title}
+        </span>
+        <span className={styles.sectionMeta}>
+          {done && (
+            <span className={styles.sectionBadge}>
+              <Check size={12} /> Done
+            </span>
+          )}
+          <ChevronDown size={18} className={styles.chevron} />
+        </span>
+      </button>
+      <div id={`section-${id}`} className={styles.sectionBody}>
+        <div className={styles.sectionInner}>
+          <div className={styles.sectionContent}>{children}</div>
+        </div>
+      </div>
+    </section>
+  );
+});
+
+interface SizeCardProps {
+  title: string;
+  hintText: string;
+  priceName: keyof FormState;
+  mrpName: keyof FormState;
+  price: string;
+  mrp: string;
+  onChange: FieldChange;
+}
+
+const SizeCard = memo(function SizeCard({ title, hintText, priceName, mrpName, price, mrp, onChange }: SizeCardProps) {
+  const off = discountPercent(price, mrp);
+  return (
+    <div className={styles.tierCard}>
+      <div className={styles.tierHead}>
+        <div>
+          <strong className={styles.tierTitle}>{title}</strong>
+          <span className={styles.hint}>{hintText}</span>
+        </div>
+        {off > 0 && <span className={styles.discountBadge}>{off}% OFF</span>}
+      </div>
+      <div className={styles.grid2Tight}>
+        <TextField label="Selling Price (₹)" name={priceName} type="number" min={0} value={price} onChange={onChange} />
+        <TextField label="Original MRP (₹)" name={mrpName} type="number" min={0} value={mrp} onChange={onChange} />
+      </div>
+    </div>
+  );
+});
+
+interface MediaCardProps {
+  item: MediaItem;
+  index: number;
+  total: number;
+  onMove: (index: number, dir: -1 | 1) => void;
+  onReplace: (index: number) => void;
+  onRemove: (index: number) => void;
+}
+
+const MediaCard = memo(function MediaCard({ item, index, total, onMove, onReplace, onRemove }: MediaCardProps) {
+  const videoSrc =
+    item.previewUrl || (item.fileId && !item.fileId.startsWith('mock_') ? `/api/media/${item.fileId}` : item.url);
+
+  return (
+    <div className={styles.mediaCard}>
+      <div className={styles.mediaThumbWrap}>
+        {item.type === 'video' ? (
+          <video src={videoSrc} className={styles.mediaThumb} controls muted playsInline preload="metadata" />
+        ) : (
+          <img
+            src={item.previewUrl || item.url}
+            alt={item.name}
+            className={styles.mediaThumb}
+            loading="lazy"
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={(e) => {
+              const target = e.currentTarget;
+              if (item.fileId && !target.src.includes('drive.google.com/thumbnail')) {
+                target.src = `https://drive.google.com/thumbnail?id=${item.fileId}&sz=w800`;
+              }
+            }}
+          />
+        )}
+        <span className={styles.posBadge}>{index === 0 ? 'Cover' : `#${index + 1}`}</span>
+        {item.type === 'video' && (
+          <span className={styles.videoBadge}>
+            <Video size={12} />
+          </span>
+        )}
+      </div>
+      <div className={styles.mediaActions}>
+        <div className={styles.actionGroup}>
+          <button
+            type="button"
+            onClick={() => onMove(index, -1)}
+            disabled={index === 0}
+            className={styles.iconActionBtn}
+            title="Move left"
+            aria-label="Move left"
+          >
+            <ArrowLeft size={14} />
+          </button>
+          <button
+            type="button"
+            onClick={() => onMove(index, 1)}
+            disabled={index === total - 1}
+            className={styles.iconActionBtn}
+            title="Move right"
+            aria-label="Move right"
+          >
+            <ArrowRight size={14} />
+          </button>
+          <button
+            type="button"
+            onClick={() => onReplace(index)}
+            className={styles.iconActionBtn}
+            title="Replace media"
+            aria-label="Replace media"
+          >
+            <RefreshCw size={14} />
+          </button>
+        </div>
+        <button
+          type="button"
+          onClick={() => onRemove(index)}
+          className={`${styles.iconActionBtn} ${styles.deleteActionBtn}`}
+          title="Remove"
+          aria-label="Remove media"
+        >
+          <Trash2 size={14} />
+        </button>
+      </div>
+    </div>
+  );
+});
+
+/* ------------------------------------------------------------------ */
+/* Main component                                                      */
+/* ------------------------------------------------------------------ */
 
 export default function AddProductSection({ initialProduct, onCancel, onSuccess }: AddProductSectionProps) {
+  const isEdit = Boolean(initialProduct?.id);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
   const replaceInputRef = useRef<HTMLInputElement>(null);
-  const [replaceIndex, setReplaceIndex] = useState<number | null>(null);
-  const isEdit = Boolean(initialProduct?.id);
-  const sc = (initialProduct?.structuredContent as any) || {};
+  const replaceIndexRef = useRef<number | null>(null);
+  const previewUrlsRef = useRef<Set<string>>(new Set());
 
-  // Basic
-  const [name, setName] = useState(initialProduct?.name || '');
-  const [sku, setSku] = useState(() => initialProduct?.sku || generateSku(initialProduct?.name || ''));
+  const [form, setForm] = useState<FormState>(() => initForm(initialProduct));
   const [skuManuallyEdited, setSkuManuallyEdited] = useState(Boolean(initialProduct?.sku));
-  const [stockQuantity, setStockQuantity] = useState(
-    initialProduct?.stockQuantity !== undefined ? String(initialProduct.stockQuantity) : '20'
-  );
-  const [categoryId, setCategoryId] = useState<string>(initialProduct?.categoryId || '');
-  const [categories, setCategories] = useState<{ id: string; name: string }[]>([]);
-
-  useEffect(() => {
-    async function loadCategories() {
-      try {
-        const res = await fetch('/api/admin/categories');
-        if (res.ok) {
-          const data = await res.json();
-          if (data.categories) {
-            setCategories(data.categories);
-            if (!initialProduct?.categoryId && data.categories.length > 0) {
-              setCategoryId(data.categories[0].id);
-            }
-          }
-        }
-      } catch (e) {
-        console.error('Failed to load categories:', e);
-      }
-    }
-    loadCategories();
-  }, [initialProduct?.categoryId]);
-
-  // Media (Google Drive - Multiple Images & Videos)
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [faqList, setFaqList] = useState<FaqItem[]>(() => {
+    const faqs = initialProduct?.structuredContent?.faqs;
+    return Array.isArray(faqs) && faqs.length > 0 ? faqs : [{ ...EMPTY_FAQ }];
+  });
   const [mediaList, setMediaList] = useState<MediaItem[]>(() => {
-    if (Array.isArray(sc.media) && sc.media.length > 0) {
-      return sc.media;
-    }
+    const sc = initialProduct?.structuredContent;
+    if (Array.isArray(sc?.media) && sc.media.length > 0) return sc.media;
     if (initialProduct?.primaryImage) {
       return [
         {
@@ -173,960 +610,684 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
     return [];
   });
   const [manualUrl, setManualUrl] = useState('');
-  const [uploadingImage, setUploadingImage] = useState(false);
-
-  // 3-Tier Pricing (Root, Aura, Divine) with Discounted & Original/Compare Prices
-  const [rootPrice, setRootPrice] = useState(
-    initialProduct?.rootPrice ? String(initialProduct.rootPrice) : initialProduct?.price ? String(initialProduct.price) : '799'
-  );
-  const [rootComparePrice, setRootComparePrice] = useState(
-    initialProduct?.structuredContent?.tierOriginalPrices?.root
-      ? String(initialProduct.structuredContent.tierOriginalPrices.root)
-      : initialProduct?.compareAtPrice
-      ? String(initialProduct.compareAtPrice)
-      : '1199'
-  );
-
-  const [auraPrice, setAuraPrice] = useState(
-    initialProduct?.auraPrice ? String(initialProduct.auraPrice) : '1199'
-  );
-  const [auraComparePrice, setAuraComparePrice] = useState(
-    initialProduct?.structuredContent?.tierOriginalPrices?.aura
-      ? String(initialProduct.structuredContent.tierOriginalPrices.aura)
-      : '1699'
-  );
-
-  const [divinePrice, setDivinePrice] = useState(
-    initialProduct?.divinePrice ? String(initialProduct.divinePrice) : '1599'
-  );
-  const [divineComparePrice, setDivineComparePrice] = useState(
-    initialProduct?.structuredContent?.tierOriginalPrices?.divine
-      ? String(initialProduct.structuredContent.tierOriginalPrices.divine)
-      : '2299'
-  );
-
-  // Energy Activation Ritual
-  const [energyRitualPrice, setEnergyRitualPrice] = useState(
-    initialProduct?.energyRitualPrice !== undefined ? String(initialProduct.energyRitualPrice) : '150'
-  );
-  const [energyRitualDesc, setEnergyRitualDesc] = useState(
-    initialProduct?.energyRitualDesc ||
-      'Your bracelet will be purified and energized through sacred rituals to enhance protection, confidence, and success energy.'
-  );
-
-  // Astrology
-  const [zodiacSigns, setZodiacSigns] = useState(initialProduct?.zodiacSigns || '');
-  const [rulingPlanet, setRulingPlanet] = useState(initialProduct?.rulingPlanet || '');
-  const [mulankNumber, setMulankNumber] = useState(initialProduct?.mulankNumber || '');
-
-  // Structured Content
-  const [productSummary, setProductSummary] = useState(sc.productSummary || initialProduct?.description || '');
-  const [keyFeatures, setKeyFeatures] = useState(
-    Array.isArray(sc.keyFeatures) ? sc.keyFeatures.join('\n') : ''
-  );
-  const [benefits, setBenefits] = useState(
-    Array.isArray(sc.benefits) ? sc.benefits.join('\n') : ''
-  );
-  const [bestFor, setBestFor] = useState(sc.bestFor || '');
-  const [emotionalHook, setEmotionalHook] = useState(sc.emotionalHook || initialProduct?.shortDescription || '');
-  const [careInstructions, setCareInstructions] = useState(
-    Array.isArray(sc.careInstructions) ? sc.careInstructions.join('\n') : ''
-  );
-  const [howToUse, setHowToUse] = useState(
-    Array.isArray(sc.howToUse) ? sc.howToUse.join('\n') : ''
-  );
-  const [material, setMaterial] = useState(sc.specifications?.material || initialProduct?.primaryCrystal || '');
-  const [beadType, setBeadType] = useState(sc.specifications?.beadType || 'Round Polished Beads');
-  const [size, setSize] = useState(sc.specifications?.size || 'Free Size (Elastic)');
-  const [weight, setWeight] = useState(sc.specifications?.weight || 'Light to Medium');
-  const [origin, setOrigin] = useState(sc.specifications?.origin || 'India/South Africa');
-  const [trustBadges, setTrustBadges] = useState(
-    Array.isArray(sc.trustBadges)
-      ? sc.trustBadges.join('\n')
-      : '100% Natural Stone\nHandcrafted with Care\nSkin-Friendly & Durable\nTrusted by 300+ Customers'
-  );
-  const [spiritualSignificance, setSpiritualSignificance] = useState(
-    Array.isArray(sc.spiritualSignificance) ? sc.spiritualSignificance.join('\n') : ''
-  );
-  const [faqList, setFaqList] = useState<FaqItem[]>(() => {
-    if (Array.isArray(sc.faqs) && sc.faqs.length > 0) {
-      return sc.faqs;
-    }
-    return [{ question: '', answer: '' }];
-  });
-
+  const [uploading, setUploading] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [open, setOpen] = useState<Record<SectionKey, boolean>>({
+    media: true,
+    basic: true,
+    pricing: true,
+    story: false,
+    details: false,
+    specs: false,
+  });
 
-  function loadTigerEyeTemplate() {
-    setName('Tiger Eye Bracelet');
-    setSku('RH-TEB-' + Math.floor(100 + Math.random() * 900));
-    setZodiacSigns('Leo');
-    setRulingPlanet('Sun');
-    setMulankNumber('4');
-    setRootPrice('799');
-    setAuraPrice('1199');
-    setDivinePrice('1599');
-    setEnergyRitualPrice('150');
-    setEnergyRitualDesc(
-      'Your bracelet will be purified and energized through sacred rituals to enhance protection, confidence, and success energy.'
-    );
-    setProductSummary(
-      'This Tiger Eye Bracelet is crafted from high-quality natural tiger eye stones known for their golden-brown color and unique silky shine. It is considered a powerful protection stone that helps shield against negative energy while boosting confidence and courage. Tiger Eye is also associated with attracting wealth and improving decision-making abilities. Each bead is polished to perfection and strung on a durable elastic band for comfortable daily wear. Perfect for individuals seeking strength, protection, and success.'
-    );
-    setKeyFeatures(
-      'Premium quality natural Tiger Eye stones\nUnique golden-brown striped pattern (chatoyancy effect)\nStrong protection and confidence-enhancing properties\nStretchable, durable, and skin-friendly\nHandcrafted with precision\nOptional energy activation ritual available'
-    );
-    setBenefits(
-      'Boosts confidence and personal power\nProtects from negative energy and evil eye\nEnhances focus and decision-making ability\nAttracts wealth and financial opportunities\nStrengthens courage and willpower\nPromotes mental clarity and stability'
-    );
-    setBestFor(
-      'Wear daily on the left hand for protection and confidence. Ideal for business, career growth, leadership, and decision-making situations.'
-    );
-    setEmotionalHook(
-      'Unlock your inner strength, stay protected, and attract success with the powerful energy of Tiger Eye.'
-    );
-    setCareInstructions(
-      'Clean with a soft dry cloth\nAvoid water and harsh chemicals\nStore in a clean and dry place\nRecharge under sunlight or moonlight occasionally'
-    );
-    setHowToUse(
-      'Wear daily on the left wrist for best results\nUse during important meetings or business decisions\nSet intentions for protection and success\nIdeal for professionals, entrepreneurs, and students'
-    );
-    setMaterial('Natural Tiger Eye Stone');
-    setBeadType('Round Polished Beads');
-    setSize('Free Size (Elastic)');
-    setWeight('Light to Medium');
-    setOrigin('India/South Africa');
-    setTrustBadges(
-      '100% Natural Stone\nHandcrafted with Care\nSkin-Friendly & Durable\nTrusted by 300+ Customers'
-    );
-    setSpiritualSignificance(
-      'Known as the stone of protection and courage\nAssociated with the Solar Plexus Chakra (Manipura)\nEnhances inner strength and confidence\nBalances energy and promotes stability'
-    );
-    setFaqList([
-      {
-        question: 'Is this real Tiger Eye?',
-        answer: 'Yes, it is made from natural Tiger Eye stones with unique natural patterns.',
-      },
-      {
-        question: 'What is Tiger Eye used for?',
-        answer: 'Tiger Eye is believed to provide protection, boost confidence, and attract success.',
-      },
-      {
-        question: 'Can I wear it daily?',
-        answer: 'Yes, it is comfortable and suitable for everyday wear.',
-      },
-      {
-        question: 'Will it fit my wrist?',
-        answer: 'Yes, it is stretchable and fits most wrist sizes comfortably.',
-      },
-    ]);
-  }
+  /* ---------- effects ---------- */
 
-  async function handleMediaUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const files = e.target.files;
-    if (!files || files.length === 0) return;
-
-    const folderName = (name.trim() || 'Product-Uploads').replace(/[^a-zA-Z0-9 _-]/g, '');
-    setUploadingImage(true);
-    setError(null);
-
-    try {
-      const uploaded: MediaItem[] = [];
-      for (let i = 0; i < files.length; i++) {
-        const rawFile = files[i];
-        const fileToUpload = rawFile.type.startsWith('image/')
-          ? await compressImageFile(rawFile)
-          : rawFile;
-
-        const formData = new FormData();
-        formData.append('file', fileToUpload);
-        formData.append('category', folderName);
-
-        const res = await fetch('/api/admin/drive/upload', {
-          method: 'POST',
-          body: formData,
-        });
+  // Load categories (abortable)
+  useEffect(() => {
+    const controller = new AbortController();
+    (async () => {
+      try {
+        const res = await fetch('/api/admin/categories', { signal: controller.signal });
+        if (!res.ok) return;
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || `Upload failed for ${fileToUpload.name}`);
-
-        uploaded.push({
-          id: `${Date.now()}-${i}`,
-          url: data.url || data.thumbnail || '',
-          previewUrl: URL.createObjectURL(fileToUpload),
-          type: fileToUpload.type.startsWith('video/') ? 'video' : 'image',
-          name: fileToUpload.name,
-          fileId: data.fileId,
-        });
+        if (!data.categories) return;
+        setCategories(data.categories);
+        if (!initialProduct?.categoryId && data.categories.length > 0) {
+          setForm((p) => (p.categoryId ? p : { ...p, categoryId: data.categories[0].id }));
+        }
+      } catch (e: any) {
+        if (e?.name !== 'AbortError') console.error('Failed to load categories:', e);
       }
-      setMediaList((prev) => [...prev, ...uploaded]);
-    } catch (err: any) {
-      setError(err.message || 'Media upload failed');
-    } finally {
-      setUploadingImage(false);
-      if (fileInputRef.current) fileInputRef.current.value = '';
-    }
-  }
+    })();
+    return () => controller.abort();
+  }, [initialProduct?.categoryId]);
 
-  function moveMedia(index: number, direction: -1 | 1) {
-    const target = index + direction;
-    if (target < 0 || target >= mediaList.length) return;
+  // Free every blob URL on unmount
+  useEffect(() => {
+    const urls = previewUrlsRef.current;
+    return () => {
+      urls.forEach((u) => URL.revokeObjectURL(u));
+      urls.clear();
+    };
+  }, []);
+
+  /* ---------- field handlers ---------- */
+
+  const onField = useCallback<FieldChange>((e) => {
+    const { name, value } = e.target;
+    setForm((p) => ({ ...p, [name]: value }));
+  }, []);
+
+  const onNameChange = useCallback<FieldChange>(
+    (e) => {
+      const value = e.target.value;
+      setForm((p) => ({
+        ...p,
+        name: value,
+        sku: !isEdit && !skuManuallyEdited ? generateSku(value) : p.sku,
+      }));
+    },
+    [isEdit, skuManuallyEdited]
+  );
+
+  const onSkuChange = useCallback<FieldChange>((e) => {
+    const value = e.target.value;
+    setSkuManuallyEdited(true);
+    setForm((p) => ({ ...p, sku: value }));
+  }, []);
+
+  const regenerateSku = useCallback(() => {
+    setSkuManuallyEdited(false);
+    setForm((p) => ({ ...p, sku: generateSku(p.name) }));
+  }, []);
+
+  const toggleSection = useCallback((id: SectionKey) => {
+    setOpen((p) => ({ ...p, [id]: !p[id] }));
+  }, []);
+
+  const loadSample = useCallback(() => {
+    setForm((p) => ({ ...SAMPLE_FORM, categoryId: p.categoryId, sku: generateSku(SAMPLE_FORM.name) }));
+    setSkuManuallyEdited(false);
+    setFaqList(SAMPLE_FAQS);
+    setOpen({ media: true, basic: true, pricing: true, story: true, details: true, specs: true });
+  }, []);
+
+  /* ---------- media handlers ---------- */
+
+  const trackPreview = useCallback((items: MediaItem[]) => {
+    items.forEach((i) => i.previewUrl && previewUrlsRef.current.add(i.previewUrl));
+  }, []);
+
+  const releasePreview = useCallback((item?: MediaItem) => {
+    if (item?.previewUrl) {
+      URL.revokeObjectURL(item.previewUrl);
+      previewUrlsRef.current.delete(item.previewUrl);
+    }
+  }, []);
+
+  const uploadFiles = useCallback(
+    async (files: File[]) => {
+      const valid = files.filter((f) => f.type.startsWith('image/') || f.type.startsWith('video/'));
+      if (valid.length === 0) return;
+
+      const folder = folderFor(form.name);
+      setUploading(true);
+      setError(null);
+
+      try {
+        const uploaded: MediaItem[] = [];
+        // Limited concurrency keeps memory and network usage under control
+        for (let i = 0; i < valid.length; i += UPLOAD_CONCURRENCY) {
+          const batch = valid.slice(i, i + UPLOAD_CONCURRENCY);
+          const results = await Promise.all(batch.map((f) => uploadMedia(f, folder)));
+          uploaded.push(...results);
+        }
+        trackPreview(uploaded);
+        setMediaList((prev) => [...prev, ...uploaded]);
+      } catch (err: any) {
+        setError(err.message || 'Media upload failed');
+      } finally {
+        setUploading(false);
+        if (fileInputRef.current) fileInputRef.current.value = '';
+      }
+    },
+    [form.name, trackPreview]
+  );
+
+  const onFilesPicked = useCallback(
+    (e: React.ChangeEvent<HTMLInputElement>) => {
+      if (e.target.files) uploadFiles(Array.from(e.target.files));
+    },
+    [uploadFiles]
+  );
+
+  const onDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      setDragging(false);
+      uploadFiles(Array.from(e.dataTransfer.files));
+    },
+    [uploadFiles]
+  );
+
+  const moveMedia = useCallback((index: number, direction: -1 | 1) => {
     setMediaList((prev) => {
+      const target = index + direction;
+      if (target < 0 || target >= prev.length) return prev;
       const copy = [...prev];
-      const temp = copy[index];
-      copy[index] = copy[target];
-      copy[target] = temp;
+      [copy[index], copy[target]] = [copy[target], copy[index]];
       return copy;
     });
-  }
+  }, []);
 
-  function removeMedia(index: number) {
-    setMediaList((prev) => prev.filter((_, i) => i !== index));
-  }
-
-  async function handleReplaceMedia(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file || replaceIndex === null) return;
-
-    const folderName = (name.trim() || 'Product-Uploads').replace(/[^a-zA-Z0-9 _-]/g, '');
-    setUploadingImage(true);
-    setError(null);
-
-    try {
-      const fileToUpload = file.type.startsWith('image/')
-        ? await compressImageFile(file)
-        : file;
-
-      const formData = new FormData();
-      formData.append('file', fileToUpload);
-      formData.append('category', folderName);
-
-      const res = await fetch('/api/admin/drive/upload', {
-        method: 'POST',
-        body: formData,
+  const removeMedia = useCallback(
+    (index: number) => {
+      setMediaList((prev) => {
+        releasePreview(prev[index]);
+        return prev.filter((_, i) => i !== index);
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || `Upload failed for ${fileToUpload.name}`);
+    },
+    [releasePreview]
+  );
 
-      const oldItem = mediaList[replaceIndex];
-      // If replacing a newly uploaded file (not yet saved in DB), delete it immediately from Google Drive
-      if (oldItem?.fileId && !isEdit) {
-        fetch('/api/admin/drive/upload', {
-          method: 'DELETE',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ fileId: oldItem.fileId }),
-        }).catch(() => {});
+  const startReplace = useCallback((index: number) => {
+    replaceIndexRef.current = index;
+    replaceInputRef.current?.click();
+  }, []);
+
+  const onReplacePicked = useCallback(
+    async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0];
+      const index = replaceIndexRef.current;
+      if (!file || index === null) return;
+
+      setUploading(true);
+      setError(null);
+
+      try {
+        const next = await uploadMedia(file, folderFor(form.name));
+        trackPreview([next]);
+
+        const oldItem = mediaList[index];
+        // A not-yet-saved upload is deleted from Drive right away
+        if (oldItem?.fileId && !isEdit) {
+          fetch('/api/admin/drive/upload', {
+            method: 'DELETE',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fileId: oldItem.fileId }),
+          }).catch(() => { });
+        }
+        releasePreview(oldItem);
+        setMediaList((prev) => prev.map((item, i) => (i === index ? next : item)));
+      } catch (err: any) {
+        setError(err.message || 'Replace media failed');
+      } finally {
+        setUploading(false);
+        replaceIndexRef.current = null;
+        if (replaceInputRef.current) replaceInputRef.current.value = '';
       }
+    },
+    [form.name, isEdit, mediaList, releasePreview, trackPreview]
+  );
 
-      setMediaList((prev) =>
-        prev.map((item, idx) =>
-          idx === replaceIndex
-            ? {
-                id: `${Date.now()}-${idx}`,
-                url: data.url || data.thumbnail || '',
-                type: fileToUpload.type.startsWith('video/') ? 'video' : 'image',
-                name: fileToUpload.name,
-                fileId: data.fileId,
-              }
-            : item
-        )
-      );
-    } catch (err: any) {
-      setError(err.message || 'Replace media failed');
-    } finally {
-      setUploadingImage(false);
-      setReplaceIndex(null);
-      if (replaceInputRef.current) replaceInputRef.current.value = '';
-    }
-  }
-
-  function addManualMediaUrl() {
-    if (!manualUrl.trim()) return;
-    const isVideo = /\.(mp4|webm|mov)(\?|$)/i.test(manualUrl.trim());
+  const addManualMediaUrl = useCallback(() => {
+    const url = manualUrl.trim();
+    if (!url) return;
+    const isVideo = /\.(mp4|webm|mov)(\?|$)/i.test(url);
     setMediaList((prev) => [
       ...prev,
-      {
-        id: `manual-${Date.now()}`,
-        url: manualUrl.trim(),
-        type: isVideo ? 'video' : 'image',
-        name: 'External Media',
-      },
+      { id: `manual-${uid()}`, url, type: isVideo ? 'video' : 'image', name: 'External Media' },
     ]);
     setManualUrl('');
-  }
+  }, [manualUrl]);
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setError(null);
+  /* ---------- FAQ handlers ---------- */
 
-    if (!name.trim() || !sku.trim()) {
-      setError('Product Name and SKU are required.');
-      return;
-    }
+  const updateFaq = useCallback((idx: number, key: keyof FaqItem, value: string) => {
+    setFaqList((prev) => prev.map((item, i) => (i === idx ? { ...item, [key]: value } : item)));
+  }, []);
 
-    setSubmitting(true);
-    try {
-      const structuredContent = {
-        productSummary,
-        keyFeatures: String(keyFeatures).split('\n').map((s: string) => s.trim()).filter(Boolean),
-        benefits: String(benefits).split('\n').map((s: string) => s.trim()).filter(Boolean),
-        bestFor,
-        emotionalHook,
-        careInstructions: String(careInstructions).split('\n').map((s: string) => s.trim()).filter(Boolean),
-        howToUse: String(howToUse).split('\n').map((s: string) => s.trim()).filter(Boolean),
-        specifications: { material, beadType, size, weight, origin },
-        trustBadges: String(trustBadges).split('\n').map((s: string) => s.trim()).filter(Boolean),
-        spiritualSignificance: String(spiritualSignificance).split('\n').map((s: string) => s.trim()).filter(Boolean),
-        faqs: faqList
-          .map((item) => ({
-            question: item.question.trim(),
-            answer: item.answer.trim(),
-          }))
-          .filter((item) => item.question && item.answer),
-        tierOriginalPrices: {
-          root: Number(rootComparePrice) || 0,
-          aura: Number(auraComparePrice) || 0,
-          divine: Number(divineComparePrice) || 0,
-        },
-        tierDiscountPrices: {
-          root: Number(rootPrice) || 0,
-          aura: Number(auraPrice) || 0,
-          divine: Number(divinePrice) || 0,
-        },
-        media: mediaList.map((m, idx) => ({
-          id: m.id,
-          url: m.url,
-          type: m.type,
-          name: m.name,
-          fileId: m.fileId,
-          position: idx + 1,
-        })),
-      };
+  const removeFaq = useCallback((idx: number) => {
+    setFaqList((prev) => (prev.length > 1 ? prev.filter((_, i) => i !== idx) : [{ ...EMPTY_FAQ }]));
+  }, []);
 
-      const firstImage = mediaList.find((m) => m.type === 'image')?.url || mediaList[0]?.url || '/images/rehas-logo.png';
+  const addFaq = useCallback(() => setFaqList((prev) => [...prev, { ...EMPTY_FAQ }]), []);
 
-      const endpoint = isEdit
-        ? `/api/admin/products/${initialProduct.id}`
-        : '/api/admin/products';
-      const method = isEdit ? 'PUT' : 'POST';
+  /* ---------- derived values ---------- */
 
-      const res = await fetch(endpoint, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: name.trim(),
-          sku: sku.trim(),
-          categoryId: categoryId || undefined,
-          shortDescription: emotionalHook || productSummary.slice(0, 140),
-          description: productSummary,
-          price: Number(rootPrice) || 799,
-          compareAtPrice: Number(rootComparePrice) || null,
-          rootPrice: Number(rootPrice) || 799,
-          auraPrice: Number(auraPrice) || 1199,
-          divinePrice: Number(divinePrice) || 1599,
-          energyRitualPrice: Number(energyRitualPrice) || 150,
-          energyRitualDesc,
-          zodiacSigns,
-          rulingPlanet,
-          mulankNumber,
-          primaryCrystal: material,
-          stockQuantity: Number(stockQuantity) || 20,
-          primaryImage: firstImage,
-          structuredContent,
-        }),
-      });
+  const coverImage = useMemo(() => {
+    const img = mediaList.find((m) => m.type === 'image');
+    return img ? img.previewUrl || img.url : '';
+  }, [mediaList]);
 
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to save product');
+  const progress = useMemo(() => {
+    const checks = [
+      { label: 'Photos added', done: mediaList.length > 0 },
+      { label: 'Name & SKU', done: Boolean(form.name.trim() && form.sku.trim()) },
+      { label: 'Sizes priced', done: Number(form.smallPrice) > 0 && Number(form.mediumPrice) > 0 && Number(form.largePrice) > 0 },
+      { label: 'Summary written', done: form.summary.trim().length > 30 },
+      { label: 'Features listed', done: toLines(form.features).length > 0 },
+    ];
+    const percent = Math.round((checks.filter((c) => c.done).length / checks.length) * 100);
+    return { checks, percent };
+  }, [mediaList.length, form.name, form.sku, form.smallPrice, form.mediumPrice, form.largePrice, form.summary, form.features]);
 
-      onSuccess(data.product, isEdit);
-    } catch (err: any) {
-      setError(err.message || 'Could not save product.');
-    } finally {
-      setSubmitting(false);
-    }
-  }
+  const smallOff = discountPercent(form.smallPrice, form.smallMrp);
+  const sectionDone = {
+    media: mediaList.length > 0,
+    basic: Boolean(form.name.trim() && form.sku.trim()),
+    pricing: Number(form.smallPrice) > 0,
+    story: form.summary.trim().length > 30,
+  };
+
+  /* ---------- submit ---------- */
+
+  const handleSubmit = useCallback(
+    async (e: React.FormEvent) => {
+      e.preventDefault();
+      setError(null);
+
+      if (!form.name.trim() || !form.sku.trim()) {
+        setOpen((p) => ({ ...p, basic: true }));
+        setError('Product Name and SKU are required.');
+        return;
+      }
+      if (!form.categoryId) {
+        setOpen((p) => ({ ...p, basic: true }));
+        setError('Please choose a product category.');
+        return;
+      }
+      if (!Number(form.smallPrice)) {
+        setOpen((p) => ({ ...p, pricing: true }));
+        setError('Please enter a selling price for at least the Small size.');
+        return;
+      }
+
+      setSubmitting(true);
+      try {
+        const structuredContent = {
+          productSummary: form.summary,
+          keyFeatures: toLines(form.features),
+          benefits: toLines(form.benefits),
+          bestFor: form.bestFor,
+          emotionalHook: form.hook,
+          careInstructions: toLines(form.care),
+          howToUse: toLines(form.howTo),
+          specifications: {
+            material: form.material,
+            beadType: form.stitchType,
+            size: form.size,
+            weight: form.weight,
+            origin: form.origin,
+          },
+          trustBadges: toLines(form.badges),
+          spiritualSignificance: toLines(form.story),
+          faqs: faqList
+            .map((f) => ({ question: f.question.trim(), answer: f.answer.trim() }))
+            .filter((f) => f.question && f.answer),
+          tierOriginalPrices: {
+            root: Number(form.smallMrp) || 0,
+            aura: Number(form.mediumMrp) || 0,
+            divine: Number(form.largeMrp) || 0,
+          },
+          tierDiscountPrices: {
+            root: Number(form.smallPrice) || 0,
+            aura: Number(form.mediumPrice) || 0,
+            divine: Number(form.largePrice) || 0,
+          },
+          media: mediaList.map((m, idx) => ({
+            id: m.id,
+            url: m.url,
+            type: m.type,
+            name: m.name,
+            fileId: m.fileId,
+            position: idx + 1,
+          })),
+        };
+
+        const firstImage = mediaList.find((m) => m.type === 'image')?.url || mediaList[0]?.url || FALLBACK_IMAGE;
+        const endpoint = isEdit ? `/api/admin/products/${initialProduct.id}` : '/api/admin/products';
+
+        const res = await fetch(endpoint, {
+          method: isEdit ? 'PUT' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: form.name.trim(),
+            sku: form.sku.trim(),
+            categoryId: form.categoryId || undefined,
+            shortDescription: form.hook || form.summary.slice(0, 140),
+            description: form.summary,
+            price: Number(form.smallPrice) || 499,
+            compareAtPrice: Number(form.smallMrp) || null,
+            rootPrice: Number(form.smallPrice) || 499,
+            auraPrice: Number(form.mediumPrice) || 799,
+            divinePrice: Number(form.largePrice) || 1199,
+            energyRitualPrice: Number(form.addOnPrice) || 0,
+            energyRitualDesc: form.addOnDesc,
+            zodiacSigns: form.colorOptions,
+            rulingPlanet: form.yarnType,
+            mulankNumber: form.makingTime,
+            primaryCrystal: form.material,
+            stockQuantity: Number(form.stockQuantity) || 0,
+            primaryImage: firstImage,
+            structuredContent,
+          }),
+        });
+
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Failed to save product');
+        onSuccess(data.product, isEdit);
+      } catch (err: any) {
+        setError(err.message || 'Could not save product.');
+      } finally {
+        setSubmitting(false);
+      }
+    },
+    [form, faqList, mediaList, isEdit, initialProduct?.id, onSuccess]
+  );
+
+  /* ---------- render ---------- */
 
   return (
     <div className={styles.wrapper}>
-      <div className={styles.topBar}>
+      <header className={styles.topBar}>
         <div className={styles.titleGroup}>
           <button type="button" onClick={onCancel} className={styles.backBtn}>
-            <ArrowBackIcon fontSize="small" />
+            <ArrowLeft size={16} />
             <span>Back</span>
           </button>
-          <h2 className={styles.title}>{isEdit ? `Edit Product: ${initialProduct.name}` : 'Add New Product'}</h2>
+          <div>
+            <h2 className={styles.title}>{isEdit ? `Edit: ${initialProduct.name}` : 'Add New Crochet Product'}</h2>
+            <p className={styles.subtitle}>Ditvi Crochet · Handmade catalogue</p>
+          </div>
         </div>
 
-        <button type="button" onClick={loadTigerEyeTemplate} className={styles.templateBtn}>
-          <AutoAwesomeOutlinedIcon fontSize="small" />
-          <span>Load Tiger Eye Sample</span>
+        <button type="button" onClick={loadSample} className={styles.templateBtn}>
+          <Sparkles size={16} />
+          <span>Load Teddy Bear Sample</span>
         </button>
+      </header>
+
+      <div className={styles.progressWrap}>
+        <progress className={styles.progressBar} value={progress.percent} max={100} aria-label="Form completion" />
+        <span className={styles.progressText}>{progress.percent}% complete</span>
       </div>
 
-      {error && <div className={styles.alertError}>{error}</div>}
+      {error && (
+        <div className={styles.alertError} role="alert">
+          {error}
+        </div>
+      )}
 
-      <form onSubmit={handleSubmit} className={styles.form}>
-        {/* 1. Multiple Images & Videos Upload to Google Drive (Bracelet Folder) */}
-        <div className={styles.sectionBox}>
-          <h3 className={styles.sectionHeading}>
-            <ImageOutlinedIcon fontSize="small" />
-            Product Images &amp; Videos (Google Drive Folder: {name.trim() || 'Product-Uploads'})
-          </h3>
-          <div className={styles.uploadRow}>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*,video/*"
-              multiple
-              onChange={handleMediaUpload}
-              style={{ display: 'none' }}
-            />
-            <input
-              ref={replaceInputRef}
-              type="file"
-              accept="image/*,video/*"
-              onChange={handleReplaceMedia}
-              style={{ display: 'none' }}
-            />
+      <form onSubmit={handleSubmit} className={styles.layout} noValidate>
+        <div className={styles.form}>
+          {/* 1. Media */}
+          <Section id="media" title="Photos & Videos" icon={ImageIcon} open={open.media} onToggle={toggleSection} done={sectionDone.media}>
+            <input ref={fileInputRef} type="file" accept="image/*,video/*" multiple onChange={onFilesPicked} className={styles.hiddenInput} />
+            <input ref={replaceInputRef} type="file" accept="image/*,video/*" onChange={onReplacePicked} className={styles.hiddenInput} />
+
             <button
               type="button"
+              disabled={uploading}
               onClick={() => fileInputRef.current?.click()}
-              disabled={uploadingImage}
-              className={styles.uploadBtn}
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragging(true);
+              }}
+              onDragLeave={() => setDragging(false)}
+              onDrop={onDrop}
+              className={dragging ? `${styles.dropzone} ${styles.dropzoneActive}` : styles.dropzone}
             >
-              <CloudUploadOutlinedIcon fontSize="small" />
-              <span>{uploadingImage ? 'Compressing & Uploading to Google Drive...' : 'Upload Images / Videos'}</span>
+              {uploading ? <Loader2 size={28} className={styles.spin} /> : <UploadCloud size={28} />}
+              <span className={styles.dropzoneText}>
+                {uploading ? 'Compressing & uploading…' : 'Tap to upload or drag & drop'}
+              </span>
+              <span className={styles.dropzoneSub}>
+                Saved to Drive folder “{folderFor(form.name)}” · images auto-compressed to WebP
+              </span>
             </button>
 
-            <div style={{ display: 'flex', gap: '0.5rem', flex: 1, minWidth: '220px' }}>
-              <input
-                type="text"
-                value={manualUrl}
-                onChange={(e) => setManualUrl(e.target.value)}
-                placeholder="Or paste Google Drive image/video URL..."
-                className={styles.input}
-              />
-              <button type="button" onClick={addManualMediaUrl} className={styles.backBtn}>
+            <div className={styles.urlRow}>
+              <div className={styles.urlInputWrap}>
+                <Link2 size={16} className={styles.urlIcon} />
+                <input
+                  type="text"
+                  value={manualUrl}
+                  onChange={(e) => setManualUrl(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addManualMediaUrl();
+                    }
+                  }}
+                  placeholder="Or paste an image / video URL"
+                  className={`${styles.input} ${styles.urlInput}`}
+                  aria-label="Media URL"
+                />
+              </div>
+              <button type="button" onClick={addManualMediaUrl} className={styles.secondaryBtn}>
                 Add URL
               </button>
             </div>
-          </div>
 
-          {mediaList.length > 0 && (
-            <div className={styles.mediaGrid}>
-              {mediaList.map((item, index) => (
-                <div key={item.id} className={styles.mediaCard}>
-                  <div className={styles.mediaThumbWrap}>
-                    {item.type === 'video' ? (
-                      <video
-                        src={
-                          item.previewUrl ||
-                          (item.fileId && !item.fileId.startsWith('mock_')
-                            ? `/api/media/${item.fileId}`
-                            : item.url)
-                        }
-                        className={styles.mediaThumb}
-                        controls
-                        muted
-                        playsInline
-                        preload="metadata"
-                      />
-                    ) : (
-                      <img
-                        src={item.previewUrl || item.url}
-                        alt={item.name}
-                        className={styles.mediaThumb}
-                        referrerPolicy="no-referrer"
-                        onError={(e) => {
-                          const target = e.currentTarget;
-                          if (item.fileId && !target.src.includes('drive.google.com/thumbnail')) {
-                            target.src = `https://drive.google.com/thumbnail?id=${item.fileId}&sz=w800`;
-                          }
-                        }}
-                      />
-                    )}
-                    <span className={styles.posBadge}>
-                      #{index + 1} {index === 0 ? 'Primary' : ''}
-                    </span>
-                  </div>
-                  <div className={styles.mediaActions}>
-                    <div style={{ display: 'flex', gap: '4px' }}>
-                      <button
-                        type="button"
-                        onClick={() => moveMedia(index, -1)}
-                        disabled={index === 0}
-                        className={styles.iconActionBtn}
-                        title="Move Left"
-                      >
-                        <ArrowBackIcon fontSize="inherit" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => moveMedia(index, 1)}
-                        disabled={index === mediaList.length - 1}
-                        className={styles.iconActionBtn}
-                        title="Move Right"
-                      >
-                        <ArrowForwardIcon fontSize="inherit" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setReplaceIndex(index);
-                          replaceInputRef.current?.click();
-                        }}
-                        className={styles.iconActionBtn}
-                        title="Replace Media (Auto-deletes old from Drive)"
-                        style={{ fontSize: '0.68rem', padding: '2px 6px', fontWeight: 600 }}
-                      >
-                        Replace
-                      </button>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => removeMedia(index)}
-                      className={`${styles.iconActionBtn} ${styles.deleteActionBtn}`}
-                      title="Remove"
-                    >
-                      <DeleteOutlinedIcon fontSize="inherit" />
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* 2. Basic Info & Astrology */}
-        <div className={styles.sectionBox}>
-          <h3 className={styles.sectionHeading}>Basic Info &amp; Astrology Alignment</h3>
-          <div className={styles.grid3}>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Product Name *</label>
-              <input
-                type="text"
-                required
-                value={name}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setName(val);
-                  if (!isEdit && !skuManuallyEdited) {
-                    setSku(generateSku(val));
-                  }
-                }}
-                placeholder="e.g. Tiger Eye Bracelet"
-                className={styles.input}
-              />
-            </div>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>SKU * (Auto-Generated)</label>
-              <div style={{ display: 'flex', gap: '0.4rem' }}>
-                <input
-                  type="text"
-                  required
-                  value={sku}
-                  onChange={(e) => {
-                    setSku(e.target.value);
-                    setSkuManuallyEdited(true);
-                  }}
-                  placeholder="RH-PRD-1234"
-                  className={styles.input}
-                  style={{ fontFamily: 'monospace', fontWeight: 600 }}
-                />
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSku(generateSku(name));
-                    setSkuManuallyEdited(false);
-                  }}
-                  className={styles.backBtn}
-                  title="Regenerate SKU"
-                  style={{ padding: '0 0.6rem', flexShrink: 0 }}
-                >
-                  <RefreshIcon fontSize="small" />
-                </button>
-              </div>
-            </div>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Stock Quantity</label>
-              <input
-                type="number"
-                value={stockQuantity}
-                onChange={(e) => setStockQuantity(e.target.value)}
-                className={styles.input}
-              />
-            </div>
-            <div className={styles.inputGroup} style={{ gridColumn: '1 / -1' }}>
-              <label className={styles.label}>Product Category *</label>
-              <select
-                value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
-                className={styles.input}
-                required
-              >
-                {categories.length === 0 && <option value="">Loading categories...</option>}
-                {categories.map((cat) => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.name}
-                  </option>
+            {mediaList.length > 0 && (
+              <div className={styles.mediaGrid}>
+                {mediaList.map((item, index) => (
+                  <MediaCard
+                    key={item.id}
+                    item={item}
+                    index={index}
+                    total={mediaList.length}
+                    onMove={moveMedia}
+                    onReplace={startReplace}
+                    onRemove={removeMedia}
+                  />
                 ))}
-              </select>
-            </div>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Zodiac Sign</label>
-              <input
-                type="text"
-                value={zodiacSigns}
-                onChange={(e) => setZodiacSigns(e.target.value)}
-                placeholder="e.g. Leo"
-                className={styles.input}
-              />
-            </div>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Planet</label>
-              <input
-                type="text"
-                value={rulingPlanet}
-                onChange={(e) => setRulingPlanet(e.target.value)}
-                placeholder="e.g. Sun"
-                className={styles.input}
-              />
-            </div>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Mulank</label>
-              <input
-                type="text"
-                value={mulankNumber}
-                onChange={(e) => setMulankNumber(e.target.value)}
-                placeholder="e.g. 4"
-                className={styles.input}
-              />
-            </div>
-          </div>
-        </div>
+              </div>
+            )}
+          </Section>
 
-        {/* 3. Three-Tier Pricing & Energy Activation Ritual */}
-        <div className={styles.sectionBox}>
-          <h3 className={styles.sectionHeading}>
-            <CurrencyRupeeIcon fontSize="small" />
-            Pricing Tiers (Root, Aura, Divine) — Original &amp; Discounted Prices
-          </h3>
-          <p style={{ fontSize: '0.82rem', color: 'var(--text-secondary)', margin: '-0.3rem 0 1rem 0' }}>
-            Set both the actual selling price (discounted) and the original compare price (MRP) for each energy edition.
-          </p>
+          {/* 2. Basic info */}
+          <Section id="basic" title="Basic Info & Yarn Details" icon={PackageOpen} open={open.basic} onToggle={toggleSection} done={sectionDone.basic}>
+            <div className={styles.grid3}>
+              <div className={styles.inputGroup}>
+                <label htmlFor="name" className={styles.label}>
+                  Product Name *
+                </label>
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  value={form.name}
+                  onChange={onNameChange}
+                  placeholder="e.g. Amigurumi Teddy Bear"
+                  className={styles.input}
+                />
+              </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.2rem', marginBottom: '1.2rem' }}>
-            {/* Root Tier */}
-            <div style={{ background: '#FAF8FB', padding: '14px', borderRadius: '10px', border: '1px solid color-mix(in srgb, var(--primary) 12%, transparent)' }}>
-              <strong style={{ fontSize: '13.5px', color: 'var(--primary)', display: 'block', marginBottom: '8px' }}>
-                1. Root Edition
-              </strong>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                <div className={styles.inputGroup}>
-                  <label className={styles.label}>Discounted Price (₹)</label>
+              <div className={styles.inputGroup}>
+                <label htmlFor="sku" className={styles.label}>
+                  SKU * (auto-generated)
+                </label>
+                <div className={styles.skuRow}>
                   <input
-                    type="number"
-                    required
-                    value={rootPrice}
-                    onChange={(e) => setRootPrice(e.target.value)}
-                    className={styles.input}
+                    id="sku"
+                    name="sku"
+                    type="text"
+                    value={form.sku}
+                    onChange={onSkuChange}
+                    placeholder="DC-PRD-1234"
+                    className={`${styles.input} ${styles.monoInput}`}
                   />
-                </div>
-                <div className={styles.inputGroup}>
-                  <label className={styles.label}>Original MRP (₹)</label>
-                  <input
-                    type="number"
-                    value={rootComparePrice}
-                    onChange={(e) => setRootComparePrice(e.target.value)}
-                    className={styles.input}
-                  />
+                  <button type="button" onClick={regenerateSku} className={styles.iconBtn} title="Regenerate SKU" aria-label="Regenerate SKU">
+                    <RefreshCw size={16} />
+                  </button>
                 </div>
               </div>
+
+              <TextField label="Stock Quantity" name="stockQuantity" type="number" min={0} value={form.stockQuantity} onChange={onField} />
+
+              <div className={`${styles.inputGroup} ${styles.fullRow}`}>
+                <label htmlFor="categoryId" className={styles.label}>
+                  Product Category *
+                </label>
+                <select id="categoryId" name="categoryId" value={form.categoryId} onChange={onField} className={styles.input}>
+                  {categories.length === 0 && <option value="">Loading categories…</option>}
+                  {categories.map((cat) => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <TextField label="Colour Options" name="colorOptions" value={form.colorOptions} onChange={onField} placeholder="e.g. Cream, Pink, Sky Blue" />
+              <TextField label="Yarn Type" name="yarnType" value={form.yarnType} onChange={onField} placeholder="e.g. Soft Milk Cotton" />
+              <TextField label="Making Time" name="makingTime" value={form.makingTime} onChange={onField} placeholder="e.g. 3-5 days" />
+            </div>
+          </Section>
+
+          {/* 3. Pricing */}
+          <Section id="pricing" title="Size Pricing & Gift Add-on" icon={IndianRupee} open={open.pricing} onToggle={toggleSection} done={sectionDone.pricing}>
+            <p className={styles.sectionNote}>Set the selling price and the original MRP for each size. The discount badge is calculated for you.</p>
+
+            <div className={styles.tierGrid}>
+              <SizeCard title="Small" hintText="Mini / keychain size" priceName="smallPrice" mrpName="smallMrp" price={form.smallPrice} mrp={form.smallMrp} onChange={onField} />
+              <SizeCard title="Medium" hintText="Most popular size" priceName="mediumPrice" mrpName="mediumMrp" price={form.mediumPrice} mrp={form.mediumMrp} onChange={onField} />
+              <SizeCard title="Large" hintText="Statement / decor size" priceName="largePrice" mrpName="largeMrp" price={form.largePrice} mrp={form.largeMrp} onChange={onField} />
             </div>
 
-            {/* Aura Tier */}
-            <div style={{ background: '#FAF8FB', padding: '14px', borderRadius: '10px', border: '1px solid color-mix(in srgb, var(--primary) 12%, transparent)' }}>
-              <strong style={{ fontSize: '13.5px', color: 'var(--primary)', display: 'block', marginBottom: '8px' }}>
-                2. Aura Edition
-              </strong>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                <div className={styles.inputGroup}>
-                  <label className={styles.label}>Discounted Price (₹)</label>
-                  <input
-                    type="number"
-                    required
-                    value={auraPrice}
-                    onChange={(e) => setAuraPrice(e.target.value)}
-                    className={styles.input}
-                  />
-                </div>
-                <div className={styles.inputGroup}>
-                  <label className={styles.label}>Original MRP (₹)</label>
-                  <input
-                    type="number"
-                    value={auraComparePrice}
-                    onChange={(e) => setAuraComparePrice(e.target.value)}
-                    className={styles.input}
-                  />
-                </div>
+            <div className={styles.addOnBox}>
+              <div className={styles.addOnTitle}>
+                <Gift size={18} />
+                <strong>Gift Wrap &amp; Personal Note (optional add-on)</strong>
+              </div>
+              <div className={styles.grid2}>
+                <TextField label="Add-on Price (+ ₹)" name="addOnPrice" type="number" min={0} value={form.addOnPrice} onChange={onField} />
+                <TextField label="Add-on Description" name="addOnDesc" value={form.addOnDesc} onChange={onField} />
               </div>
             </div>
+          </Section>
 
-            {/* Divine Tier */}
-            <div style={{ background: '#FAF8FB', padding: '14px', borderRadius: '10px', border: '1px solid color-mix(in srgb, var(--primary) 12%, transparent)' }}>
-              <strong style={{ fontSize: '13.5px', color: 'var(--primary)', display: 'block', marginBottom: '8px' }}>
-                3. Divine Edition
-              </strong>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px' }}>
-                <div className={styles.inputGroup}>
-                  <label className={styles.label}>Discounted Price (₹)</label>
-                  <input
-                    type="number"
-                    required
-                    value={divinePrice}
-                    onChange={(e) => setDivinePrice(e.target.value)}
-                    className={styles.input}
-                  />
-                </div>
-                <div className={styles.inputGroup}>
-                  <label className={styles.label}>Original MRP (₹)</label>
-                  <input
-                    type="number"
-                    value={divineComparePrice}
-                    onChange={(e) => setDivineComparePrice(e.target.value)}
-                    className={styles.input}
-                  />
-                </div>
+          {/* 4. Story */}
+          <Section id="story" title="Product Story & Highlights" icon={Palette} open={open.story} onToggle={toggleSection} done={sectionDone.story}>
+            <div className={styles.stack}>
+              <div className={styles.inputGroup}>
+                <label htmlFor="summary" className={styles.label}>
+                  Product Summary
+                </label>
+                <textarea
+                  id="summary"
+                  name="summary"
+                  rows={5}
+                  value={form.summary}
+                  onChange={onField}
+                  placeholder="Describe the yarn, stitches, finishing and who it is perfect for…"
+                  className={styles.textarea}
+                />
+                <span className={styles.hint}>{form.summary.length} characters</span>
+              </div>
+              <div className={styles.grid2}>
+                <TextField label="Emotional Hook" name="hook" value={form.hook} onChange={onField} placeholder="Handmade with love, stitch by stitch…" />
+                <TextField label="Best For" name="bestFor" value={form.bestFor} onChange={onField} placeholder="Baby showers, birthdays, decor…" />
               </div>
             </div>
-          </div>
+          </Section>
 
-          <div className={styles.ritualBox}>
+          {/* 5. Lists */}
+          <Section id="details" title="Features, Care & Gifting (one per line)" icon={Gift} open={open.details} onToggle={toggleSection}>
             <div className={styles.grid2}>
-              <div className={styles.inputGroup}>
-                <label className={styles.label}>Add Energy Activation Ritual (+ ₹)</label>
-                <input
-                  type="number"
-                  value={energyRitualPrice}
-                  onChange={(e) => setEnergyRitualPrice(e.target.value)}
-                  className={styles.input}
-                />
-              </div>
-              <div className={styles.inputGroup}>
-                <label className={styles.label}>Ritual Description</label>
-                <input
-                  type="text"
-                  value={energyRitualDesc}
-                  onChange={(e) => setEnergyRitualDesc(e.target.value)}
-                  className={styles.input}
-                />
-              </div>
+              <AreaField label="Key Features" name="features" value={form.features} onChange={onField} />
+              <AreaField label="Benefits" name="benefits" value={form.benefits} onChange={onField} />
+              <AreaField label="Care Instructions" name="care" rows={3} value={form.care} onChange={onField} />
+              <AreaField label="How to Use / Display" name="howTo" rows={3} value={form.howTo} onChange={onField} />
+              <AreaField label="Story & Gifting Ideas" name="story" rows={3} value={form.story} onChange={onField} />
+              <AreaField label="Trust Badges" name="badges" rows={3} value={form.badges} onChange={onField} />
             </div>
-          </div>
-        </div>
+          </Section>
 
-        {/* 4. Product Summary, Emotional Hook & Best For */}
-        <div className={styles.sectionBox}>
-          <h3 className={styles.sectionHeading}>Product Summary &amp; Highlights</h3>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Product Summary</label>
-              <textarea
-                rows={4}
-                value={productSummary}
-                onChange={(e) => setProductSummary(e.target.value)}
-                placeholder="Describe the stone, craftsmanship, and spiritual purpose..."
-                className={styles.textarea}
-              />
+          {/* 6. Specs & FAQ */}
+          <Section id="specs" title="Specifications & FAQs" icon={Ruler} open={open.specs} onToggle={toggleSection}>
+            <div className={`${styles.grid3} ${styles.specGrid}`}>
+              <TextField label="Material" name="material" value={form.material} onChange={onField} />
+              <TextField label="Stitch Type" name="stitchType" value={form.stitchType} onChange={onField} />
+              <TextField label="Size" name="size" value={form.size} onChange={onField} />
+              <TextField label="Feel / Weight" name="weight" value={form.weight} onChange={onField} />
+              <TextField label="Origin" name="origin" value={form.origin} onChange={onField} />
             </div>
-            <div className={styles.grid2}>
-              <div className={styles.inputGroup}>
-                <label className={styles.label}>Emotional Hook</label>
-                <input
-                  type="text"
-                  value={emotionalHook}
-                  onChange={(e) => setEmotionalHook(e.target.value)}
-                  placeholder="Unlock your inner strength..."
-                  className={styles.input}
-                />
-              </div>
-              <div className={styles.inputGroup}>
-                <label className={styles.label}>Best For</label>
-                <input
-                  type="text"
-                  value={bestFor}
-                  onChange={(e) => setBestFor(e.target.value)}
-                  placeholder="Wear daily on the left hand..."
-                  className={styles.input}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
 
-        {/* 5. Lists: Key Features, Benefits, Care, How to Use, Spiritual Significance */}
-        <div className={styles.sectionBox}>
-          <h3 className={styles.sectionHeading}>Features, Benefits &amp; Guidance (One per line)</h3>
-          <div className={styles.grid2}>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Key Features</label>
-              <textarea
-                rows={4}
-                value={keyFeatures}
-                onChange={(e) => setKeyFeatures(e.target.value)}
-                className={styles.textarea}
-              />
+            <div className={styles.faqHeading}>
+              <CircleHelp size={16} />
+              <span>Frequently Asked Questions</span>
             </div>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Benefits</label>
-              <textarea
-                rows={4}
-                value={benefits}
-                onChange={(e) => setBenefits(e.target.value)}
-                className={styles.textarea}
-              />
-            </div>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Care Instructions</label>
-              <textarea
-                rows={3}
-                value={careInstructions}
-                onChange={(e) => setCareInstructions(e.target.value)}
-                className={styles.textarea}
-              />
-            </div>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>How to Use</label>
-              <textarea
-                rows={3}
-                value={howToUse}
-                onChange={(e) => setHowToUse(e.target.value)}
-                className={styles.textarea}
-              />
-            </div>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Spiritual Significance</label>
-              <textarea
-                rows={3}
-                value={spiritualSignificance}
-                onChange={(e) => setSpiritualSignificance(e.target.value)}
-                className={styles.textarea}
-              />
-            </div>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Trust Badges</label>
-              <textarea
-                rows={3}
-                value={trustBadges}
-                onChange={(e) => setTrustBadges(e.target.value)}
-                className={styles.textarea}
-              />
-            </div>
-          </div>
-        </div>
-
-        {/* 6. Specifications & FAQs */}
-        <div className={styles.sectionBox}>
-          <h3 className={styles.sectionHeading}>Specifications &amp; FAQs</h3>
-          <div className={styles.grid3} style={{ marginBottom: '1rem' }}>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Material</label>
-              <input type="text" value={material} onChange={(e) => setMaterial(e.target.value)} className={styles.input} />
-            </div>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Bead Type</label>
-              <input type="text" value={beadType} onChange={(e) => setBeadType(e.target.value)} className={styles.input} />
-            </div>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Size</label>
-              <input type="text" value={size} onChange={(e) => setSize(e.target.value)} className={styles.input} />
-            </div>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Weight</label>
-              <input type="text" value={weight} onChange={(e) => setWeight(e.target.value)} className={styles.input} />
-            </div>
-            <div className={styles.inputGroup}>
-              <label className={styles.label}>Origin</label>
-              <input type="text" value={origin} onChange={(e) => setOrigin(e.target.value)} className={styles.input} />
-            </div>
-          </div>
-
-          <div className={styles.inputGroup}>
-            <label className={styles.label} style={{ marginBottom: '0.35rem' }}>
-              Frequently Asked Questions
-            </label>
 
             <div className={styles.faqList}>
-              <div className={styles.faqHeaderRow}>
-                <span>Question</span>
-                <span>Answer</span>
-                <span></span>
-              </div>
-
               {faqList.map((faq, idx) => (
                 <div key={idx} className={styles.faqRow}>
-                  <input
-                    type="text"
-                    value={faq.question}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setFaqList((prev) =>
-                        prev.map((item, i) => (i === idx ? { ...item, question: val } : item))
-                      );
-                    }}
-                    placeholder={`Question ${idx + 1}`}
-                    className={styles.input}
-                  />
-                  <textarea
-                    rows={2}
-                    value={faq.answer}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setFaqList((prev) =>
-                        prev.map((item, i) => (i === idx ? { ...item, answer: val } : item))
-                      );
-                    }}
-                    placeholder="Enter answer..."
-                    className={styles.textarea}
-                  />
+                  <div className={styles.faqFields}>
+                    <input
+                      type="text"
+                      value={faq.question}
+                      onChange={(e) => updateFaq(idx, 'question', e.target.value)}
+                      placeholder={`Question ${idx + 1}`}
+                      className={styles.input}
+                      aria-label={`FAQ question ${idx + 1}`}
+                    />
+                    <textarea
+                      rows={2}
+                      value={faq.answer}
+                      onChange={(e) => updateFaq(idx, 'answer', e.target.value)}
+                      placeholder="Enter answer…"
+                      className={styles.textarea}
+                      aria-label={`FAQ answer ${idx + 1}`}
+                    />
+                  </div>
                   <button
                     type="button"
-                    onClick={() =>
-                      setFaqList((prev) =>
-                        prev.length > 1 ? prev.filter((_, i) => i !== idx) : [{ question: '', answer: '' }]
-                      )
-                    }
-                    className={`${styles.iconActionBtn} ${styles.deleteActionBtn}`}
+                    onClick={() => removeFaq(idx)}
+                    className={`${styles.iconBtn} ${styles.deleteActionBtn}`}
                     title="Remove FAQ"
-                    style={{ height: '38px', width: '38px' }}
+                    aria-label="Remove FAQ"
                   >
-                    <DeleteOutlinedIcon fontSize="small" />
+                    <Trash2 size={16} />
                   </button>
                 </div>
               ))}
 
-              <button
-                type="button"
-                onClick={() => setFaqList((prev) => [...prev, { question: '', answer: '' }])}
-                className={styles.addFaqBtn}
-              >
-                <AddCircleOutlineOutlinedIcon fontSize="small" />
-                <span>Add FAQ Question</span>
+              <button type="button" onClick={addFaq} className={styles.addFaqBtn}>
+                <PlusCircle size={16} />
+                <span>Add FAQ</span>
               </button>
             </div>
+          </Section>
+
+          <div className={styles.footerActions}>
+            <button type="button" onClick={onCancel} className={styles.secondaryBtn}>
+              Cancel
+            </button>
+            <button type="submit" disabled={submitting || uploading} className={styles.submitBtn}>
+              {submitting ? <Loader2 size={18} className={styles.spin} /> : <Save size={18} />}
+              <span>{submitting ? 'Saving…' : isEdit ? 'Update Product' : 'Save Product'}</span>
+            </button>
           </div>
         </div>
 
-        <div className={styles.footerActions}>
-          <button type="button" onClick={onCancel} className={styles.backBtn}>
-            Cancel
-          </button>
-          <button type="submit" disabled={submitting} className={styles.submitBtn}>
-            <SaveOutlinedIcon fontSize="small" />
-            <span>{submitting ? 'Saving to Neon DB...' : isEdit ? 'Update Product' : 'Save Product'}</span>
-          </button>
-        </div>
+        {/* Live preview (desktop / large tablet) */}
+        <aside className={styles.aside} aria-label="Live product preview">
+          <div className={styles.previewCard}>
+            <div className={styles.previewImgWrap}>
+              {coverImage ? (
+                <img src={coverImage} alt="" className={styles.previewImg} decoding="async" referrerPolicy="no-referrer" />
+              ) : (
+                <div className={styles.previewEmpty}>
+                  <ImageIcon size={32} />
+                  <span>Cover photo appears here</span>
+                </div>
+              )}
+              {smallOff > 0 && <span className={styles.previewOff}>{smallOff}% OFF</span>}
+            </div>
+            <div className={styles.previewBody}>
+              <h3 className={styles.previewName}>{form.name.trim() || 'Your crochet product'}</h3>
+              {form.hook && <p className={styles.previewHook}>{form.hook}</p>}
+              <div className={styles.previewPriceRow}>
+                <span className={styles.previewPrice}>{formatINR(form.smallPrice)}</span>
+                {smallOff > 0 && <span className={styles.previewMrp}>{formatINR(form.smallMrp)}</span>}
+                <span className={styles.previewFrom}>onwards</span>
+              </div>
+              <ul className={styles.checklist}>
+                {progress.checks.map((c) => (
+                  <li key={c.label} className={c.done ? `${styles.checkItem} ${styles.checkDone}` : styles.checkItem}>
+                    <Check size={14} />
+                    <span>{c.label}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </aside>
       </form>
     </div>
   );

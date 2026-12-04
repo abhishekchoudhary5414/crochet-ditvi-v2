@@ -1,388 +1,817 @@
+/* All colors come from global.css variables only. */
+
 .container {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: 1.5rem;
 }
 
-/* Banner Header */
+/* ---------- Banner ---------- */
 .bannerHeader {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 6%, transparent) 0%, color-mix(in srgb, var(--secondary) 8%, transparent) 100%), var(--surface);
-  border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
-  border-radius: 16px;
-  padding: 24px 28px;
+  position: relative;
   display: flex;
-  justify-content: space-between;
-  align-items: center;
   flex-wrap: wrap;
-  gap: 20px;
-  box-shadow: 0 4px 20px color-mix(in srgb, var(--primary) 3%, transparent);
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.25rem;
+  padding: 1.5rem 1.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 16px);
+  background: linear-gradient(135deg,
+      color-mix(in srgb, var(--primary-light) 70%, var(--surface)) 0%,
+      color-mix(in srgb, var(--secondary-light) 80%, var(--surface)) 100%);
+  box-shadow: var(--shadow-sm, 0 2px 8px color-mix(in srgb, var(--primary) 8%, transparent));
+}
+
+/* Stitched edge, like a crocheted patch */
+.bannerHeader::after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border: 1.5px dashed color-mix(in srgb, var(--secondary) 55%, transparent);
+  border-radius: calc(var(--radius-lg, 16px) - 5px);
+  pointer-events: none;
 }
 
 .bannerTitleArea {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 0.35rem;
+  min-width: 0;
 }
 
-.vedicTagline {
+.tagline {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1.5px;
-  color: var(--secondary);
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--primary);
 }
 
 .mainTitle {
-  font-family: var(--font-serif);
-  font-size: 24px;
-  font-weight: 800;
-  color: var(--primary);
   margin: 0;
+  font-family: var(--font-serif, serif);
+  font-size: 1.6rem;
+  font-weight: 800;
   line-height: 1.2;
+  color: var(--primary-dark);
 }
 
 .mainSubtitle {
-  font-size: 13.5px;
-  color: var(--text-secondary);
+  max-width: 52ch;
   margin: 0;
-}
-
-.controlsArea {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
-.topStockBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  background: #FAF5FC;
-  border: 1.5px solid color-mix(in srgb, var(--primary) 20%, transparent);
-  border-radius: 10px;
-  padding: 8px 14px;
-  font-size: 13px;
-  color: var(--text-primary);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--primary) 4%, transparent);
-}
-
-.topStockBadge span {
-  font-weight: 500;
+  font-size: 0.875rem;
+  line-height: 1.5;
   color: var(--text-secondary);
 }
 
-.topStockBadge strong {
-  color: var(--primary);
-  font-weight: 800;
-  font-size: 14px;
-}
-
-.topExportGroup {
+/* ---------- Buttons ---------- */
+.primaryBtn,
+.secondaryBtn {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: #FAF7FB;
-  padding: 4px 8px;
-  border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
-}
-
-.topExportLabel {
-  font-size: 11.5px;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: var(--radius-sm, 8px);
+  font: inherit;
+  font-size: 0.85rem;
   font-weight: 700;
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  margin-right: 2px;
-}
-
-.exportBtn {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
-  border-radius: 6px;
-  padding: 5px 10px;
-  font-size: 12px;
-  font-weight: 700;
-  color: var(--primary);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background 0.2s, transform 0.2s, box-shadow 0.2s, border-color 0.2s;
 }
 
-.exportBtn:hover {
-  background: var(--primary);
+.primaryBtn {
+  border: none;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
   color: var(--surface);
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--primary) 25%, transparent);
 }
 
-/* Stat Cards Grid */
+.primaryBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--primary) 32%, transparent);
+}
+
+.primaryBtn:active {
+  transform: translateY(0);
+}
+
+.secondaryBtn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--primary);
+}
+
+.secondaryBtn:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+/* ---------- Stat cards ---------- */
 .cardsGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
+  gap: 1rem;
 }
 
 .statCard {
-  background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
-  border-radius: 14px;
-  padding: 20px;
   display: flex;
   align-items: center;
-  gap: 16px;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
-  transition: transform 0.2s, box-shadow 0.2s;
+  gap: 1rem;
+  padding: 1.15rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface);
+  transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
 }
 
 .statCard:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 6%, transparent);
+  border-color: var(--secondary);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 10%, transparent);
 }
 
 .statIconWrap {
   width: 48px;
   height: 48px;
-  border-radius: 12px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.toneBrand {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.toneSuccess {
+  background: color-mix(in srgb, var(--success) 14%, var(--surface));
+  color: var(--success);
+}
+
+.toneWarning {
+  background: color-mix(in srgb, var(--warning) 18%, var(--surface));
+  color: var(--warning);
+}
+
+.toneYarn {
+  background: var(--secondary-light);
+  color: var(--secondary);
 }
 
 .statInfo {
   display: flex;
-  flex-direction: column;
-  gap: 3px;
   flex: 1;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
 }
 
 .statLabel {
-  font-size: 12px;
+  font-size: 0.78rem;
   font-weight: 600;
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
 }
 
 .statValue {
-  font-size: 22px;
+  font-size: 1.4rem;
   font-weight: 800;
-  color: var(--primary);
   line-height: 1.2;
+  color: var(--primary-dark);
+}
+
+.statUnit {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.valueSuccess {
+  color: var(--success);
+}
+
+.valueWarning {
+  color: color-mix(in srgb, var(--warning) 70%, var(--text-primary));
 }
 
 .statSub {
-  font-size: 11.5px;
-  color: #64748B;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
 }
 
-/* Controls Bar */
-.controlsBar {
-  background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
-  border-radius: 14px;
-  padding: 14px 20px;
+/* ---------- Error banner ---------- */
+.alert {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, var(--surface));
+  border-radius: var(--radius-md, 12px);
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  color: color-mix(in srgb, var(--danger) 85%, var(--text-primary));
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.alertText {
+  flex: 1;
+}
+
+.alertClose {
+  display: grid;
+  place-items: center;
+  padding: 0.25rem;
+  border: none;
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.alertClose:hover {
+  background: color-mix(in srgb, var(--danger) 15%, transparent);
+}
+
+/* ---------- Search ---------- */
+.controlsBar {
+  display: flex;
   flex-wrap: wrap;
-  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.85rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md, 12px);
+  background: var(--surface);
 }
 
 .searchWrapper {
   display: flex;
   align-items: center;
-  gap: 8px;
-  background: #FDFBFC;
-  border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
-  border-radius: 10px;
-  padding: 8px 14px;
-  min-width: 280px;
+  gap: 0.55rem;
+  flex: 1 1 280px;
+  max-width: 460px;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--background);
+  color: var(--text-secondary);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.searchWrapper:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 15%, transparent);
 }
 
 .searchInput {
+  flex: 1;
+  min-width: 0;
   border: none;
-  background: transparent;
   outline: none;
-  font-size: 13.5px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.875rem;
   color: var(--text-primary);
-  width: 100%;
 }
 
-/* Table */
+.searchInput::placeholder {
+  color: var(--text-secondary);
+}
+
+.clearBtn {
+  display: grid;
+  place-items: center;
+  padding: 0.2rem;
+  border: none;
+  border-radius: 50%;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  cursor: pointer;
+}
+
+.clearBtn:hover {
+  background: var(--secondary-light);
+}
+
+.resultCount {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+/* ---------- Table card ---------- */
 .tableCard {
-  background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
-  border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg, 16px);
+  background: var(--surface);
+  box-shadow: var(--shadow-sm, 0 2px 8px color-mix(in srgb, var(--primary) 6%, transparent));
 }
 
 .tableWrapper {
   overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--primary) 30%, transparent) transparent;
 }
 
 .table {
   width: 100%;
   border-collapse: collapse;
   text-align: left;
+  color: var(--text-primary);
 }
 
 .table th {
-  background: #FAF7FB;
-  padding: 14px 18px;
-  font-size: 12px;
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+  font-size: 0.78rem;
   font-weight: 700;
-  color: var(--primary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  border-bottom: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
+  letter-spacing: 0.02em;
+  color: var(--primary-dark);
   white-space: nowrap;
 }
 
 .table td {
-  padding: 14px 18px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-  font-size: 13.5px;
-  color: var(--text-primary);
+  padding: 0.85rem 1.1rem;
+  border-bottom: 1px dashed var(--border);
+  font-size: 0.85rem;
   vertical-align: middle;
 }
 
-.table tr:hover {
-  background: #FDFBFC;
+.table tbody tr {
+  transition: background 0.15s;
+}
+
+.table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.table tbody tr:hover {
+  background: color-mix(in srgb, var(--primary-light) 50%, transparent);
 }
 
 .skuTag {
-  font-family: monospace;
-  font-weight: 700;
-  color: var(--primary);
-  background: #FAF5FC;
-  padding: 3px 8px;
+  display: inline-block;
+  padding: 0.2rem 0.5rem;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  border: 1px solid color-mix(in srgb, var(--primary) 15%, transparent);
+  background: var(--secondary-light);
+  font-family: ui-monospace, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--primary-dark);
 }
 
 .itemCell {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 0.8rem;
+  min-width: 200px;
 }
 
 .itemThumb {
   width: 44px;
   height: 44px;
-  border-radius: 8px;
-  object-fit: cover;
-  border: 1px solid color-mix(in srgb, var(--primary) 10%, transparent);
   flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--secondary-light);
+  color: var(--secondary);
+}
+
+.itemThumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .itemDetails {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 0.1rem;
+  min-width: 0;
 }
 
 .itemName {
   font-weight: 700;
-  color: var(--primary);
-  font-size: 14px;
+  color: var(--primary-dark);
 }
 
 .itemSlug {
-  font-size: 11.5px;
-  color: #64748B;
-  font-family: monospace;
+  font-family: ui-monospace, monospace;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
 }
 
 .categoryPill {
   display: inline-flex;
   align-items: center;
-  padding: 3px 10px;
-  border-radius: 20px;
-  background: #FDF7EB;
-  border: 1px solid color-mix(in srgb, var(--secondary) 35%, transparent);
-  color: #92400E;
-  font-size: 12px;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--secondary) 45%, transparent);
+  border-radius: 9999px;
+  background: var(--secondary-light);
+  font-size: 0.75rem;
   font-weight: 600;
+  color: var(--primary-dark);
+  white-space: nowrap;
 }
 
-/* Inline Stock Control Cell */
+.price {
+  font-weight: 800;
+  color: var(--primary);
+  white-space: nowrap;
+}
+
+/* ---------- Inline stock control ---------- */
 .stockCell {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  background: #FAF7FB;
-  border: 1px solid color-mix(in srgb, var(--primary) 18%, transparent);
-  border-radius: 10px;
-  padding: 3px 6px;
+  gap: 0.4rem;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
+  background: var(--background);
 }
 
 .stockInput {
-  width: 54px;
-  padding: 4px 6px;
-  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
+  width: 3.6rem;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid var(--border);
   border-radius: 6px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--primary);
-  text-align: center;
   background: var(--surface);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--primary-dark);
   outline: none;
 }
 
 .stockInput:focus {
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 10%, transparent);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--primary) 15%, transparent);
+}
+
+.unit {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.stockSaveBtn,
+.stockCancelBtn {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
 }
 
 .stockSaveBtn {
-  background: var(--primary);
+  background: var(--success);
   color: var(--surface);
-  border: none;
-  border-radius: 6px;
-  padding: 4px 8px;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: opacity 0.2s;
 }
 
-.stockSaveBtn:hover {
-  opacity: 0.9;
+.stockSaveBtn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--success) 80%, var(--text-primary));
 }
 
-.stockSaveBtn:disabled {
+.stockCancelBtn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+
+.stockCancelBtn:hover:not(:disabled) {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.stockSaveBtn:disabled,
+.stockCancelBtn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
 
-.badgeSuccess {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 10px;
-  border-radius: 20px;
-  background: #F0FDF4;
-  color: #16A34A;
-  border: 1px solid #DCFCE7;
-  font-size: 12px;
-  font-weight: 700;
+.spin {
+  animation: spin 1s linear infinite;
 }
 
-.badgeLow {
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------- Status badges ---------- */
+.badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 3px 10px;
-  border-radius: 20px;
-  background: #FEF2F2;
-  color: #DC2626;
-  border: 1px solid #FEE2E2;
-  font-size: 12px;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid transparent;
+  border-radius: 9999px;
+  font-size: 0.75rem;
   font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.badgeSuccess {
+  background: color-mix(in srgb, var(--success) 12%, var(--surface));
+  border-color: color-mix(in srgb, var(--success) 30%, var(--surface));
+  color: color-mix(in srgb, var(--success) 80%, var(--text-primary));
+}
+
+.badgeWarning {
+  background: color-mix(in srgb, var(--warning) 16%, var(--surface));
+  border-color: color-mix(in srgb, var(--warning) 35%, var(--surface));
+  color: color-mix(in srgb, var(--warning) 65%, var(--text-primary));
+}
+
+.badgeDanger {
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+  border-color: color-mix(in srgb, var(--danger) 28%, var(--surface));
+  color: color-mix(in srgb, var(--danger) 85%, var(--text-primary));
+}
+
+/* ---------- Row actions ---------- */
+.rowActions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.editBtn,
+.deleteBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm, 8px);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.editBtn {
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+.editBtn:hover {
+  border-color: var(--primary);
+  background: var(--secondary-light);
+}
+
+.deleteBtn {
+  background: color-mix(in srgb, var(--danger) 8%, var(--surface));
+  border-color: color-mix(in srgb, var(--danger) 28%, var(--surface));
+  color: var(--danger);
+}
+
+.deleteBtn:hover {
+  border-color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 16%, var(--surface));
+}
+
+/* ---------- Focus ---------- */
+.primaryBtn:focus-visible,
+.secondaryBtn:focus-visible,
+.editBtn:focus-visible,
+.deleteBtn:focus-visible,
+.stockSaveBtn:focus-visible,
+.stockCancelBtn:focus-visible,
+.clearBtn:focus-visible,
+.alertClose:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Empty state ---------- */
+.emptyState {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 3rem 1rem;
+  text-align: center;
+}
+
+.emptyIcon {
+  width: 64px;
+  height: 64px;
+  display: grid;
+  place-items: center;
+  border: 2px dashed var(--secondary);
+  border-radius: 50%;
+  background: var(--secondary-light);
+  color: var(--primary);
+}
+
+.emptyTitle {
+  margin: 0;
+  font-family: var(--font-serif, serif);
+  font-size: 1.1rem;
+  color: var(--primary-dark);
+}
+
+.emptyText {
+  max-width: 340px;
+  margin: 0 0 0.4rem;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* ---------- Tablet ---------- */
+@media (max-width: 991px) {
+  .bannerHeader {
+    padding: 1.25rem 1.4rem;
+  }
+
+  .mainTitle {
+    font-size: 1.4rem;
+  }
+}
+
+/* ---------- Phones: rows become small cards ---------- */
+@media (max-width: 767px) {
+  .container {
+    gap: 1.1rem;
+  }
+
+  .bannerHeader {
+    padding: 1.1rem;
+  }
+
+  .bannerHeader .primaryBtn {
+    width: 100%;
+  }
+
+  .mainTitle {
+    font-size: 1.25rem;
+  }
+
+  /* Two compact stat cards per row */
+  .cardsGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
+  }
+
+  .statCard {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+    padding: 0.9rem;
+  }
+
+  .statIconWrap {
+    width: 40px;
+    height: 40px;
+  }
+
+  .statValue {
+    font-size: 1.15rem;
+  }
+
+  .statSub {
+    display: none;
+  }
+
+  .controlsBar {
+    padding: 0.75rem;
+  }
+
+  .searchWrapper {
+    max-width: none;
+  }
+
+  .tableWrapper {
+    overflow: visible;
+    padding: 0.75rem;
+  }
+
+  .table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+  }
+
+  .table tbody tr {
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md, 12px);
+    background: var(--surface);
+  }
+
+  .table tbody tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .table td,
+  .table tbody tr:last-child td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .table td:last-child {
+    border-bottom: none;
+  }
+
+  /* Label comes from each cell's data-label attribute */
+  .table td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .table td.cellItem {
+    justify-content: flex-start;
+    padding-top: 0.7rem;
+  }
+
+  .table td.cellItem::before,
+  .table td.cellActions::before {
+    display: none;
+  }
+
+  .table td.cellActions {
+    padding-bottom: 0.7rem;
+  }
+
+  .rowActions {
+    width: 100%;
+  }
+
+  .editBtn,
+  .deleteBtn {
+    flex: 1;
+    justify-content: center;
+    min-height: 40px;
+  }
+
+  .itemCell {
+    min-width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .primaryBtn,
+  .secondaryBtn,
+  .statCard,
+  .table tbody tr {
+    transition: none;
+  }
+
+  .primaryBtn:hover,
+  .statCard:hover {
+    transform: none;
+  }
+
+  .spin {
+    animation: none;
+  }
 }
