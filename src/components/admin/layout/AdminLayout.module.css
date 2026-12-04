@@ -1,36 +1,268 @@
+/* All colors come from global.css variables only. */
+
 .wrapper {
+  position: relative;
+  isolation: isolate;
   min-height: 100vh;
+  min-height: 100dvh;
   background-color: var(--background);
   color: var(--text-primary);
   font-family: var(--font-sans);
 }
 
+/* ---------- Skip link ---------- */
+.skipLink {
+  position: fixed;
+  top: 0.75rem;
+  left: 0.75rem;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-sm, 8px);
+  background: var(--primary);
+  color: var(--surface);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-250%);
+  transition: transform 0.2s ease;
+}
+
+.skipLink:focus {
+  transform: translateY(0);
+}
+
+/* ---------- Crochet backdrop ---------- */
+.decor {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  /* Soft wool-like glow in two corners */
+  background:
+    radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--primary-light) 90%, transparent), transparent 42%),
+    radial-gradient(circle at 0% 100%, color-mix(in srgb, var(--secondary-light) 90%, transparent), transparent 40%);
+}
+
+.defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+
+.motif {
+  position: absolute;
+  display: block;
+  fill: none;
+}
+
+.mYarn {
+  top: 4.5rem;
+  right: -1.5rem;
+  width: clamp(110px, 14vw, 220px);
+  color: var(--primary);
+  opacity: 0.12;
+  transform: rotate(12deg);
+}
+
+.mGranny {
+  bottom: 2rem;
+  left: calc(var(--sidebar-width, 272px) + 1.5rem);
+  width: clamp(80px, 9vw, 140px);
+  color: var(--secondary);
+  opacity: 0.2;
+  transform: rotate(-8deg);
+}
+
+.mHook {
+  top: 42%;
+  right: -2rem;
+  width: clamp(150px, 20vw, 320px);
+  color: var(--primary-dark);
+  opacity: 0.1;
+  transform: rotate(-24deg);
+}
+
+.mChain {
+  bottom: 1.25rem;
+  right: 2rem;
+  width: clamp(150px, 18vw, 280px);
+  color: var(--secondary);
+  opacity: 0.25;
+}
+
+.mFlower {
+  top: 38%;
+  left: calc(var(--sidebar-width, 272px) + 3rem);
+  width: clamp(70px, 7vw, 120px);
+  color: var(--primary);
+  opacity: 0.1;
+}
+
+/* ---------- Main area ---------- */
 .mainArea {
-  margin-left: var(--sidebar-width);
+  position: relative;
+  z-index: 1;
+  margin-left: var(--sidebar-width, 272px);
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: margin-left 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .mainAreaCollapsed {
-  margin-left: var(--sidebar-collapsed-width);
+  margin-left: var(--sidebar-collapsed-width, 76px);
 }
 
 .content {
   flex: 1;
-  padding: 1.5rem 1.5rem 3.5rem;
   width: 100%;
-  max-width: 100%;
-  margin: 0;
+  padding: 1.5rem 1.5rem 2rem;
 }
 
+.contentInner {
+  width: 100%;
+  max-width: 1680px;
+  margin: 0 auto;
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0 1.5rem;
+  padding: 1rem 0 1.5rem;
+  /* Dashed line reads like a row of stitches */
+  border-top: 2px dashed var(--border);
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+.footerText {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.footerHeart {
+  color: var(--primary);
+  fill: var(--primary-light);
+}
+
+.footerBrand {
+  font-family: var(--font-serif, serif);
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+/* ---------- Back to top ---------- */
+.topBtn {
+  position: fixed;
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  z-index: 40;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--secondary);
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--surface);
+  cursor: pointer;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 30%, transparent);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px) scale(0.9);
+  transition: opacity 0.2s, transform 0.2s, visibility 0.2s, background 0.2s;
+}
+
+.topBtnVisible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0) scale(1);
+}
+
+.topBtn:hover {
+  background: var(--primary-dark);
+}
+
+.topBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+/* ---------- Tablet & mobile ---------- */
 @media (max-width: 991px) {
   .mainArea {
     margin-left: 0 !important;
   }
 
   .content {
-    padding: 1.25rem 1rem 3rem;
+    padding: 1.25rem 1rem 1.5rem;
+  }
+
+  .footer {
+    margin: 0 1rem;
+  }
+
+  /* Motifs sit behind the content, so no sidebar offset is needed */
+  .mGranny {
+    left: 1rem;
+    bottom: 4.5rem;
+  }
+
+  .mFlower {
+    left: 1rem;
+  }
+}
+
+/* ---------- Phones: fewer motifs, less paint work ---------- */
+@media (max-width: 575px) {
+
+  .mHook,
+  .mFlower {
+    display: none;
+  }
+
+  .mYarn {
+    width: 100px;
+    top: 4rem;
+  }
+
+  .mChain {
+    right: 1rem;
+    width: 150px;
+  }
+
+  .footer {
+    flex-direction: column;
+    align-items: flex-start;
+    padding-bottom: 4.5rem;
+    /* clear the back-to-top button */
+  }
+}
+
+@media (min-width: 1536px) {
+  .content {
+    padding: 2rem 2.5rem 2.5rem;
+  }
+
+  .footer {
+    margin: 0 2.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .mainArea,
+  .topBtn,
+  .skipLink {
+    transition: none;
   }
 }

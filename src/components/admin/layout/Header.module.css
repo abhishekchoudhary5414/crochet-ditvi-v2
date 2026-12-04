@@ -1,35 +1,82 @@
+/* ==========================================================================
+   Ditvi Crochet - Admin Header (CSS module, global.css tokens only)
+   ========================================================================== */
+
 .header {
-  height: var(--header-height);
-  background: var(--surface);
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 1.75rem;
   position: sticky;
   top: 0;
   z-index: 40;
-  box-shadow: var(--shadow-sm);
-}
-
-.leftSection {
+  height: var(--header-height, 68px);
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 clamp(16px, 2.2vw, 28px);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
 }
 
-/* Hamburger menu button is HIDDEN on laptop & desktop (min-width: 992px), SHOWN only on mobile/tablet */
-.menuBtn {
+/* running-stitch line along the bottom edge */
+.header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, var(--secondary) 0 8px, transparent 8px 14px);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* ---------- SVG decoration ---------- */
+.deco {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(420px, 45%);
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  color: var(--secondary);
+}
+
+.thread {
+  stroke: var(--primary);
+  stroke-dasharray: 2 10;
+  opacity: 0.25;
+}
+
+.decoA {
+  color: var(--primary);
+  opacity: 0.16;
+}
+
+.decoB {
+  color: var(--secondary);
+  opacity: 0.35;
+}
+
+/* ---------- Left ---------- */
+.left {
   display: flex;
-  background: transparent;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.menuBtn {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
   border: none;
+  border-radius: 12px;
+  background: none;
   color: var(--text-primary);
   cursor: pointer;
-  padding: 0.4rem;
-  border-radius: var(--radius-sm);
-  align-items: center;
-  justify-content: center;
-  transition: all 0.2s;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
 }
 
 .menuBtn:hover {
@@ -37,84 +84,150 @@
   color: var(--primary);
 }
 
-@media (min-width: 992px) {
-  .menuBtn {
-    display: none;
-  }
+.menuBtn:active {
+  transform: scale(0.93);
 }
 
 .titleArea {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 .breadcrumb {
-  font-size: 0.725rem;
-  color: var(--text-secondary);
+  margin-bottom: 2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
   font-weight: 500;
-  margin-bottom: 0.15rem;
+  color: var(--text-secondary);
 }
 
 .pageTitle {
-  font-family: var(--font-serif);
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--primary);
   margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-serif);
+  font-size: clamp(16px, 1.6vw, 21px);
+  font-weight: 800;
   line-height: 1.2;
+  color: var(--primary);
 }
 
-.rightSection {
+/* ---------- Right ---------- */
+.right {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 10px;
+  flex-shrink: 0;
 }
 
-.searchWrap {
+/* Search */
+.search {
   position: relative;
   display: flex;
   align-items: center;
+  width: clamp(220px, 24vw, 300px);
+  transition: width 0.25s ease;
+}
+
+.search:focus-within {
+  width: clamp(260px, 30vw, 380px);
 }
 
 .searchIcon {
   position: absolute;
-  left: 0.75rem;
+  left: 13px;
   color: var(--text-secondary);
-  font-size: 1.1rem !important;
   pointer-events: none;
+  transition: color 0.2s ease;
+}
+
+.search:focus-within .searchIcon {
+  color: var(--primary);
 }
 
 .searchInput {
-  padding: 0.5rem 0.85rem 0.5rem 2.25rem;
-  font-size: 0.85rem;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--border);
-  background: #fdfbf8;
+  width: 100%;
+  height: 40px;
+  padding: 0 40px 0 38px;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--background);
   color: var(--text-primary);
-  width: 240px;
+  font-size: 14px;
   outline: none;
-  transition: all 0.2s;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.searchInput::placeholder {
+  color: var(--text-secondary);
+}
+
+.searchInput::-webkit-search-cancel-button {
+  display: none;
 }
 
 .searchInput:focus {
-  width: 280px;
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px var(--primary-light);
   background: var(--surface);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primary) 14%, transparent);
 }
 
-.actionBtn {
-  background: transparent;
+.kbd {
+  position: absolute;
+  right: 10px;
+  min-width: 22px;
+  padding: 2px 6px;
   border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
   color: var(--text-secondary);
-  border-radius: var(--radius-sm);
-  padding: 0.45rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: center;
+  pointer-events: none;
+}
+
+.search:focus-within .kbd {
+  display: none;
+}
+
+.clearBtn {
+  position: absolute;
+  right: 8px;
+  width: 26px;
+  height: 26px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.2s;
+}
+
+.clearBtn:hover {
+  color: var(--primary);
+  background: var(--primary-light);
+}
+
+/* Icon buttons */
+.actionBtn {
   position: relative;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
 .actionBtn:hover {
@@ -123,61 +236,203 @@
   border-color: var(--primary);
 }
 
-.badgeDot {
-  position: absolute;
-  top: 6px;
-  right: 6px;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--danger);
-  border: 1.5px solid var(--surface);
+.actionBtn:active {
+  transform: scale(0.94);
 }
 
+.mobileSearchBtn {
+  display: none;
+}
+
+.badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--surface);
+  border-radius: 999px;
+  background: var(--danger);
+  color: var(--surface);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  box-sizing: content-box;
+  animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0.4);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+/* Live shop link */
 .storeLink {
-  display: flex;
+  height: 40px;
+  display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--primary);
+  gap: 8px;
+  padding: 0 14px;
+  border-radius: 12px;
   background: var(--primary-light);
-  padding: 0.45rem 0.75rem;
-  border-radius: var(--radius-sm);
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 700;
   text-decoration: none;
-  transition: all 0.2s;
+  white-space: nowrap;
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .storeLink:hover {
-  background: #ebd8ef;
+  background: var(--primary);
+  color: var(--surface);
 }
 
+.external {
+  opacity: 0.7;
+}
+
+/* ---------- Focus ---------- */
+.menuBtn:focus-visible,
+.actionBtn:focus-visible,
+.clearBtn:focus-visible,
+.storeLink:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--info) 60%, transparent);
+  outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+/* Laptop & desktop: sidebar is visible, hide hamburger */
+@media (min-width: 992px) {
+  .menuBtn {
+    display: none;
+  }
+}
+
+/* Large desktop */
+@media (min-width: 1400px) {
+  .header {
+    padding: 0 36px;
+  }
+}
+
+/* Tablet & mobile */
 @media (max-width: 991px) {
   .header {
-    padding: 0 1rem;
-    height: 60px;
-  }
-
-  .leftSection {
-    gap: 0.75rem;
+    height: 62px;
+    gap: 10px;
   }
 
   .breadcrumb {
-    font-size: 0.625rem;
-    margin-bottom: 0.05rem;
-  }
-
-  .pageTitle {
-    font-size: 1rem;
+    font-size: 11px;
   }
 }
 
+/* Small tablet & phone: search collapses into a drop-down bar */
 @media (max-width: 768px) {
-  .searchInput {
+  .mobileSearchBtn {
+    display: grid;
+  }
+
+  .deco {
     display: none;
   }
 
-  .pageTitle {
-    font-size: 0.925rem;
+  .search {
+    display: none;
+  }
+
+  .search[data-open] {
+    display: flex;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    width: auto;
+    padding: 10px 16px 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 12px 24px color-mix(in srgb, var(--primary-dark) 10%, transparent);
+    animation: slideDown 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .search[data-open]:focus-within {
+    width: auto;
+  }
+
+  .search[data-open] .searchIcon {
+    left: 30px;
+  }
+
+  .search[data-open] .searchInput {
+    height: 44px;
+    padding-left: 40px;
+    font-size: 15px;
+  }
+
+  .search[data-open] .clearBtn {
+    right: 24px;
+  }
+
+  .search[data-open] .kbd {
+    display: none;
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Phone: shop link becomes an icon */
+@media (max-width: 560px) {
+  .right {
+    gap: 8px;
+  }
+
+  .storeLink {
+    width: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .storeLink span,
+  .external {
+    display: none;
+  }
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+
+  .badge,
+  .search[data-open] {
+    animation: none;
+  }
+
+  .search,
+  .menuBtn,
+  .actionBtn,
+  .storeLink,
+  .searchInput {
+    transition: none;
   }
 }
