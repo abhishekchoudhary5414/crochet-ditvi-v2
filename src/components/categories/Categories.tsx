@@ -1,7 +1,8 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
 import styles from './Categories.module.css';
 
 interface CategoryItem {
@@ -17,62 +18,91 @@ interface CategoriesProps {
   categories: CategoryItem[];
 }
 
-function resolveCategoryFallback(slug: string, name: string): string {
-  const s = (slug + ' ' + name).toLowerCase();
-  if (s.includes('astrology') || s.includes('navgraha')) {
-    return 'https://images.unsplash.com/photo-1518709268805-4e9042af9f23?auto=format&fit=crop&w=400&q=80';
-  }
-  if (s.includes('rudraksha')) {
-    return 'https://images.unsplash.com/photo-1608248597359-561b369c7308?auto=format&fit=crop&w=400&q=80';
-  }
-  if (s.includes('yantra') || s.includes('decor')) {
-    return 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?auto=format&fit=crop&w=400&q=80';
-  }
-  return 'https://images.unsplash.com/photo-1611591475847-f8eec4a022b7?auto=format&fit=crop&w=400&q=80';
+/* Yarn shades, mapped to global.css colours in the CSS module */
+const TONES = ['terra', 'gold', 'sage', 'blue', 'blush', 'cocoa'] as const;
+
+const driveThumb = (id: string) => `https://drive.google.com/thumbnail?id=${id}&sz=w800`;
+
+function CategoryCard({ cat, index }: { cat: CategoryItem; index: number }) {
+  const tone = TONES[index % TONES.length];
+  const [src, setSrc] = useState<string | null>(
+    cat.imageUrl || (cat.driveFileId ? driveThumb(cat.driveFileId) : null)
+  );
+  const [triedDrive, setTriedDrive] = useState(!cat.imageUrl && !!cat.driveFileId);
+
+  const handleError = () => {
+    // First fallback: Google Drive thumbnail. After that, show the yarn-ball placeholder.
+    if (cat.driveFileId && !triedDrive) {
+      setTriedDrive(true);
+      setSrc(driveThumb(cat.driveFileId));
+    } else {
+      setSrc(null);
+    }
+  };
+
+  return (
+    <Link
+      href={`/shop?category=${cat.slug}`}
+      className={`${styles.card} ${styles.toned}`}
+      data-tone={tone}
+      aria-label={`Shop ${cat.name}`}
+    >
+      <span className={styles.frame}>
+        <span className={styles.ring} aria-hidden="true" />
+        <span className={styles.imageWrapper}>
+          {src ? (
+            <img
+              src={src}
+              alt=""
+              className={styles.image}
+              referrerPolicy="no-referrer"
+              loading="lazy"
+              onError={handleError}
+            />
+          ) : (
+            <span className={`${styles.placeholder} ${styles.stitched}`} aria-hidden="true" />
+          )}
+        </span>
+        <span className={`${styles.pom} ${styles.stitched}`} aria-hidden="true" />
+      </span>
+
+      <h3 className={styles.categoryName}>{cat.name}</h3>
+      <span className={styles.exploreLink}>
+        <span>See pieces</span>
+        <ArrowRight size={14} />
+      </span>
+    </Link>
+  );
 }
 
 export default function Categories({ categories }: CategoriesProps) {
   return (
-    <section id="categories" className={styles.section}>
+    <section id="categories" className={styles.section} aria-labelledby="categories-title">
       <div className={styles.container}>
         <div className={styles.header}>
-          <span className={styles.subtitle}>Curated Energy Portals</span>
-          <h2 className={styles.title}>Shop Bracelets by Cosmic Intent</h2>
+          <span className={styles.divider} aria-hidden="true">
+            <span className={styles.dividerBall} />
+          </span>
+          <h2 id="categories-title" className={styles.title}>
+            Shop crochet by what you love
+          </h2>
           <p className={styles.desc}>
-            Select your sacred alignment. Each category is assembled with natural gem beads attuned to specific Chakras and Vedic planetary forces.
+            Something to cuddle, carry, wear or display. Every piece is crocheted by hand
+            and made to order, so pick a category and find your favourite.
           </p>
         </div>
 
         <div className={styles.grid}>
-          {categories.map((cat) => {
-            const fallbackSrc = resolveCategoryFallback(cat.slug, cat.name);
-            const initialSrc = cat.imageUrl || fallbackSrc;
+          {categories.map((cat, i) => (
+            <CategoryCard key={cat.id} cat={cat} index={i} />
+          ))}
+        </div>
 
-            return (
-              <Link key={cat.id} href={`/shop?category=${cat.slug}`} className={styles.card}>
-                <div className={styles.imageWrapper}>
-                  <img
-                    src={initialSrc}
-                    alt={cat.name}
-                    className={styles.image}
-                    referrerPolicy="no-referrer"
-                    onError={(e) => {
-                      const target = e.currentTarget;
-                      const fileId = cat.driveFileId;
-                      // Try drive.google.com/thumbnail if lh3 URL or direct link fails
-                      if (fileId && !target.src.includes('drive.google.com/thumbnail')) {
-                        target.src = `https://drive.google.com/thumbnail?id=${fileId}&sz=w800`;
-                      } else if (target.src !== fallbackSrc) {
-                        target.src = fallbackSrc;
-                      }
-                    }}
-                  />
-                </div>
-                <h3 className={styles.categoryName}>{cat.name}</h3>
-                <span className={styles.exploreLink}>Explore Collection →</span>
-              </Link>
-            );
-          })}
+        <div className={styles.footer}>
+          <Link href="/shop" className={styles.allLink}>
+            <span>Browse all crochet</span>
+            <ArrowRight size={16} />
+          </Link>
         </div>
       </div>
     </section>

@@ -5,7 +5,6 @@ import { prisma } from '@/lib/prisma';
 import HeaderStickyGroup from '@/components/layout/HeaderStickyGroup';
 import Hero from '@/components/hero/Hero';
 import Categories from '@/components/categories/Categories';
-import FeaturedCollections from '@/components/collections/FeaturedCollections';
 import ProductCard from '@/components/products/ProductCard';
 import AboutBrand from '@/components/about/AboutBrand';
 import NewArrivalsSection from '@/components/home/NewArrivalsSection';
@@ -127,8 +126,6 @@ export default async function HomePage() {
         {/* D. Shop by Category (Horizontal on Mobile) */}
         <Categories categories={categories} />
 
-        {/* E. Featured Collections */}
-        <FeaturedCollections />
 
         {/* F. Best Sellers Section */}
         <section style={{ padding: '80px 24px', background: 'var(--surface)', borderBottom: '1px solid var(--border)' }}>

@@ -1,22 +1,31 @@
 @import "tailwindcss";
 
 :root {
-  /* --primary: #560067;
-  --primary-dark: #390044; */
-  --primary: #e33737;
-  --primary-dark: #5b9743;
-  --primary-light: #F2E8F5;
-  --secondary: #D8B878;
-  --secondary-light: #F7EBD4;
-  --background: #F7F1E8;
+  /* Primary - Handmade Terracotta */
+  --primary: #A65D45;
+  --primary-dark: #75402F;
+  --primary-light: #F4E4DC;
+
+  /* Secondary - Natural Yarn */
+  --secondary: #C5A46D;
+  --secondary-light: #F5EBD8;
+
+  /* Backgrounds */
+  --background: #FAF6F0;
   --surface: #FFFFFF;
-  --text-primary: #292329;
-  --text-secondary: #777078;
-  --border: #E9E2E9;
-  --success: #218838;
-  --warning: #E6A23C;
-  --danger: #DC3545;
-  --info: #2878C7;
+
+  /* Typography */
+  --text-primary: #352A26;
+  --text-secondary: #81736C;
+
+  /* Borders */
+  --border: #EAE0D7;
+
+  /* Status Colors */
+  --success: #45845A;
+  --warning: #D69A42;
+  --danger: #C94B4B;
+  --info: #5785A6;
 
   --sidebar-width: 270px;
   --sidebar-collapsed-width: 78px;

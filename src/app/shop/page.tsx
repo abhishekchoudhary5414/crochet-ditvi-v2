@@ -1,6 +1,5 @@
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { prisma } from '@/lib/prisma';
 import AnnouncementBar from '@/components/announcement-bar/AnnouncementBar';
 import Navbar from '@/components/navbar/Navbar';
@@ -9,19 +8,15 @@ import WhatsAppFloat from '@/components/whatsapp/WhatsAppFloat';
 import BreadcrumbNav from '@/components/common/BreadcrumbNav';
 import ShopMobileFilter from '@/components/shop/ShopMobileFilter';
 import ShopProductCard from '@/components/shop/ShopProductCard';
-import { 
-  Sparkles, 
-  Filter, 
-  ChevronRight, 
-  ChevronLeft, 
-  Star, 
-  ShieldCheck, 
-  Truck, 
-  Check, 
+import {
+  ChevronRight,
+  ChevronLeft,
+  ShieldCheck,
+  Scissors,
+  Heart,
+  Check,
   SlidersHorizontal,
   RotateCcw,
-  Tag,
-  ArrowRight
 } from 'lucide-react';
 import styles from './ShopPage.module.css';
 
@@ -41,9 +36,45 @@ interface ShopPageProps {
 const DEFAULT_CATEGORIES: any[] = [];
 
 export const metadata = {
-  title: 'Buy Consecrated Crystal Bracelets Online | Ditvi Crochet',
-  description: 'Shop energized gemstones, Pyrite money magnet bracelets, 5-Mukhi Rudraksha, and Nazar Suraksha kadas. Authentic Vedic consecration with free express shipping in India.',
+  title: 'Shop Handmade Crochet Online | Ditvi Crochet',
+  description:
+    'Shop handmade crochet amigurumi, bags, home decor and wearables. Every piece is crocheted by hand in soft yarn and made to order.',
 };
+
+const SORT_OPTIONS = [
+  { value: 'popular', label: 'Popularity' },
+  { value: 'price_asc', label: 'Price: Low to High' },
+  { value: 'price_desc', label: 'Price: High to Low' },
+  { value: 'rating', label: 'Customer Rating' },
+  { value: 'newest', label: 'Newest' },
+];
+
+const PRICE_OPTIONS = [
+  { value: 'under-1000', label: 'Under ₹1,000' },
+  { value: '1000-1500', label: '₹1,000 - ₹1,500' },
+  { value: '1500-2000', label: '₹1,500 - ₹2,000' },
+  { value: 'above-2000', label: 'Over ₹2,000' },
+];
+
+/* Page numbers with gaps, so long catalogues don't render dozens of buttons */
+function getPageList(current: number, total: number): (number | 'gap')[] {
+  const set = new Set<number>([1, total, current - 1, current, current + 1]);
+  if (current <= 3) {
+    set.add(2);
+    set.add(3);
+  }
+  if (current >= total - 2) {
+    set.add(total - 1);
+    set.add(total - 2);
+  }
+  const nums = [...set].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
+  const out: (number | 'gap')[] = [];
+  nums.forEach((n, i) => {
+    if (i > 0 && n - nums[i - 1] > 1) out.push('gap');
+    out.push(n);
+  });
+  return out;
+}
 
 export default async function ShopPage({ searchParams }: ShopPageProps) {
   const params = await searchParams;
@@ -52,8 +83,8 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   const search = params.search;
   const sort = params.sort || 'popular';
   const priceRange = params.priceRange;
-  
-  // Requirement: Exactly 10 products per page!
+
+  // Exactly 10 products per page
   const PAGE_SIZE = 10;
   const currentPage = Math.max(1, parseInt(params.page || '1', 10) || 1);
 
@@ -147,6 +178,11 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   const startItem = totalCount === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
   const endItem = Math.min(currentPage * PAGE_SIZE, totalCount);
 
+  const hasFilters = Boolean(category || mulank || search || priceRange);
+  const activeCategoryName =
+    categories.find((c) => c.slug === category)?.name || category?.replace(/-/g, ' ');
+  const activePriceLabel = PRICE_OPTIONS.find((p) => p.value === priceRange)?.label || priceRange;
+
   // Helper to build URL with preserved query parameters
   function buildShopUrl(overrides: Record<string, string | null>) {
     const q = new URLSearchParams();
@@ -175,64 +211,71 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       <Navbar />
 
       <main className={styles.mainContainer}>
-        {/* Reusable Breadcrumb & Back Navigation */}
-        <div style={{ marginBottom: '16px' }}>
+        <div className={styles.breadcrumbWrap}>
           <BreadcrumbNav
             items={[
-              ...(category 
-                ? [{ label: 'Bracelets', href: '/shop' }, { label: category.replace(/-/g, ' ') }]
-                : [{ label: 'Sacred Bracelets Collection' }])
+              ...(category
+                ? [{ label: 'Crochet', href: '/shop' }, { label: activeCategoryName || category }]
+                : [{ label: 'All Handmade Crochet' }]),
             ]}
             showBackButton={true}
             backLabel="Back"
           />
         </div>
 
-        {/* Amazon & Flipkart Inspired Banner */}
+        {/* ---------- Banner: a little crochet workshop ---------- */}
         <div className={styles.shopBanner}>
-          <div className={styles.bannerSparkle} />
+          <div className={styles.bannerKnit} aria-hidden="true" />
+          <svg className={styles.bannerThread} viewBox="0 0 600 120" preserveAspectRatio="none" fill="none" aria-hidden="true">
+            <path
+              className={styles.bannerThreadPath}
+              vectorEffect="non-scaling-stroke"
+              d="M-10 90 C 100 20, 200 120, 320 60 S 520 10, 610 70"
+            />
+          </svg>
+          <span className={`${styles.bannerBall} ${styles.bannerBallA}`} aria-hidden="true" />
+          <span className={`${styles.bannerBall} ${styles.bannerBallB}`} aria-hidden="true" />
+
           <div className={styles.bannerContent}>
             <h1>
-              <span>Sacred Crystal &amp; Rudraksha Bracelets</span>
-              <span className={styles.bannerHighlight}>• {totalCount} Items</span>
+              <span>Handmade Crochet Shop</span>
+              <span className={styles.bannerCount}>{totalCount} pieces</span>
             </h1>
             <p>
-              Hand-selected natural AAA gemstones, silver-capped Nepali Rudrakshas, and Navgrah kadas consecrated 
-              with 108 Vedic Beej Mantras in our Patna sanctum for prosperity, peace, and protection.
+              Amigurumi, bags, home decor and wearables, crocheted by hand in soft yarn and made to
+              order. Pick a piece you love, or message us for a custom colour or size.
             </p>
           </div>
+
           <div className={styles.bannerBadges}>
             <div className={styles.bannerTrustPill}>
-              <ShieldCheck size={14} color="var(--secondary)" />
-              <span>Certified Natural Gems</span>
+              <Scissors size={14} color="var(--secondary)" />
+              <span>Handmade to order</span>
             </div>
             <div className={styles.bannerTrustPill}>
-              <Sparkles size={14} color="var(--secondary)" />
-              <span>Vedic Consecration</span>
+              <ShieldCheck size={14} color="var(--secondary)" />
+              <span>Soft, skin-friendly yarn</span>
             </div>
           </div>
         </div>
 
-        {/* Main Amazon/Flipkart Layout: Sidebar + Product Catalog */}
         <div className={styles.shopLayout}>
-          
-          {/* LEFT SIDEBAR: FILTERS */}
+          {/* ---------- Sidebar: filters ---------- */}
           <aside className={styles.filterSidebar}>
             <div className={styles.filterHeader}>
               <span className={styles.filterTitle}>
                 <SlidersHorizontal size={16} /> Filters
               </span>
-              {(category || mulank || search || priceRange) && (
+              {hasFilters && (
                 <Link href="/shop" className={styles.clearFiltersLink}>
-                  Clear All
+                  Clear all
                 </Link>
               )}
             </div>
 
-            {/* Category Filter */}
             <div className={styles.filterBlock}>
               <h3 className={styles.filterBlockTitle}>
-                <span>Sacred Intention / Category</span>
+                <span>Category</span>
               </h3>
               <ul className={styles.filterList}>
                 <li>
@@ -240,8 +283,8 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                     href={buildShopUrl({ category: null, page: '1' })}
                     className={`${styles.filterItemLink} ${!category ? styles.filterItemActive : ''}`}
                   >
-                    <span>All Intentions</span>
-                    <span>{totalCount}</span>
+                    <span>All crochet</span>
+                    <span className={styles.filterCount}>{totalCount}</span>
                   </Link>
                 </li>
                 {categories.map((c) => (
@@ -258,10 +301,9 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               </ul>
             </div>
 
-            {/* Price Filter (Amazon/Flipkart Range Style) */}
             <div className={styles.filterBlock}>
               <h3 className={styles.filterBlockTitle}>
-                <span>Price (₹ INR)</span>
+                <span>Price (₹)</span>
               </h3>
               <ul className={styles.filterList}>
                 <li>
@@ -269,191 +311,100 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                     href={buildShopUrl({ priceRange: null, page: '1' })}
                     className={`${styles.filterItemLink} ${!priceRange ? styles.filterItemActive : ''}`}
                   >
-                    <span>Any Price</span>
+                    <span>Any price</span>
                   </Link>
                 </li>
-                <li>
-                  <Link
-                    href={buildShopUrl({ priceRange: 'under-1000', page: '1' })}
-                    className={`${styles.filterItemLink} ${priceRange === 'under-1000' ? styles.filterItemActive : ''}`}
-                  >
-                    <span>Under ₹1,000</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={buildShopUrl({ priceRange: '1000-1500', page: '1' })}
-                    className={`${styles.filterItemLink} ${priceRange === '1000-1500' ? styles.filterItemActive : ''}`}
-                  >
-                    <span>₹1,000 - ₹1,500</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={buildShopUrl({ priceRange: '1500-2000', page: '1' })}
-                    className={`${styles.filterItemLink} ${priceRange === '1500-2000' ? styles.filterItemActive : ''}`}
-                  >
-                    <span>₹1,500 - ₹2,000</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href={buildShopUrl({ priceRange: 'above-2000', page: '1' })}
-                    className={`${styles.filterItemLink} ${priceRange === 'above-2000' ? styles.filterItemActive : ''}`}
-                  >
-                    <span>Over ₹2,000</span>
-                  </Link>
-                </li>
+                {PRICE_OPTIONS.map((p) => (
+                  <li key={p.value}>
+                    <Link
+                      href={buildShopUrl({ priceRange: p.value, page: '1' })}
+                      className={`${styles.filterItemLink} ${priceRange === p.value ? styles.filterItemActive : ''}`}
+                    >
+                      <span>{p.label}</span>
+                    </Link>
+                  </li>
+                ))}
               </ul>
             </div>
 
-            {/* Vedic Consecration Note */}
-            <div style={{ background: '#FAF5FC', borderRadius: '8px', padding: '14px', border: '1px solid color-mix(in srgb, var(--primary) 15%, transparent)', marginTop: '10px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: 'var(--primary)', fontWeight: 700, fontSize: '12px', marginBottom: '4px' }}>
-                <Sparkles size={14} color="var(--secondary)" />
-                <span>Patna Consecration Sanctum</span>
+            <div className={styles.customNote}>
+              <div className={styles.customNoteTitle}>
+                <Heart size={14} color="var(--primary)" />
+                <span>Want it your way?</span>
               </div>
-              <p style={{ fontSize: '11.5px', color: '#4B5563', margin: 0, lineHeight: 1.5 }}>
-                Every item includes an astrological certificate of Vedic consecration, energized specifically for your Kundli.
+              <p className={styles.customNoteText}>
+                Need a different colour or size? Send us a message and we will crochet it for you.
               </p>
             </div>
           </aside>
 
-          {/* RIGHT CONTENT: TOOLBAR + PRODUCTS + PAGINATION */}
+          {/* ---------- Catalogue ---------- */}
           <div className={styles.catalogContent}>
-            
-            {/* Top Toolbar */}
             <div className={styles.shopToolbar}>
               <div className={styles.resultCount}>
-                Showing <strong>{startItem}-{endItem}</strong> of <strong>{totalCount}</strong> consecrated items
+                Showing <strong>{startItem}-{endItem}</strong> of <strong>{totalCount}</strong> handmade pieces
               </div>
 
-              <div className={styles.toolbarActions}>
-                {/* Sort Option (Amazon/Flipkart Sort Bar) */}
-                <div className={styles.sortSelectWrap}>
-                  <span style={{ fontWeight: 600 }}>Sort By:</span>
-                  <div className={styles.sortButtonsScroll}>
+              <div className={styles.sortSelectWrap}>
+                <span className={styles.sortLabel}>Sort by</span>
+                <div className={styles.sortButtonsScroll}>
+                  {SORT_OPTIONS.map((o) => (
                     <Link
-                      href={buildShopUrl({ sort: 'popular', page: '1' })}
-                      style={{
-                        padding: '6px 12px',
-                        borderRadius: '6px',
-                        fontSize: '12px',
-                        textDecoration: 'none',
-                        fontWeight: sort === 'popular' ? 700 : 500,
-                        background: sort === 'popular' ? 'var(--primary)' : '#F3F4F6',
-                        color: sort === 'popular' ? 'var(--surface)' : '#374151',
-                        border: '1px solid',
-                        borderColor: sort === 'popular' ? 'var(--primary)' : '#E5E7EB',
-                        flexShrink: 0,
-                      }}
+                      key={o.value}
+                      href={buildShopUrl({ sort: o.value, page: '1' })}
+                      className={`${styles.sortPill} ${sort === o.value ? styles.sortPillActive : ''}`}
                     >
-                      Popularity
+                      {o.label}
                     </Link>
-                    <Link
-                      href={buildShopUrl({ sort: 'price_asc', page: '1' })}
-                      style={{
-                        padding: '6px 12px',
-                        borderRadius: '6px',
-                        fontSize: '12px',
-                        textDecoration: 'none',
-                        fontWeight: sort === 'price_asc' ? 700 : 500,
-                        background: sort === 'price_asc' ? 'var(--primary)' : '#F3F4F6',
-                        color: sort === 'price_asc' ? 'var(--surface)' : '#374151',
-                        border: '1px solid',
-                        borderColor: sort === 'price_asc' ? 'var(--primary)' : '#E5E7EB',
-                        flexShrink: 0,
-                      }}
-                    >
-                      Price: Low to High
-                    </Link>
-                    <Link
-                      href={buildShopUrl({ sort: 'price_desc', page: '1' })}
-                      style={{
-                        padding: '6px 12px',
-                        borderRadius: '6px',
-                        fontSize: '12px',
-                        textDecoration: 'none',
-                        fontWeight: sort === 'price_desc' ? 700 : 500,
-                        background: sort === 'price_desc' ? 'var(--primary)' : '#F3F4F6',
-                        color: sort === 'price_desc' ? 'var(--surface)' : '#374151',
-                        border: '1px solid',
-                        borderColor: sort === 'price_desc' ? 'var(--primary)' : '#E5E7EB',
-                        flexShrink: 0,
-                      }}
-                    >
-                      Price: High to Low
-                    </Link>
-                    <Link
-                      href={buildShopUrl({ sort: 'rating', page: '1' })}
-                      style={{
-                        padding: '6px 12px',
-                        borderRadius: '6px',
-                        fontSize: '12px',
-                        textDecoration: 'none',
-                        fontWeight: sort === 'rating' ? 700 : 500,
-                        background: sort === 'rating' ? 'var(--primary)' : '#F3F4F6',
-                        color: sort === 'rating' ? 'var(--surface)' : '#374151',
-                        border: '1px solid',
-                        borderColor: sort === 'rating' ? 'var(--primary)' : '#E5E7EB',
-                        flexShrink: 0,
-                      }}
-                    >
-                      Customer Rating
-                    </Link>
-                  </div>
+                  ))}
                 </div>
               </div>
             </div>
 
-            {/* Active Filters Pill Bar */}
-            {(category || mulank || search || priceRange) && (
+            {hasFilters && (
               <div className={styles.activeFiltersBar}>
-                <span style={{ fontSize: '12px', color: '#6B7280' }}>Active Filters:</span>
+                <span className={styles.activeFiltersLabel}>Active filters:</span>
                 {category && (
                   <Link href={buildShopUrl({ category: null, page: '1' })} className={styles.activeFilterBadge}>
-                    <span>Category: {category}</span>
-                    <span>×</span>
+                    <span>Category: {activeCategoryName}</span>
+                    <span aria-hidden="true">×</span>
                   </Link>
                 )}
                 {mulank && (
                   <Link href={buildShopUrl({ mulank: null, page: '1' })} className={styles.activeFilterBadge}>
-                    <span>Mulank: #{mulank}</span>
-                    <span>×</span>
+                    <span>Option: {mulank}</span>
+                    <span aria-hidden="true">×</span>
                   </Link>
                 )}
                 {priceRange && (
                   <Link href={buildShopUrl({ priceRange: null, page: '1' })} className={styles.activeFilterBadge}>
-                    <span>Price: {priceRange}</span>
-                    <span>×</span>
+                    <span>Price: {activePriceLabel}</span>
+                    <span aria-hidden="true">×</span>
                   </Link>
                 )}
                 {search && (
                   <Link href={buildShopUrl({ search: null, page: '1' })} className={styles.activeFilterBadge}>
                     <span>Search: &quot;{search}&quot;</span>
-                    <span>×</span>
+                    <span aria-hidden="true">×</span>
                   </Link>
                 )}
-                <Link
-                  href="/shop"
-                  style={{ fontSize: '12px', color: '#DC2626', textDecoration: 'none', fontWeight: 600, marginLeft: '6px' }}
-                >
-                  Reset All
+                <Link href="/shop" className={styles.resetAllLink}>
+                  Reset all
                 </Link>
               </div>
             )}
 
-            {/* Products Grid */}
             {allProducts.length === 0 ? (
               <div className={styles.emptyState}>
-                <Sparkles size={36} color="var(--primary)" style={{ opacity: 0.6 }} />
-                <h3 className={styles.emptyStateTitle}>No Sacred Bracelets Found</h3>
+                <span className={styles.emptyBall} aria-hidden="true" />
+                <h3 className={styles.emptyStateTitle}>No crochet pieces found</h3>
                 <p className={styles.emptyStateSub}>
-                  We could not find any bracelets matching your active filters. Try adjusting your category or price range.
+                  Nothing matches your filters yet. Try another category or price range, or look at
+                  everything we have made.
                 </p>
-                <Link href="/shop" className={styles.cardActionBtn} style={{ maxWidth: '200px', margin: '0 auto' }}>
+                <Link href="/shop" className={`${styles.cardActionBtn} ${styles.emptyBtn}`}>
                   <RotateCcw size={15} />
-                  <span>Reset All Filters</span>
+                  <span>Reset all filters</span>
                 </Link>
               </div>
             ) : (
@@ -477,72 +428,64 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
               </div>
             )}
 
-            {/* ========================================================
-               AMAZON & FLIPKART STYLE PAGINATION: 10 PER PAGE
-               ======================================================== */}
+            {/* ---------- Pagination: 10 per page ---------- */}
             {totalPages > 1 && (
-              <div className={styles.paginationContainer}>
+              <nav className={styles.paginationContainer} aria-label="Pagination">
                 <div className={styles.paginationSummary}>
-                  Showing page <strong>{currentPage}</strong> of <strong>{totalPages}</strong> (10 products per page)
+                  Page <strong>{currentPage}</strong> of <strong>{totalPages}</strong>
                 </div>
 
                 <div className={styles.paginationButtons}>
-                  {/* Previous Button */}
                   {currentPage > 1 ? (
-                    <Link
-                      href={buildShopUrl({ page: (currentPage - 1).toString() })}
-                      className={styles.pageNavBtn}
-                    >
+                    <Link href={buildShopUrl({ page: (currentPage - 1).toString() })} className={styles.pageNavBtn}>
                       <ChevronLeft size={16} />
-                      <span>Previous Page</span>
+                      <span>Previous</span>
                     </Link>
                   ) : (
                     <span className={styles.pageNavBtnDisabled}>
                       <ChevronLeft size={16} />
-                      <span>Previous Page</span>
+                      <span>Previous</span>
                     </span>
                   )}
 
-                  {/* Page Number Buttons */}
-                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => (
-                    <Link
-                      key={pageNum}
-                      href={buildShopUrl({ page: pageNum.toString() })}
-                      className={`${styles.pageBtn} ${pageNum === currentPage ? styles.pageBtnActive : ''}`}
-                    >
-                      {pageNum}
-                    </Link>
-                  ))}
+                  {getPageList(currentPage, totalPages).map((item, i) =>
+                    item === 'gap' ? (
+                      <span key={`gap-${i}`} className={styles.pageGap} aria-hidden="true">
+                        …
+                      </span>
+                    ) : (
+                      <Link
+                        key={item}
+                        href={buildShopUrl({ page: item.toString() })}
+                        className={`${styles.pageBtn} ${item === currentPage ? styles.pageBtnActive : ''}`}
+                        aria-current={item === currentPage ? 'page' : undefined}
+                      >
+                        {item}
+                      </Link>
+                    )
+                  )}
 
-                  {/* Next Page Option (as explicitly requested by user) */}
                   {currentPage < totalPages ? (
                     <Link
                       href={buildShopUrl({ page: (currentPage + 1).toString() })}
-                      className={styles.pageNavBtn}
-                      style={{
-                        background: 'var(--primary)',
-                        color: 'var(--surface)',
-                        borderColor: 'var(--primary)',
-                      }}
+                      className={`${styles.pageNavBtn} ${styles.pageNavBtnPrimary}`}
                     >
-                      <span>Next Page</span>
+                      <span>Next</span>
                       <ChevronRight size={16} />
                     </Link>
                   ) : (
                     <span className={styles.pageNavBtnDisabled}>
-                      <span>Next Page</span>
+                      <span>Next</span>
                       <ChevronRight size={16} />
                     </span>
                   )}
                 </div>
-              </div>
+              </nav>
             )}
-
           </div>
         </div>
       </main>
 
-      {/* Mobile Right-Slide Filter Component with Bottom Trigger Button (Shop page only) */}
       <ShopMobileFilter
         categories={categories}
         totalCount={totalCount}

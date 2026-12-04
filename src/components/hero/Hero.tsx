@@ -1,212 +1,362 @@
 'use client';
 
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import Link from 'next/link';
-import { 
-  ArrowRight, 
-  Sparkles, 
-  Sun,
-  Flame,
-  Moon,
-  Compass
-} from 'lucide-react';
-import siteConfig from '@/data/site-config.json';
+import { ArrowRight, Gift, Heart, Scissors } from 'lucide-react';
 import styles from './Hero.module.css';
 
-export default function Hero() {
+/* ---------------------------------------------------------------------------
+   Sample catalogue for the interactive showcase.
+   Edit labels, prices and `href` values to match your real categories.
+   --------------------------------------------------------------------------- */
+type Shape = 'toy' | 'bag' | 'home' | 'wear';
+
+const ITEMS: {
+  id: string;
+  label: string;
+  title: string;
+  note: string;
+  price: string;
+  href: string;
+  shape: Shape;
+}[] = [
+    {
+      id: 'amigurumi',
+      label: 'Amigurumi',
+      title: 'Little stuffed friends',
+      note: 'Soft toys, stitched and stuffed by hand',
+      price: 'Starting at ₹399',
+      href: '/shop?category=amigurumi&page=1',
+      shape: 'toy',
+    },
+    {
+      id: 'bags',
+      label: 'Bags',
+      title: 'Everyday crochet bags',
+      note: 'Sturdy stitches, made to carry daily',
+      price: 'Starting at ₹699',
+      href: '/shop?category=bags&page=1',
+      shape: 'bag',
+    },
+    {
+      id: 'home',
+      label: 'Home decor',
+      title: 'Doilies, coasters & wall pieces',
+      note: 'Small details that warm up a room',
+      price: 'Starting at ₹199',
+      href: '/shop?category=home-decor&page=1',
+      shape: 'home',
+    },
+    {
+      id: 'wearables',
+      label: 'Wearables',
+      title: 'Beanies, scarves & more',
+      note: 'Made in soft, skin-friendly yarn',
+      price: 'Starting at ₹549',
+      href: '/shop?category=wearables&page=1',
+      shape: 'wear',
+    },
+  ];
+
+/* Yarn shades, all mapped to colours defined in global.css */
+const TONES = [
+  { id: 'terra', label: 'Terracotta' },
+  { id: 'gold', label: 'Natural yarn' },
+  { id: 'cocoa', label: 'Cocoa' },
+  { id: 'sage', label: 'Sage' },
+  { id: 'blue', label: 'Dusty blue' },
+  { id: 'blush', label: 'Blush' },
+];
+
+const PERKS = [
+  { icon: Scissors, title: 'Handmade to order', sub: 'Every piece, one maker' },
+  { icon: Heart, title: 'Soft, skin-friendly yarn', sub: 'Gentle on little hands too' },
+  { icon: Gift, title: 'Gift-ready', sub: 'Wrapped with a handwritten note' },
+];
+
+/* Crochet bunting: flags hang along a curved string (viewBox is 1000 x 76) */
+const FLAG_COUNT = 9;
+const FLAGS = Array.from({ length: FLAG_COUNT }, (_, i) => {
+  const t = (i + 0.5) / FLAG_COUNT;
+  const y = (1 - t) * (1 - t) * 4 + 2 * (1 - t) * t * 76 + t * t * 4;
+  return { i, x: t * 100, y, tone: TONES[i % TONES.length].id };
+});
+
+type CssVars = React.CSSProperties & Record<`--${string}`, string | number>;
+
+function GrannySquare({ className }: { className: string }) {
   return (
-    <section className={styles.heroRoot}>
-      {/* Dynamic Background Elements & Astrological Planets - Pure CSS */}
-      <div className={styles.decorCanvas} aria-hidden="true">
-        <div className={styles.orbPurple} />
-        <div className={styles.orbGold} />
-        <div className={styles.orbCenter} />
-        <div className={styles.gridMatrix} />
+    <svg className={className} viewBox="0 0 100 100" fill="none" aria-hidden="true">
+      <rect x="5" y="5" width="90" height="90" rx="12" className={styles.gsOuter} />
+      <rect x="19" y="19" width="62" height="62" rx="9" className={styles.gsMid} />
+      <rect x="32" y="32" width="36" height="36" rx="6" className={styles.gsInner} />
+      <circle cx="50" cy="50" r="7" className={styles.gsCore} />
+    </svg>
+  );
+}
 
-        {/* Orbit Tracks for Sacred Vedic Grahas */}
-        <div className={styles.orbitTrackOuter} />
-        <div className={styles.orbitTrackMiddle} />
-        <div className={styles.orbitTrackInner} />
+export default function Hero() {
+  const [activeId, setActiveId] = useState(ITEMS[0].id);
+  const [tone, setTone] = useState(TONES[0].id);
+  const [wished, setWished] = useState<string[]>([]);
+  const [squish, setSquish] = useState(false);
+  const [swing, setSwing] = useState(false);
 
-        {/* Astrological Grahas / Planets in Background */}
-        {/* Surya / Sun (Center-top radiant sphere) */}
-        <div className={`${styles.planet} ${styles.planetSun}`}>
-          <div className={styles.sunFlare} />
-          <span className={styles.planetPill}>Surya (Sun)</span>
-        </div>
+  const rootRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
 
-        {/* Guru / Jupiter (Upper Right Golden-Striped Giant) */}
-        <div className={`${styles.planet} ${styles.planetJupiter}`}>
-          <div className={styles.planetAtmosphere} />
-          <span className={styles.planetPill}>Guru (Jupiter)</span>
-        </div>
+  const active = ITEMS.find((i) => i.id === activeId) ?? ITEMS[0];
+  const isWished = wished.includes(active.id);
 
-        {/* Shani / Saturn (Left with Cosmic Ring) */}
-        <div className={`${styles.planet} ${styles.planetSaturn}`}>
-          <div className={styles.saturnRing} />
-          <div className={styles.planetBody} />
-          <span className={styles.planetPill}>Shani (Saturn)</span>
-        </div>
+  /* Pointer: parallax for the whole hero, 3D tilt for the product */
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType === 'touch') return;
+    const root = rootRef.current;
+    if (root) {
+      const r = root.getBoundingClientRect();
+      root.style.setProperty('--px', (((e.clientX - r.left) / r.width - 0.5) * 2).toFixed(3));
+      root.style.setProperty('--py', (((e.clientY - r.top) / r.height - 0.5) * 2).toFixed(3));
+    }
+    const stage = stageRef.current;
+    if (stage) {
+      const s = stage.getBoundingClientRect();
+      const x = (e.clientX - s.left) / s.width - 0.5;
+      const y = (e.clientY - s.top) / s.height - 0.5;
+      const clamp = (v: number) => Math.max(-0.6, Math.min(0.6, v));
+      stage.style.setProperty('--tilt-x', `${(clamp(x) * 18).toFixed(2)}deg`);
+      stage.style.setProperty('--tilt-y', `${(clamp(-y) * 14).toFixed(2)}deg`);
+    }
+  };
 
-        {/* Chandra / Moon (Bottom Left Soft Pearl) */}
-        <div className={`${styles.planet} ${styles.planetMoon}`}>
-          <div className={styles.moonCraters} />
-          <span className={styles.planetPill}>Chandra (Moon)</span>
-        </div>
+  const handlePointerLeave = () => {
+    rootRef.current?.style.setProperty('--px', '0');
+    rootRef.current?.style.setProperty('--py', '0');
+    stageRef.current?.style.setProperty('--tilt-x', '0deg');
+    stageRef.current?.style.setProperty('--tilt-y', '0deg');
+  };
 
-        {/* Mangal / Mars (Upper Left Crimson Warrior Orb) */}
-        <div className={`${styles.planet} ${styles.planetMars}`}>
-          <div className={styles.marsGlow} />
-          <span className={styles.planetPill}>Mangal (Mars)</span>
-        </div>
+  const bump = () => {
+    setSquish(true);
+    window.setTimeout(() => setSquish(false), 500);
+  };
 
-        {/* Shukra / Venus (Center Right Brilliant Luminary) */}
-        <div className={`${styles.planet} ${styles.planetVenus}`}>
-          <div className={styles.venusGlow} />
-          <span className={styles.planetPill}>Shukra (Venus)</span>
-        </div>
+  const kickYarn = () => {
+    setSwing(true);
+    window.setTimeout(() => setSwing(false), 2200);
+  };
 
-        {/* Floating Astrological Energy Particles */}
-        <div className={styles.sparkleOne}><Sparkles size={18} /></div>
-        <div className={styles.sparkleTwo}><Sparkles size={24} /></div>
-        <div className={styles.sparkleThree}><Sparkles size={16} /></div>
+  const toggleWish = () =>
+    setWished((w) => (w.includes(active.id) ? w.filter((id) => id !== active.id) : [...w, active.id]));
+
+  return (
+    <section
+      ref={rootRef}
+      className={styles.heroRoot}
+      aria-labelledby="hero-title"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+    >
+      {/* ===================== Background: the crochet workshop ===================== */}
+      <div className={styles.decor} aria-hidden="true">
+        <div className={styles.poolOne} />
+        <div className={styles.poolTwo} />
+        <div className={styles.knit} />
+
+        {/* A running stitch that wanders across the hero */}
+        <svg className={styles.runningStitch} viewBox="0 0 1000 300" preserveAspectRatio="none" fill="none">
+          <path
+            className={styles.stitchLine}
+            vectorEffect="non-scaling-stroke"
+            d="M-20 230 C 150 130, 260 290, 420 210 S 700 120, 820 210 S 960 260, 1020 180"
+          />
+        </svg>
+
+        {/* Granny squares */}
+        <div className={`${styles.granny} ${styles.grannyA}`}><GrannySquare className={styles.grannySvg} /></div>
+        <div className={`${styles.granny} ${styles.grannyB}`}><GrannySquare className={styles.grannySvg} /></div>
+        <div className={`${styles.granny} ${styles.grannyC}`}><GrannySquare className={styles.grannySvg} /></div>
+
+        {/* Loose yarn balls that drift with the pointer */}
+        <div className={`${styles.bgBall} ${styles.toned} ${styles.ballA}`} data-tone="gold" />
+        <div className={`${styles.bgBall} ${styles.toned} ${styles.ballB}`} data-tone="sage" />
+        <div className={`${styles.bgBall} ${styles.toned} ${styles.ballC}`} data-tone="blush" />
+
+        {/* Crossed crochet hooks */}
+        <svg className={styles.hooks} viewBox="0 0 180 180" fill="none">
+          <g className={styles.hookA}>
+            <line x1="22" y1="162" x2="64" y2="120" className={styles.hookGrip} />
+            <line x1="64" y1="120" x2="138" y2="46" className={styles.hookShaft} />
+            <path d="M138 46 q 12 -12 22 -6 q -8 2 -10 10" className={styles.hookHead} />
+          </g>
+          <g className={styles.hookB}>
+            <line x1="158" y1="162" x2="116" y2="120" className={styles.hookGrip} />
+            <line x1="116" y1="120" x2="42" y2="46" className={styles.hookShaft} />
+            <path d="M42 46 q -12 -12 -22 -6 q 8 2 10 10" className={styles.hookHead} />
+          </g>
+        </svg>
+
+        {/* Stitched trim along the bottom edge */}
+        <div className={styles.trim} />
       </div>
 
+      {/* Crochet bunting along the top. Hover a flag to make it swing */}
+      <div className={styles.bunting} aria-hidden="true">
+        <svg className={styles.buntingString} viewBox="0 0 1000 76" preserveAspectRatio="none" fill="none">
+          <path d="M0 4 Q 500 76 1000 4" vectorEffect="non-scaling-stroke" />
+        </svg>
+        {FLAGS.map((f) => (
+          <span
+            key={f.i}
+            className={`${styles.flag} ${styles.toned}`}
+            data-tone={f.tone}
+            style={{ '--x': f.x, '--y': f.y, '--i': f.i } as CssVars}
+          />
+        ))}
+      </div>
+
+      {/* Hanging yarn ball (laptop and up). Click it to set it swinging */}
+      <button
+        type="button"
+        className={`${styles.hang} ${swing ? styles.hangSwing : ''}`}
+        onClick={kickYarn}
+        aria-label="Give the hanging yarn ball a swing"
+      >
+        <span className={styles.hangThread} />
+        <span className={`${styles.hangBall} ${styles.stitched} ${styles.toned}`} data-tone="terra" />
+      </button>
+
+      {/* ===================== Content ===================== */}
       <div className={styles.wrapper}>
-        <div className={styles.heroContentGrid}>
-          
-          {/* Left Column: Headlines, Trust, and Primary CTAs */}
+        <div className={styles.grid}>
+          {/* ---------- Left: message + actions ---------- */}
           <div className={styles.textColumn}>
-            <div className={styles.consecrationBadge}>
-              <span className={styles.badgePulse} />
-              <Sparkles size={14} className={styles.badgeIcon} />
-              <span className={styles.badgeText}>108 Gayatri Mantra Energized</span>
-            </div>
-
-            <h1 className={styles.heroTitle}>
-              Sacred Healing Crystals <br />
-              <span className={styles.heroTitleAccent}>Aligned With Your Destiny.</span>
-            </h1>
-
-            <p className={styles.heroSubtitle}>
-              Authentic certified gemstones energized by Vedic astrologers. Tuned to your 
-              Kundli, Mulank, and Chakras to magnetize wealth, dissolve negativity, and invite 
-              cosmic blessings into your life.
+            <p className={styles.badge}>
+              <span className={styles.badgeDot} />
+              Taking custom orders
             </p>
 
-            <div className={styles.actionButtons}>
+            <h1 id="hero-title" className={styles.title}>
+              Handmade crochet, stitched slowly and made to be loved
+            </h1>
+
+            <p className={styles.subtitle}>
+              Amigurumi, bags, home pieces and wearables, made by hand in soft yarn.
+              Choose a shade, or send us your idea for a custom piece.
+            </p>
+
+            <div className={styles.actions}>
               <Link href="/shop" className={styles.ctaPrimary}>
-                <span>Explore Sacred Collection</span>
+                <span>Shop crochet</span>
                 <ArrowRight size={18} />
               </Link>
-              <Link href="/shop?category=wealth-prosperity-981&page=1" className={styles.ctaSecondary}>
-                <span>Money Magnet Bracelets</span>
+              <Link href="/shop?custom=1" className={styles.ctaSecondary}>
+                Request a custom piece
               </Link>
             </div>
 
-            {/* Sacred Energy Elements Bar */}
-            <div className={styles.sacredElementsBar}>
-              <div className={styles.sacredElementItem}>
-                <div className={styles.elementIconWrap}>
-                  <Flame size={17} className={styles.elementIcon} />
-                </div>
-                <div className={styles.elementTextGroup}>
-                  <span className={styles.elementTitle}>Vedic Consecration</span>
-                  <span className={styles.elementSub}>108 Gayatri Japa</span>
-                </div>
-              </div>
-
-              <div className={styles.elementDivider} />
-
-              <div className={styles.sacredElementItem}>
-                <div className={styles.elementIconWrap}>
-                  <Sun size={17} className={styles.elementIcon} />
-                </div>
-                <div className={styles.elementTextGroup}>
-                  <span className={styles.elementTitle}>Planetary Alignment</span>
-                  <span className={styles.elementSub}>9 Graha Balancing</span>
-                </div>
-              </div>
-
-              <div className={styles.elementDivider} />
-
-              <div className={styles.sacredElementItem}>
-                <div className={styles.elementIconWrap}>
-                  <Moon size={17} className={styles.elementIcon} />
-                </div>
-                <div className={styles.elementTextGroup}>
-                  <span className={styles.elementTitle}>Chakra Resonance</span>
-                  <span className={styles.elementSub}>Aura Purification</span>
-                </div>
-              </div>
-            </div>
+            <ul className={styles.perks}>
+              {PERKS.map(({ icon: Icon, title, sub }) => (
+                <li key={title} className={styles.perk}>
+                  <span className={styles.perkIcon}>
+                    <Icon size={17} />
+                  </span>
+                  <span className={styles.perkText}>
+                    <span className={styles.perkTitle}>{title}</span>
+                    <span className={styles.perkSub}>{sub}</span>
+                  </span>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Right Column: ONLY Sacred Yantra Cosmic Symbol */}
+          {/* ---------- Right: interactive showcase ---------- */}
           <div className={styles.visualColumn}>
-            <div className={styles.symbolStage}>
-              {/* Soft Radial Ambient Aura Glow */}
-              <div className={styles.symbolAuraGlow} />
-
-              {/* Outer Slow-Rotating Astrological Sacred Geometry */}
-              <div className={styles.outerYantraRing}>
-                <svg viewBox="0 0 460 460" className={styles.yantraSvg} fill="none">
-                  {/* Outer Concentric Energy Circles */}
-                  <circle cx="230" cy="230" r="220" stroke="var(--primary)" strokeWidth="1.2" strokeDasharray="4 6" opacity="0.3" />
-                  <circle cx="230" cy="230" r="195" stroke="var(--secondary)" strokeWidth="1.8" opacity="0.55" />
-                  <circle cx="230" cy="230" r="170" stroke="var(--primary)" strokeWidth="1" strokeDasharray="6 8" opacity="0.35" />
-                  <circle cx="230" cy="230" r="145" stroke="var(--secondary)" strokeWidth="1.6" opacity="0.5" />
-                  <circle cx="230" cy="230" r="118" stroke="var(--primary)" strokeWidth="1.2" opacity="0.3" />
-
-                  {/* 12 Vedic Solar Petal Orbits */}
-                  {[...Array(12)].map((_, i) => (
-                    <circle
-                      key={i}
-                      cx={230 + 170 * Math.cos((i * 30 * Math.PI) / 180)}
-                      cy={230 + 170 * Math.sin((i * 30 * Math.PI) / 180)}
-                      r="7"
-                      fill="var(--secondary)"
-                      opacity="0.65"
-                    />
-                  ))}
-
-                  {/* Sacred Interlocking Shiva-Shakti Triangles (Sri Yantra) */}
-                  <polygon points="230,55 375,315 85,315" stroke="var(--primary)" strokeWidth="1.6" opacity="0.45" />
-                  <polygon points="230,405 85,145 375,145" stroke="var(--secondary)" strokeWidth="1.8" opacity="0.6" />
-                  <polygon points="230,85 345,290 115,290" stroke="var(--secondary)" strokeWidth="1.4" opacity="0.5" />
-                  <polygon points="230,375 115,170 345,170" stroke="var(--primary)" strokeWidth="1.4" opacity="0.4" />
-                  <polygon points="230,110 320,270 140,270" stroke="var(--primary)" strokeWidth="1.2" opacity="0.35" />
-                  <polygon points="230,350 140,190 320,190" stroke="var(--secondary)" strokeWidth="1.2" opacity="0.45" />
-                </svg>
-              </div>
-
-              {/* Inner Reverse-Spinning Star Mandala */}
-              <div className={styles.innerMandalaRing}>
-                <svg viewBox="0 0 280 280" className={styles.yantraSvg} fill="none">
-                  <circle cx="140" cy="140" r="130" stroke="var(--secondary)" strokeWidth="1.2" strokeDasharray="3 5" opacity="0.5" />
-                  <rect x="55" y="55" width="170" height="170" stroke="var(--primary)" strokeWidth="1.2" transform="rotate(45 140 140)" opacity="0.35" />
-                  <rect x="55" y="55" width="170" height="170" stroke="var(--secondary)" strokeWidth="1.2" opacity="0.4" />
-                </svg>
-              </div>
-
-              {/* Consecrated Center Core with REHAS Emblem */}
-              <div className={styles.symbolCoreCrest}>
-                <div className={styles.symbolCoreRing} />
-                <img
-                  src={siteConfig.brand.logo}
-                  alt="REHAS Sacred Symbol"
-                  className={styles.symbolCoreImage}
+            <div ref={stageRef} className={`${styles.stage} ${styles.toned}`} data-tone={tone}>
+              <svg
+                key={active.id}
+                className={styles.thread}
+                viewBox="0 0 400 400"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  className={styles.threadPath}
+                  d="M-10 330 C 60 380, 120 250, 190 300 S 330 380, 410 250"
                 />
-              </div>
+                <path
+                  className={styles.threadPathAlt}
+                  d="M-10 70 C 80 20, 150 130, 230 80 S 340 20, 410 110"
+                />
+              </svg>
 
-              {/* Elegant Bottom Subtle Alignment Caption */}
-              <div className={styles.symbolCaptionPill}>
-                <Sparkles size={13} className={styles.captionSparkle} />
-                <span>Sri Yantra & Navgrah Energy Alignment</span>
+              <button
+                type="button"
+                key={`${active.id}-shape`}
+                className={styles.shapeWrap}
+                onClick={bump}
+                aria-label={`Squish the ${active.label} sample`}
+              >
+                <span
+                  className={`${styles.shape} ${styles.stitched} ${styles[active.shape]} ${squish ? styles.squish : ''
+                    }`}
+                >
+                  {active.shape === 'toy' && <span className={styles.face} />}
+                </span>
+              </button>
+
+              <div className={styles.infoCard} aria-live="polite">
+                <div className={styles.infoText}>
+                  <span className={styles.infoTitle}>{active.title}</span>
+                  <span className={styles.infoNote}>{active.note}</span>
+                  <span className={styles.infoPrice}>{active.price}</span>
+                </div>
+                <button
+                  type="button"
+                  className={`${styles.wish} ${isWished ? styles.wishOn : ''}`}
+                  onClick={toggleWish}
+                  aria-pressed={isWished}
+                  aria-label={isWished ? `Remove ${active.label} from favourites` : `Save ${active.label} to favourites`}
+                >
+                  <Heart size={18} fill={isWished ? 'currentColor' : 'none'} />
+                </button>
+                <Link href={active.href} className={styles.infoLink} aria-label={`Shop ${active.label}`}>
+                  <ArrowRight size={18} />
+                </Link>
               </div>
             </div>
-          </div>
 
+            <div className={styles.tabs} role="tablist" aria-label="Crochet categories">
+              {ITEMS.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={item.id === activeId}
+                  className={`${styles.tab} ${item.id === activeId ? styles.tabActive : ''}`}
+                  onClick={() => setActiveId(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+
+            <div className={styles.swatches} role="radiogroup" aria-label="Preview yarn shade">
+              <span className={styles.swatchLabel}>Try a shade</span>
+              {TONES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={t.id === tone}
+                  aria-label={t.label}
+                  title={t.label}
+                  data-tone={t.id}
+                  className={`${styles.swatch} ${styles.toned} ${t.id === tone ? styles.swatchActive : ''}`}
+                  onClick={() => setTone(t.id)}
+                />
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>
