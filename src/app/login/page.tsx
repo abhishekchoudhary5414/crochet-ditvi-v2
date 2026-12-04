@@ -20,6 +20,7 @@ import {
   LogOut,
   Sparkles,
   ShieldCheck,
+  Gift,
 } from 'lucide-react';
 import AnnouncementBar from '@/components/announcement-bar/AnnouncementBar';
 import Navbar from '@/components/navbar/Navbar';
@@ -27,6 +28,7 @@ import Footer from '@/components/footer/Footer';
 import WhatsAppFloat from '@/components/whatsapp/WhatsAppFloat';
 import siteConfig from '@/data/site-config.json';
 import { clearLocalStoreOnLogout, mergeLocalStoreWithServer } from '@/lib/store-sync';
+import CrochetBackground from './CrochetBackground';
 import styles from './AuthPage.module.css';
 
 type Mode = 'LOGIN' | 'REGISTER' | 'FORGOT_REQUEST' | 'FORGOT_VERIFY';
@@ -42,6 +44,64 @@ function getErrorMessage(err: unknown, fallback: string): string {
   return err instanceof Error ? err.message : fallback;
 }
 
+/* Six stitched boxes drawn over one real input, so paste and SMS/email autofill still work. */
+function OtpField({ id, value, onChange, autoFocus }: {
+  id: string;
+  value: string;
+  onChange: (v: string) => void;
+  autoFocus?: boolean;
+}) {
+  return (
+    <div className={styles.otpWrap}>
+      <input
+        id={id}
+        type="text"
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        required
+        value={value}
+        onChange={(e) => onChange(e.target.value.replace(/\D/g, '').slice(0, 6))}
+        className={styles.otpInput}
+        autoFocus={autoFocus}
+      />
+      <div className={styles.otpCells} aria-hidden="true">
+        {Array.from({ length: 6 }, (_, i) => (
+          <span
+            key={i}
+            className={`${styles.otpCell} ${value[i] ? styles.otpCellFilled : ''} ${i === Math.min(value.length, 5) ? styles.otpCellCurrent : ''
+              }`}
+          >
+            {value[i] ?? ''}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const STRENGTH_LABELS = ['Too short', 'Okay', 'Good', 'Strong', 'Very strong'];
+
+function StrengthStitches({ password }: { password: string }) {
+  if (!password) return null;
+  const score =
+    password.length < 6
+      ? 0
+      : 1 +
+      Number(password.length >= 10) +
+      Number(/[a-z]/.test(password) && /[A-Z]/.test(password)) +
+      Number(/\d/.test(password) && /[^A-Za-z0-9]/.test(password));
+  return (
+    <div className={styles.strength} data-score={score}>
+      <div className={styles.strengthTrack}>
+        {[1, 2, 3, 4].map((n) => (
+          <span key={n} className={n <= score ? styles.strengthOn : ''} />
+        ))}
+      </div>
+      <span aria-live="polite">{STRENGTH_LABELS[score]}</span>
+    </div>
+  );
+}
+
 function CustomerAuthPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -55,7 +115,11 @@ function CustomerAuthPage() {
   // If user is registering, always land directly on their /account page unless explicitly specified
   const getRedirectUrl = () => {
     if (redirectParam && redirectParam.startsWith('/')) {
-      return redirectParam;
+      // Rejects "//other-site.com" style values that would leave this website
+      const url = new URL(redirectParam, window.location.origin);
+      if (url.origin === window.location.origin) {
+        return url.pathname + url.search + url.hash;
+      }
     }
     return '/account';
   };
@@ -294,14 +358,16 @@ function CustomerAuthPage() {
       <Navbar />
 
       <main className={styles.main}>
+        <CrochetBackground />
         {checkingSession ? (
-          <div className={styles.loadingMessage}>
-            Loading your sanctuary...
+          <div className={styles.loadingMessage} role="status">
+            <span className={styles.spinner} />
+            Winding up your yarn...
           </div>
         ) : user ? (
           <div className={styles.loggedInCard}>
             <div className={styles.avatarCircle}>
-              {user.name ? user.name[0].toUpperCase() : 'R'}
+              {(user.name || siteConfig.brand.name)[0].toUpperCase()}
             </div>
             <h1 className={`${styles.formTitle} ${styles.welcomeTitle}`}>
               Welcome back, {user.name}!
@@ -323,7 +389,7 @@ function CustomerAuthPage() {
               </Link>
               <Link href="/shop" className={styles.userGridItem}>
                 <Sparkles size={20} color="var(--primary)" />
-                <span>Sacred Store</span>
+                <span>Shop Crochet</span>
               </Link>
             </div>
 
@@ -353,64 +419,52 @@ function CustomerAuthPage() {
                 </div>
 
                 <h2 className={styles.panelHeading}>
-                  {mode === 'REGISTER'
-                    ? (
-                      <>
-                        Create Your <br />
-                        <span className={styles.goldAccent}>Sacred Account</span>
-                      </>
-                    )
-                    : mode === 'LOGIN'
-                    ? (
-                      <>
-                        Welcome to <br />
-                        <span className={styles.goldAccent}>Sacred Sanctuary</span>
-                      </>
-                    )
-                    : 'Account Recovery'}
+                  {mode === 'REGISTER' ? (
+                    <>Join our <span className={styles.goldAccent}>cosy circle</span></>
+                  ) : mode === 'LOGIN' ? (
+                    <>Made stitch <span className={styles.goldAccent}>by stitch</span></>
+                  ) : (
+                    <>Let&apos;s pick up <span className={styles.goldAccent}>the thread</span></>
+                  )}
                 </h2>
                 <p className={styles.panelSub}>
                   {mode === 'REGISTER'
-                    ? 'Begin your energized gemstone journey. Create your verified patron account to unlock Vedic energization rituals, member privileges, and express pan-India dispatch.'
+                    ? 'Create your account to save favourites, follow your orders and check out faster.'
                     : mode === 'LOGIN'
-                    ? 'Sign in to access your consecrated orders, customized astrology energizations, and sacred wishlist.'
-                    : 'Receive a secure one-time verification code on your registered email to reset your credentials.'}
+                      ? 'Sign in to see your orders, your cart and your crochet wishlist.'
+                      : 'We will email you a one-time code so you can set a new password.'}
                 </p>
 
                 <ul className={styles.perkList}>
                   <li className={styles.perkItem}>
-                    <div className={styles.perkIconWrap}>
-                      <ShieldCheck size={18} />
-                    </div>
-                    <span>Instant OTP email verification check</span>
+                    <div className={styles.perkIconWrap}><ShieldCheck size={18} /></div>
+                    <span>Email OTP verification</span>
                   </li>
                   <li className={styles.perkItem}>
-                    <div className={styles.perkIconWrap}>
-                      <Sparkles size={18} />
-                    </div>
-                    <span>Exclusive patron coupons & discounts</span>
+                    <div className={styles.perkIconWrap}><Gift size={18} /></div>
+                    <span>Member coupons and discounts</span>
                   </li>
                   <li className={styles.perkItem}>
-                    <div className={styles.perkIconWrap}>
-                      <Truck size={18} />
-                    </div>
-                    <span>Doorstep express dispatch across India</span>
+                    <div className={styles.perkIconWrap}><Truck size={18} /></div>
+                    <span>Delivery across India</span>
                   </li>
                 </ul>
               </div>
 
               <div className={styles.panelTrust}>
-                <CheckCircle2 size={16} />
-                <span>Govt. Lab Certified Gemstones · 100% Authentic Consecration</span>
+                <Heart size={16} />
+                <span>Crafted with yarn, hook and care</span>
               </div>
             </div>
 
             {/* Right Form Panel */}
             <div className={styles.formPanel}>
               {mode !== 'FORGOT_REQUEST' && mode !== 'FORGOT_VERIFY' && (
-                <div className={styles.tabs}>
+                <div className={styles.tabs} data-active={mode}>
+                  <span className={styles.tabSlider} aria-hidden="true" />
                   <button
                     type="button"
+                    aria-pressed={mode === 'LOGIN'}
                     className={`${styles.tabBtn} ${mode === 'LOGIN' ? styles.tabBtnActive : ''}`}
                     onClick={() => {
                       setMode('LOGIN');
@@ -422,6 +476,7 @@ function CustomerAuthPage() {
                   </button>
                   <button
                     type="button"
+                    aria-pressed={mode === 'REGISTER'}
                     className={`${styles.tabBtn} ${mode === 'REGISTER' ? styles.tabBtnActive : ''}`}
                     onClick={() => {
                       setMode('REGISTER');
@@ -429,27 +484,29 @@ function CustomerAuthPage() {
                       setSuccess(null);
                     }}
                   >
-                    Create Account (with OTP)
+                    Create Account
                   </button>
                 </div>
               )}
 
-              {error && <div className={styles.errorBox}>{error}</div>}
-              {success && <div className={styles.successBox}>{success}</div>}
+              {error && <div className={styles.errorBox} role="alert">{error}</div>}
+              {success && <div className={styles.successBox} role="status">{success}</div>}
 
               {/* 1. SIGN IN FORM */}
               {mode === 'LOGIN' && (
                 <form onSubmit={handleLogin} className={styles.form}>
-                  <h2 className={styles.formTitle}>Welcome to REHAS</h2>
+                  <h1 className={styles.formTitle}>Welcome to {siteConfig.brand.name}</h1>
                   <p className={styles.formSubtitle}>
                     Enter your registered email and password to continue.
                   </p>
 
                   <div className={styles.inputGroup}>
-                    <label className={styles.label}>Email Address</label>
+                    <label className={styles.label} htmlFor="login-email">Email Address</label>
                     <div className={styles.inputWrap}>
                       <Mail size={16} className={styles.inputIcon} />
                       <input
+                        id="login-email"
+                        autoComplete="email"
                         type="email"
                         required
                         placeholder="e.g. priya@example.com"
@@ -461,10 +518,12 @@ function CustomerAuthPage() {
                   </div>
 
                   <div className={styles.inputGroup}>
-                    <label className={styles.label}>Password</label>
+                    <label className={styles.label} htmlFor="login-password">Password</label>
                     <div className={styles.inputWrap}>
                       <Lock size={16} className={styles.inputIcon} />
                       <input
+                        id="login-password"
+                        autoComplete="current-password"
                         type={showPwd ? 'text' : 'password'}
                         required
                         placeholder="••••••••"
@@ -476,6 +535,7 @@ function CustomerAuthPage() {
                         type="button"
                         onClick={() => setShowPwd((v) => !v)}
                         className={styles.eyeBtn}
+                        aria-label={showPwd ? 'Hide password' : 'Show password'}
                       >
                         {showPwd ? <EyeOff size={16} /> : <Eye size={16} />}
                       </button>
@@ -505,69 +565,64 @@ function CustomerAuthPage() {
                 <div className={styles.form}>
                   <div className={styles.formHeader}>
                     <span className={styles.formTag}>
-                      <Sparkles size={12} /> REHAS Consecrated Boutique
+                      <Sparkles size={12} /> {siteConfig.brand.name}
                     </span>
-                    <h2 className={styles.formTitle}>Create Sacred Account</h2>
+                    <h2 className={styles.formTitle}>Create your account</h2>
                     <p className={styles.formSubtitle}>
                       {registerStep === 1
-                        ? 'Step 1 of 3: Provide your contact credentials'
+                        ? 'Step 1 of 3: Tell us about you'
                         : registerStep === 2
-                        ? 'Step 2 of 3: Verify the one-time code sent to your email'
-                        : 'Step 3 of 3: Set your personal account password'}
+                          ? 'Step 2 of 3: Verify the one-time code sent to your email'
+                          : 'Step 3 of 3: Set your personal account password'}
                     </p>
                   </div>
 
                   {/* 3-Step Visual Progress Stepper */}
                   <div className={styles.stepper}>
                     <div
-                      className={`${styles.stepItem} ${
-                        registerStep === 1
+                      className={`${styles.stepItem} ${registerStep === 1
                           ? styles.stepActive
                           : registerStep > 1
-                          ? styles.stepCompleted
-                          : ''
-                      }`}
+                            ? styles.stepCompleted
+                            : ''
+                        }`}
                     >
                       <div className={styles.stepBadge}>
                         {registerStep > 1 ? <CheckCircle2 size={16} /> : '1'}
                       </div>
-                      <span className={styles.stepLabel}>1. Details</span>
+                      <span className={styles.stepLabel}>Details</span>
                     </div>
 
                     <div
-                      className={`${styles.stepLine} ${
-                        registerStep > 1 ? styles.stepLineActive : ''
-                      }`}
+                      className={`${styles.stepLine} ${registerStep > 1 ? styles.stepLineActive : ''
+                        }`}
                     />
 
                     <div
-                      className={`${styles.stepItem} ${
-                        registerStep === 2
+                      className={`${styles.stepItem} ${registerStep === 2
                           ? styles.stepActive
                           : registerStep > 2
-                          ? styles.stepCompleted
-                          : ''
-                      }`}
+                            ? styles.stepCompleted
+                            : ''
+                        }`}
                     >
                       <div className={styles.stepBadge}>
                         {registerStep > 2 ? <CheckCircle2 size={16} /> : '2'}
                       </div>
-                      <span className={styles.stepLabel}>2. Verify OTP</span>
+                      <span className={styles.stepLabel}>Verify OTP</span>
                     </div>
 
                     <div
-                      className={`${styles.stepLine} ${
-                        registerStep > 2 ? styles.stepLineActive : ''
-                      }`}
+                      className={`${styles.stepLine} ${registerStep > 2 ? styles.stepLineActive : ''
+                        }`}
                     />
 
                     <div
-                      className={`${styles.stepItem} ${
-                        registerStep === 3 ? styles.stepActive : ''
-                      }`}
+                      className={`${styles.stepItem} ${registerStep === 3 ? styles.stepActive : ''
+                        }`}
                     >
                       <div className={styles.stepBadge}>3</div>
-                      <span className={styles.stepLabel}>3. Password</span>
+                      <span className={styles.stepLabel}>Password</span>
                     </div>
                   </div>
 
@@ -575,12 +630,14 @@ function CustomerAuthPage() {
                   {registerStep === 1 && (
                     <form onSubmit={handleSendRegisterOtp} className={styles.form}>
                       <div className={styles.inputGroup}>
-                        <label className={styles.label}>
+                        <label className={styles.label} htmlFor="reg-name">
                           <span>Full Name *</span>
                         </label>
                         <div className={styles.inputWrap}>
                           <UserIcon size={18} className={styles.inputIcon} />
                           <input
+                            id="reg-name"
+                            autoComplete="name"
                             type="text"
                             required
                             placeholder="e.g. Priya Sharma"
@@ -592,12 +649,14 @@ function CustomerAuthPage() {
                       </div>
 
                       <div className={styles.inputGroup}>
-                        <label className={styles.label}>
+                        <label className={styles.label} htmlFor="reg-email">
                           <span>Email Address (Receives OTP) *</span>
                         </label>
                         <div className={styles.inputWrap}>
                           <Mail size={18} className={styles.inputIcon} />
                           <input
+                            id="reg-email"
+                            autoComplete="email"
                             type="email"
                             required
                             placeholder="priya@example.com"
@@ -609,13 +668,15 @@ function CustomerAuthPage() {
                       </div>
 
                       <div className={styles.inputGroup}>
-                        <label className={styles.label}>
+                        <label className={styles.label} htmlFor="reg-phone">
                           <span>Mobile Number</span>
                           <span className={styles.optionalTag}>(Optional)</span>
                         </label>
                         <div className={styles.inputWrap}>
                           <Phone size={18} className={styles.inputIcon} />
                           <input
+                            id="reg-phone"
+                            autoComplete="tel-national"
                             type="tel"
                             maxLength={10}
                             placeholder="10-digit Indian mobile (e.g. 9876543210)"
@@ -649,17 +710,8 @@ function CustomerAuthPage() {
                       </div>
 
                       <div className={`${styles.inputGroup} ${styles.otpInputGroup}`}>
-                        <label className={styles.label}>Enter 6-Digit OTP *</label>
-                        <input
-                          type="text"
-                          required
-                          maxLength={6}
-                          placeholder="••••••"
-                          value={registerOtp}
-                          onChange={(e) => setRegisterOtp(e.target.value.replace(/\D/g, ''))}
-                          className={styles.otpInputBig}
-                          autoFocus
-                        />
+                        <label className={styles.label} htmlFor="register-otp">Enter 6-Digit OTP *</label>
+                        <OtpField id="register-otp" value={registerOtp} onChange={setRegisterOtp} autoFocus />
                       </div>
 
                       <div className={styles.resendRow}>
@@ -672,8 +724,8 @@ function CustomerAuthPage() {
                           {sendingOtp
                             ? 'Sending...'
                             : resendCountdown > 0
-                            ? `Resend OTP in ${resendCountdown}s`
-                            : 'Resend OTP'}
+                              ? `Resend OTP in ${resendCountdown}s`
+                              : 'Resend OTP'}
                         </button>
                       </div>
 
@@ -706,18 +758,20 @@ function CustomerAuthPage() {
                     <form onSubmit={handleRegister}>
                       <div className={`${styles.otpHintBox} ${styles.otpVerifiedBox}`}>
                         <span className={styles.otpVerifiedHeader}>
-                          <CheckCircle2 size={16} className={styles.otpVerifiedIcon} /> Email Verified ({email})
+                          <CheckCircle2 size={16} className={styles.otpVerifiedIcon} /> Code entered for {email}
                         </span>
                         <span className={styles.otpVerifiedSubtext}>
-                          Now choose a secure password to finalize your account.
+                          Choose a password. Your code is checked when you create the account.
                         </span>
                       </div>
 
                       <div className={`${styles.inputGroup} ${styles.otpInputGroup}`}>
-                        <label className={styles.label}>Create Password (Min 6 chars) *</label>
+                        <label className={styles.label} htmlFor="reg-password">Create Password (Min 6 chars) *</label>
                         <div className={styles.inputWrap}>
                           <Lock size={16} className={styles.inputIcon} />
                           <input
+                            id="reg-password"
+                            autoComplete="new-password"
                             type={showPwd ? 'text' : 'password'}
                             required
                             minLength={6}
@@ -731,17 +785,21 @@ function CustomerAuthPage() {
                             type="button"
                             onClick={() => setShowPwd((v) => !v)}
                             className={styles.eyeBtn}
+                            aria-label={showPwd ? 'Hide password' : 'Show password'}
                           >
                             {showPwd ? <EyeOff size={16} /> : <Eye size={16} />}
                           </button>
                         </div>
+                        <StrengthStitches password={password} />
                       </div>
 
                       <div className={styles.inputGroup}>
-                        <label className={styles.label}>Confirm Password *</label>
+                        <label className={styles.label} htmlFor="reg-confirm">Confirm Password *</label>
                         <div className={styles.inputWrap}>
                           <Lock size={16} className={styles.inputIcon} />
                           <input
+                            id="reg-confirm"
+                            autoComplete="new-password"
                             type={showConfirmPwd ? 'text' : 'password'}
                             required
                             minLength={6}
@@ -754,10 +812,16 @@ function CustomerAuthPage() {
                             type="button"
                             onClick={() => setShowConfirmPwd((v) => !v)}
                             className={styles.eyeBtn}
+                            aria-label={showConfirmPwd ? 'Hide password' : 'Show password'}
                           >
                             {showConfirmPwd ? <EyeOff size={16} /> : <Eye size={16} />}
                           </button>
                         </div>
+                        {confirmPassword && (
+                          <span className={password === confirmPassword ? styles.matchOk : styles.matchNo} aria-live="polite">
+                            {password === confirmPassword ? 'Passwords match' : 'Passwords do not match yet'}
+                          </span>
+                        )}
                       </div>
 
                       <div className={styles.stepButtonRow}>
@@ -807,10 +871,12 @@ function CustomerAuthPage() {
                   </p>
 
                   <div className={styles.inputGroup}>
-                    <label className={styles.label}>Registered Email Address</label>
+                    <label className={styles.label} htmlFor="forgot-email">Registered Email Address</label>
                     <div className={styles.inputWrap}>
                       <Mail size={16} className={styles.inputIcon} />
                       <input
+                        id="forgot-email"
+                        autoComplete="email"
                         type="email"
                         required
                         placeholder="e.g. priya@example.com"
@@ -836,23 +902,17 @@ function CustomerAuthPage() {
                   </p>
 
                   <div className={styles.inputGroup}>
-                    <label className={styles.label}>6-Digit OTP Code</label>
-                    <input
-                      type="text"
-                      required
-                      maxLength={6}
-                      placeholder="e.g. 123456"
-                      value={forgotOtp}
-                      onChange={(e) => setForgotOtp(e.target.value.replace(/\D/g, ''))}
-                      className={styles.otpInputBig}
-                    />
+                    <label className={styles.label} htmlFor="forgot-otp">6-Digit OTP Code</label>
+                    <OtpField id="forgot-otp" value={forgotOtp} onChange={setForgotOtp} />
                   </div>
 
                   <div className={styles.inputGroup}>
-                    <label className={styles.label}>New Password (Min 6 chars)</label>
+                    <label className={styles.label} htmlFor="reset-password">New Password (Min 6 chars)</label>
                     <div className={styles.inputWrap}>
                       <Lock size={16} className={styles.inputIcon} />
                       <input
+                        id="reset-password"
+                        autoComplete="new-password"
                         type={showPwd ? 'text' : 'password'}
                         required
                         minLength={6}
@@ -865,13 +925,15 @@ function CustomerAuthPage() {
                         type="button"
                         onClick={() => setShowPwd((v) => !v)}
                         className={styles.eyeBtn}
+                        aria-label={showPwd ? 'Hide password' : 'Show password'}
                       >
                         {showPwd ? <EyeOff size={16} /> : <Eye size={16} />}
                       </button>
                     </div>
+                    <StrengthStitches password={newPassword} />
                   </div>
 
-                  <button type="submit" disabled={loading} className={styles.submitBtn}>
+                  <button type="submit" disabled={loading || forgotOtp.length !== 6} className={styles.submitBtn}>
                     {loading ? 'Updating Password...' : 'Verify & Set New Password'}
                   </button>
 
