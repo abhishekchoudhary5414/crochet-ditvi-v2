@@ -18,6 +18,7 @@ import siteConfig from '@/data/site-config.json';
 import { formatINR } from '@/lib/india-localization';
 import { getCart, getWishlist } from '@/lib/store-sync';
 import styles from './Navbar.module.css';
+import LogoImage from '../../../public/logo/logo.svg'
 
 interface NavbarProps {
   cartCount?: number;
@@ -145,7 +146,7 @@ export default function Navbar({ cartCount = 0 }: NavbarProps) {
           <Link href="/" className={styles.logo}>
             <div className={styles.logoImageWrap}>
               <Image
-                src={siteConfig.brand.logo}
+                src={LogoImage}
                 alt={`${siteConfig.brand.name} Logo`}
                 width={44}
                 height={44}

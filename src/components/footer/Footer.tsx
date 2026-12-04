@@ -62,7 +62,7 @@ export default function Footer() {
               <div className={styles.contactRow}>
                 <PhoneCall size={17} className={styles.contactIcon} />
                 <div className={styles.contactText}>
-                  <span className={styles.contactLabel}>Patron Helpline &amp; Astro WhatsApp:</span>
+                  <span className={styles.contactLabel}>Patron Helpline &amp; Ditvi Crochet WhatsApp:</span>
                   <a href={`tel:${phoneNumber}`} className={styles.contactLink}>
                     {phoneNumber}
                   </a>

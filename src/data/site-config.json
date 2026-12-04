@@ -1,26 +1,26 @@
 {
   "brand": {
-    "name": "REHAS",
+    "name": "Ditvi Crochet",
     "subName": "Crochet Items",
     "tagline": "Vedic Astrology & Energy Handcrafted Crochet Items",
     "description": "A portal of authentic cosmic wisdom, Vedic astrology alignment, and energized natural crystal bracelets. Consecrated with sacred beeja mantras for prosperity, protection, and spiritual evolution.",
-    "logo": "/images/rehas-logo.png",
+    "logo": "/logo/logo.png",
     "gstin": "08AABCR1234F1Z9"
   },
   "contact": {
     "phone": "+91 9517973153",
     "rawPhone": "919517973153",
     "whatsappNumber": "919517973153",
-    "email": "crochet items.rehas@gmail.com",
+    "email": "crochet items.ditvi@gmail.com",
     "hours": "24 Hours (Daily)",
     "address": {
-      "centerName": "REHAS Sacred Center",
+      "centerName": "Ditvi Crochet Sacred Center",
       "street": "Chanakya Nagar Road, Agam Kua",
       "city": "Patna",
       "state": "Bihar",
       "pinCode": "800007",
       "country": "India",
-      "fullAddress": "REHAS, Chanakya Nagar Road, Agam Kua, Patna, Bihar, India - 800007"
+      "fullAddress": "Ditvi Crochet, Chanakya Nagar Road, Agam Kua, Patna, Bihar, India - 800007"
     }
   },
   "socials": {

@@ -52,7 +52,7 @@ export default function WhatsAppFloat({
       <div className={styles.iconCircle}>
         <MessageCircle size={28} />
       </div>
-      <span className={styles.label}>Astro WhatsApp</span>
+      <span className={styles.label}>Ditvi Crochet WhatsApp</span>
     </a>
   );
 }
