@@ -641,10 +641,12 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
           setForm((p) => (p.categoryId ? p : { ...p, categoryId: data.categories[0].id }));
         }
       } catch (e: any) {
-        if (e?.name !== 'AbortError') console.error('Failed to load categories:', e);
+        if (!controller.signal.aborted && e?.name !== 'AbortError') {
+          console.error('Failed to load categories:', e);
+        }
       }
     })();
-    return () => controller.abort();
+    return () => controller.abort('Component unmounted');
   }, [initialProduct?.categoryId]);
 
   // Free every blob URL on unmount
