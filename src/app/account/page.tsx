@@ -13,6 +13,7 @@ import Navbar from '@/components/navbar/Navbar';
 import Footer from '@/components/footer/Footer';
 import WhatsAppFloat from '@/components/whatsapp/WhatsAppFloat';
 import BreadcrumbNav from '@/components/common/BreadcrumbNav';
+import Loader from '@/components/admin/loader/Loader';
 import styles from './AccountPage.module.css';
 
 /* ---------- Types & constants ---------- */
@@ -345,6 +346,10 @@ export default function AccountPage() {
     <Link href="/shop" className={styles.btn}><ShoppingBag size={16} /> Shop bracelets <ArrowRight size={16} /></Link>
   );
 
+  if (loading) {
+    return <Loader variant="page" message="Loading your account…" />;
+  }
+
   return (
     <div className={styles.pageWrap}>
       <CrochetBackdrop />
@@ -373,11 +378,7 @@ export default function AccountPage() {
           {/* Sidebar */}
           <aside className={styles.panel}>
             {loading ? (
-              <div className={styles.skCol}>
-                <div className={`${styles.sk} ${styles.skAvatar}`} />
-                <div className={`${styles.sk} ${styles.skLine}`} />
-                <div className={`${styles.sk} ${styles.skBar}`} />
-              </div>
+              <Loader />
             ) : user ? (
               <>
                 <div className={styles.panelHead}>
@@ -424,11 +425,7 @@ export default function AccountPage() {
           {/* Content */}
           <section className={styles.content}>
             {loading ? (
-              <div className={styles.skCol}>
-                <div className={`${styles.sk} ${styles.skTitle}`} />
-                <div className={`${styles.sk} ${styles.skBlock}`} />
-                <div className={`${styles.sk} ${styles.skBlock}`} />
-              </div>
+              <Loader />
             ) : user ? (
               <div className={styles.pane} key={active}>
                 {active === 'overview' && (

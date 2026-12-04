@@ -1,0 +1,495 @@
+/* Ditvi Crochet — Loader. Colors come only from global.css variables. */
+
+/* ---------- Layouts ---------- */
+
+.page,
+.section {
+    position: relative;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--background);
+}
+
+.page {
+    position: fixed;
+    inset: 0;
+    z-index: 1200;
+    padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+}
+
+.section {
+    width: 100%;
+    min-height: 320px;
+    padding: 24px 16px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+}
+
+.inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    vertical-align: middle;
+}
+
+.inlineBall {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 44px;
+}
+
+.inlineText {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-secondary);
+}
+
+/* ---------- Background SVG ---------- */
+
+.bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+.chainLoop {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 2;
+}
+
+.bgLine {
+    fill: none;
+    stroke: var(--secondary);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 2 12;
+    opacity: 0.6;
+}
+
+.symBall {
+    fill: var(--primary-light);
+    stroke: var(--secondary);
+    stroke-width: 2;
+}
+
+.symArc {
+    fill: none;
+    stroke: var(--secondary);
+    stroke-width: 2;
+    stroke-linecap: round;
+}
+
+.symSquare {
+    fill: none;
+    stroke: var(--secondary);
+    stroke-width: 2.5;
+}
+
+.deco {
+    opacity: 0.75;
+    transform-box: fill-box;
+    transform-origin: center;
+    will-change: transform;
+}
+
+.floatA {
+    animation: floatA 7s ease-in-out infinite;
+}
+
+.floatB {
+    animation: floatB 9s ease-in-out infinite;
+}
+
+.spinSlow {
+    animation: spin 24s linear infinite;
+}
+
+@keyframes floatA {
+    50% {
+        transform: translateY(-14px) rotate(6deg);
+    }
+}
+
+@keyframes floatB {
+    50% {
+        transform: translateY(12px) rotate(-8deg);
+    }
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ---------- Content card ---------- */
+
+.content {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    max-width: 400px;
+    padding: 24px 20px;
+    text-align: center;
+    background: color-mix(in srgb, var(--surface) 94%, transparent);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 14px;
+    border-radius: 999px;
+    background: var(--primary-light);
+    color: var(--primary-dark);
+    font-family: var(--font-serif);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+/* ---------- Yarn ball ---------- */
+
+.yarnBtn {
+    width: clamp(150px, 52vw, 200px);
+    padding: 0;
+    border: none;
+    border-radius: 20px;
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.yarnBtn:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 4px;
+}
+
+.yarnWrap {
+    display: block;
+    transition: transform 0.25s ease;
+}
+
+.yarnBtn:hover .yarnWrap {
+    transform: scale(1.06) rotate(-3deg);
+}
+
+.popA {
+    animation: popA 0.4s ease-out;
+}
+
+.popB {
+    animation: popB 0.4s ease-out;
+}
+
+/* two identical keyframes so every tap restarts the bounce */
+@keyframes popA {
+    40% {
+        transform: scale(1.14) rotate(-6deg);
+    }
+}
+
+@keyframes popB {
+    40% {
+        transform: scale(1.14) rotate(-6deg);
+    }
+}
+
+.yarnSvg {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.ball {
+    fill: var(--primary);
+    stroke: var(--primary-dark);
+    stroke-width: 2.5;
+}
+
+.wrap {
+    fill: none;
+    stroke: var(--primary-light);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    opacity: 0.75;
+}
+
+.shine {
+    fill: var(--primary-light);
+    opacity: 0.55;
+}
+
+.ballGroup {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: wobble 2.4s ease-in-out infinite alternate;
+}
+
+@keyframes wobble {
+    from {
+        transform: rotate(-5deg);
+    }
+
+    to {
+        transform: rotate(5deg);
+    }
+}
+
+.thread {
+    fill: none;
+    stroke: var(--secondary);
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-dasharray: 100;
+    stroke-dashoffset: 100;
+    animation: draw 3.2s ease-in-out infinite;
+}
+
+@keyframes draw {
+    0% {
+        stroke-dashoffset: 100;
+    }
+
+    55% {
+        stroke-dashoffset: 0;
+    }
+
+    100% {
+        stroke-dashoffset: -100;
+    }
+}
+
+.hookGroup {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    animation: rock 1.6s ease-in-out infinite alternate;
+}
+
+.hook {
+    fill: none;
+    stroke: var(--text-primary);
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+@keyframes rock {
+    from {
+        transform: rotate(-7deg);
+    }
+
+    to {
+        transform: rotate(7deg);
+    }
+}
+
+/* ---------- Text ---------- */
+
+.text {
+    width: 100%;
+}
+
+.title {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 20px;
+    font-weight: 800;
+    line-height: 1.3;
+    color: var(--text-primary);
+}
+
+.stitches {
+    display: flex;
+    gap: 6px;
+}
+
+.stitch {
+    width: 18px;
+    height: 6px;
+    border-radius: 999px;
+    background: var(--primary);
+    opacity: 0.2;
+    animation: stitchOn 1.4s ease-in-out infinite;
+}
+
+.stitch:nth-child(2) {
+    animation-delay: 0.12s;
+}
+
+.stitch:nth-child(3) {
+    animation-delay: 0.24s;
+}
+
+.stitch:nth-child(4) {
+    animation-delay: 0.36s;
+}
+
+.stitch:nth-child(5) {
+    animation-delay: 0.48s;
+}
+
+.stitch:nth-child(6) {
+    animation-delay: 0.6s;
+}
+
+.stitch:nth-child(7) {
+    animation-delay: 0.72s;
+}
+
+@keyframes stitchOn {
+
+    0%,
+    100% {
+        opacity: 0.2;
+        transform: scaleY(1);
+    }
+
+    40% {
+        opacity: 1;
+        transform: scaleY(1.5);
+    }
+}
+
+.tip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 24px;
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.4;
+    color: var(--text-secondary);
+    animation: tipIn 0.4s ease-out;
+}
+
+.tip svg {
+    flex-shrink: 0;
+    color: var(--primary);
+}
+
+@keyframes tipIn {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+.hint,
+.counter {
+    margin: 0;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.hint {
+    color: var(--text-secondary);
+}
+
+.counter {
+    background: var(--primary-light);
+    color: var(--primary-dark);
+}
+
+/* ---------- Tablet ---------- */
+
+@media (min-width: 640px) {
+    .section {
+        min-height: 380px;
+    }
+
+    .content {
+        max-width: 460px;
+        gap: 16px;
+        padding: 32px 28px;
+    }
+
+    .title {
+        font-size: 24px;
+    }
+
+    .tip {
+        font-size: 14.5px;
+    }
+}
+
+/* ---------- Laptop & desktop ---------- */
+
+@media (min-width: 1024px) {
+    .section {
+        min-height: 440px;
+    }
+
+    .content {
+        max-width: 500px;
+        padding: 36px 36px;
+    }
+
+    .yarnBtn {
+        width: 220px;
+    }
+
+    .title {
+        font-size: 26px;
+    }
+}
+
+@media (min-width: 1440px) {
+    .yarnBtn {
+        width: 240px;
+    }
+
+    .content {
+        max-width: 540px;
+    }
+}
+
+/* ---------- Reduced motion: keep the picture, drop the movement ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+
+    .floatA,
+    .floatB,
+    .spinSlow,
+    .ballGroup,
+    .hookGroup,
+    .stitch,
+    .tip,
+    .popA,
+    .popB {
+        animation: none;
+    }
+
+    .thread {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
+
+    .stitch {
+        opacity: 0.6;
+    }
+
+    .yarnWrap {
+        transition: none;
+    }
+
+    .yarnBtn:hover .yarnWrap {
+        transform: none;
+    }
+
+    .deco {
+        will-change: auto;
+    }
+}
