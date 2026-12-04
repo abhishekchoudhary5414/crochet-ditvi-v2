@@ -26,9 +26,7 @@ export function middleware(request: NextRequest) {
   if (pathname === '/account' || pathname === '/track-order') {
     const customerToken = request.cookies.get('customer_token')?.value;
     if (!customerToken) {
-      const loginUrl = new URL('/login', request.url);
-      loginUrl.searchParams.set('redirect', `${pathname}${request.nextUrl.search}`);
-      return NextResponse.redirect(loginUrl);
+      return NextResponse.redirect(new URL('/login', request.url));
     }
   }
 
@@ -40,9 +38,22 @@ export function middleware(request: NextRequest) {
     }
   }
 
+  // If already logged in and visiting /login, redirect to /account (or redirect param)
+  if (pathname === '/login') {
+    const customerToken = request.cookies.get('customer_token')?.value;
+    if (customerToken) {
+      const rawRedirect = request.nextUrl.searchParams.get('redirect');
+      const target =
+        rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+          ? rawRedirect
+          : '/account';
+      return NextResponse.redirect(new URL(target, request.url));
+    }
+  }
+
   return NextResponse.next();
 }
 
 export const config = {
-  matcher: ['/admin/:path*', '/account', '/account/:path*', '/track-order', '/track-order/:path*'],
+  matcher: ['/admin/:path*', '/account', '/account/:path*', '/track-order', '/track-order/:path*', '/login'],
 };

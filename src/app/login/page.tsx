@@ -106,23 +106,16 @@ function CustomerAuthPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const tabParam = searchParams.get('tab');
-  const redirectParam = searchParams.get('redirect');
+  const rawRedirect = searchParams.get('redirect');
+  const redirectTarget =
+    rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+      ? rawRedirect
+      : null;
   const [mode, setMode] = useState<Mode>(tabParam === 'register' ? 'REGISTER' : 'LOGIN');
   const [user, setUser] = useState<AuthUser | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
 
-  // Determine safe redirect destination
-  // If user is registering, always land directly on their /account page unless explicitly specified
-  const getRedirectUrl = () => {
-    if (redirectParam && redirectParam.startsWith('/')) {
-      // Rejects "//other-site.com" style values that would leave this website
-      const url = new URL(redirectParam, window.location.origin);
-      if (url.origin === window.location.origin) {
-        return url.pathname + url.search + url.hash;
-      }
-    }
-    return '/account';
-  };
+  // Customer sign-in and registration always land on the account page.
 
   // Form fields
   const [name, setName] = useState('');
@@ -166,7 +159,11 @@ function CustomerAuthPage() {
         const res = await fetch('/api/auth/me');
         if (res.ok) {
           const data = await res.json();
-          if (data.user) setUser(data.user);
+          if (data.user) {
+            setUser(data.user);
+            window.location.replace(redirectTarget || '/account');
+            return;
+          }
         }
       } catch {
         // Ignore
@@ -192,8 +189,7 @@ function CustomerAuthPage() {
       if (!res.ok) throw new Error(data.error || 'Sign in failed');
       setUser(data.user);
       await mergeLocalStoreWithServer();
-      router.push(getRedirectUrl());
-      router.refresh();
+      window.location.replace(redirectTarget || '/account');
     } catch (err: unknown) {
       setError(getErrorMessage(err, 'Sign in failed'));
     } finally {
@@ -285,8 +281,7 @@ function CustomerAuthPage() {
       setUser(data.user);
       await mergeLocalStoreWithServer();
       // Successful account creation ALWAYS redirects to /account
-      router.push('/account');
-      router.refresh();
+      window.location.replace(redirectTarget || '/account');
     } catch (err: unknown) {
       setError(getErrorMessage(err, 'Registration failed'));
     } finally {
@@ -359,43 +354,10 @@ function CustomerAuthPage() {
 
       <main className={styles.main}>
         <CrochetBackground />
-        {checkingSession ? (
+        {checkingSession || user ? (
           <div className={styles.loadingMessage} role="status">
             <span className={styles.spinner} />
-            Winding up your yarn...
-          </div>
-        ) : user ? (
-          <div className={styles.loggedInCard}>
-            <div className={styles.avatarCircle}>
-              {(user.name || siteConfig.brand.name)[0].toUpperCase()}
-            </div>
-            <h1 className={`${styles.formTitle} ${styles.welcomeTitle}`}>
-              Welcome back, {user.name}!
-            </h1>
-            <p className={styles.formSubtitle}>{user.email}</p>
-
-            <div className={styles.userGrid}>
-              <Link href="/cart" className={styles.userGridItem}>
-                <ShoppingBag size={20} color="var(--primary)" />
-                <span>My Cart</span>
-              </Link>
-              <Link href="/wishlist" className={styles.userGridItem}>
-                <Heart size={20} color="var(--primary)" />
-                <span>My Wishlist</span>
-              </Link>
-              <Link href="/track-order" className={styles.userGridItem}>
-                <Truck size={20} color="var(--primary)" />
-                <span>Track Orders</span>
-              </Link>
-              <Link href="/shop" className={styles.userGridItem}>
-                <Sparkles size={20} color="var(--primary)" />
-                <span>Shop Crochet</span>
-              </Link>
-            </div>
-
-            <button type="button" onClick={handleLogout} className={styles.logoutBtn}>
-              <LogOut size={16} /> Sign Out of Account
-            </button>
+            {user ? 'Redirecting to your account...' : 'Winding up your yarn...'}
           </div>
         ) : (
           <div className={styles.authCard}>

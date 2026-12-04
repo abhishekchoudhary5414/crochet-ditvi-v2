@@ -189,7 +189,7 @@ export default function AccountPage() {
       const res = await fetch('/api/account');
       if (res.status === 401) {
         localStorage.removeItem(CACHE_KEY);
-        router.replace('/login?redirect=/account');
+        router.replace('/login');
         return;
       }
       const result = await res.json();
