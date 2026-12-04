@@ -177,7 +177,7 @@ export default function Navbar({ cartCount = 0 }: NavbarProps) {
               pathname.startsWith('/shop') || pathname.startsWith('/product') ? styles.navLinkActive : ''
             }`}
           >
-            Bracelets
+            Buy Crochet
           </Link>
           <Link href="/#categories" className={styles.navLink}>Category</Link>
           <Link href="/about" className={styles.navLink}>About</Link>
