@@ -1,33 +1,12 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { clearLocalStoreOnLogout, getWishlist, syncStoreFromServer } from '@/lib/store-sync';
-import { 
-  User, 
-  Package, 
-  MapPin, 
-  Heart, 
-  LogOut, 
-  Plus, 
-  Trash2, 
-  ChevronRight, 
-  Pencil,
-  Sparkles,
-  ShieldCheck,
-  CheckCircle2,
-  Phone,
-  Mail,
-  Calendar,
-  AlertCircle,
-  ShoppingBag,
-  ExternalLink,
-  ArrowRight,
-  Star,
-  Send,
-  X,
-  MessageSquare
+import {
+  User, Package, MapPin, Heart, LogOut, Plus, Trash2, ChevronRight, Pencil, Sparkles,
+  CheckCircle2, Phone, Mail, AlertCircle, ShoppingBag, ArrowRight, Star, Send, X,
 } from 'lucide-react';
 import AnnouncementBar from '@/components/announcement-bar/AnnouncementBar';
 import Navbar from '@/components/navbar/Navbar';
@@ -36,183 +15,232 @@ import WhatsAppFloat from '@/components/whatsapp/WhatsAppFloat';
 import BreadcrumbNav from '@/components/common/BreadcrumbNav';
 import styles from './AccountPage.module.css';
 
-const emptyAddress = { 
-  id: '', 
-  fullName: '', 
-  phone: '', 
-  flatBuilding: '', 
-  streetArea: '', 
-  landmark: '', 
-  city: '', 
-  state: '', 
-  pinCode: '', 
-  isDefault: false 
+/* ---------- Types & constants ---------- */
+type Tab = 'overview' | 'orders' | 'addresses';
+type Address = {
+  id: string; fullName: string; phone: string; flatBuilding: string; streetArea: string;
+  landmark: string; city: string; state: string; pinCode: string; isDefault: boolean;
 };
-
 type AccountData = {
-  user: { 
-    id: string; 
-    name: string; 
-    email: string; 
-    phone?: string; 
-    createdAt: string; 
-    addresses: any[] 
-  };
+  user: { id: string; name: string; email: string; phone?: string; createdAt: string; addresses: Address[] };
   orders: any[];
 };
+type ReviewTarget = { productId: string; productName: string; productImage?: string; orderNumber: string };
 
+const CACHE_KEY = 'rehas_account_cache';
+const EMPTY_ADDRESS: Address = {
+  id: '', fullName: '', phone: '', flatBuilding: '', streetArea: '',
+  landmark: '', city: '', state: '', pinCode: '', isDefault: false,
+};
+const TABS: { id: Tab; label: string; icon: React.ElementType }[] = [
+  { id: 'overview', label: 'Overview', icon: User },
+  { id: 'orders', label: 'Orders', icon: Package },
+  { id: 'addresses', label: 'Addresses', icon: MapPin },
+];
+const RATING_LABELS = ['', 'Could be better', 'Could be better', 'It’s okay', 'Really good', 'Loved it'];
+const ORDER_STEPS = ['PENDING', 'SHIPPED', 'DELIVERED'];
+const ADDRESS_FIELDS: { key: keyof Address; label: string; placeholder: string; full?: boolean; required?: boolean; digits?: number }[] = [
+  { key: 'fullName', label: 'Full name', placeholder: 'e.g. Priya Sharma', required: true },
+  { key: 'phone', label: '10-digit mobile number', placeholder: 'e.g. 9876543210', required: true, digits: 10 },
+  { key: 'flatBuilding', label: 'Flat, house no., building', placeholder: 'e.g. Flat 402, Lotus Residency', required: true, full: true },
+  { key: 'streetArea', label: 'Area, street, sector, village', placeholder: 'e.g. MG Road', required: true, full: true },
+  { key: 'landmark', label: 'Landmark (optional)', placeholder: 'e.g. Near Shiva Temple' },
+  { key: 'city', label: 'City', placeholder: 'e.g. Indore', required: true },
+  { key: 'state', label: 'State', placeholder: 'e.g. Madhya Pradesh', required: true },
+  { key: 'pinCode', label: '6-digit PIN code', placeholder: 'e.g. 452001', required: true, digits: 6 },
+];
+
+const formatDate = (d: string, withDay = false) =>
+  new Date(d).toLocaleDateString('en-IN', { ...(withDay && { day: 'numeric' }), month: 'short', year: 'numeric' });
+
+async function sendJson(url: string, method: string, body?: unknown) {
+  const res = await fetch(url, {
+    method,
+    headers: { 'Content-Type': 'application/json' },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  return { ok: res.ok, data: await res.json().catch(() => ({})) };
+}
+
+/* ---------- Decorative crochet SVGs (colours come from CSS) ---------- */
+function CrochetBackdrop() {
+  return (
+    <div className={styles.backdrop} aria-hidden="true">
+      <svg className={styles.bdYarn} viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="38" />
+        <path d="M18 38c20 8 44 8 64 0M13 56c24 10 50 10 74 0M24 74c16 6 36 6 52 0M36 15c-8 24-8 54 2 72M62 14c8 22 8 52-2 73" />
+        <path d="M82 70c10 6 6 20-6 20-10 0-14 4-18 10" strokeDasharray="2 6" />
+      </svg>
+      <svg className={styles.bdFlower} viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="9" />
+        {[0, 72, 144, 216, 288].map((r) => (
+          <ellipse key={r} cx="50" cy="22" rx="12" ry="17" transform={`rotate(${r} 50 50)`} />
+        ))}
+      </svg>
+      <svg className={styles.bdGranny} viewBox="0 0 100 100">
+        <rect x="6" y="6" width="88" height="88" rx="8" />
+        <rect x="22" y="22" width="56" height="56" rx="6" />
+        <rect x="36" y="36" width="28" height="28" rx="4" />
+        <path d="M6 6l16 16M94 6L78 22M6 94l16-16M94 94L78 78" strokeDasharray="2 5" />
+      </svg>
+      <svg className={styles.bdHook} viewBox="0 0 200 40">
+        <path d="M8 20h140" />
+        <path d="M148 12h40a6 6 0 0 1 0 16h-40z" />
+        <path d="M8 20c-4-8 2-14 10-12 4 1 5 6 2 8" />
+      </svg>
+      <svg className={styles.bdHeart} viewBox="0 0 100 100">
+        <path d="M50 86C20 62 10 44 10 31 10 20 18 13 28 13c8 0 16 5 22 14 6-9 14-14 22-14 10 0 18 7 18 18 0 13-10 31-40 55z" />
+        <path d="M30 32l10 10M45 28l10 10M60 32l10 10M38 52l10 10M52 52l10 10" strokeDasharray="2 5" />
+      </svg>
+      <svg className={styles.bdChain} viewBox="0 0 240 40">
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <ellipse key={i} cx={22 + i * 38} cy="20" rx="20" ry="11" />
+        ))}
+      </svg>
+      <svg className={styles.bdThread} viewBox="0 0 1200 160" preserveAspectRatio="none">
+        <path d="M0 110c150-70 250 60 400 0s250-70 400 0 250 60 400-20" />
+      </svg>
+    </div>
+  );
+}
+
+function EmptyState({ title, text, children }: { title: string; text: string; children?: React.ReactNode }) {
+  return (
+    <div className={styles.empty}>
+      <svg className={styles.emptyArt} viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="34" />
+        <path d="M20 40c18 8 42 8 60 0M16 56c22 10 46 10 68 0M32 22c-6 20-6 44 2 58M64 20c6 20 6 44-2 59" />
+      </svg>
+      <h2>{title}</h2>
+      <p>{text}</p>
+      {children}
+    </div>
+  );
+}
+
+function PageHead({ title, text, action }: { title: string; text: string; action: React.ReactNode }) {
+  return (
+    <header className={styles.head}>
+      <div>
+        <h1>{title}</h1>
+        <p>{text}</p>
+      </div>
+      {action}
+    </header>
+  );
+}
+
+function OrderProgress({ status }: { status: string }) {
+  if (status === 'CANCELLED') return null;
+  const current = Math.max(ORDER_STEPS.indexOf(status === 'DISPATCHED' ? 'SHIPPED' : status), 0);
+  return (
+    <ol className={styles.progress} aria-label="Order progress">
+      {ORDER_STEPS.map((step, i) => (
+        <li key={step} className={i <= current ? styles.stepDone : ''}>
+          <span />
+          {step.charAt(0) + step.slice(1).toLowerCase()}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/* ---------- Page ---------- */
 export default function AccountPage() {
   const router = useRouter();
   const [data, setData] = useState<AccountData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [active, setActive] = useState('overview');
+  const [active, setActive] = useState<Tab>('overview');
+  const [wishlistCount, setWishlistCount] = useState(0);
+  const [toast, setToast] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
-  // Address Management State
   const [showAddressForm, setShowAddressForm] = useState(false);
-  const [address, setAddress] = useState(emptyAddress);
+  const [address, setAddress] = useState<Address>(EMPTY_ADDRESS);
   const [savingAddress, setSavingAddress] = useState(false);
 
-  // Profile Edit State
   const [isEditingProfile, setIsEditingProfile] = useState(false);
   const [profileName, setProfileName] = useState('');
   const [profilePhone, setProfilePhone] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
 
-  // Review Modal State for Delivered Products
-  const [reviewModalProduct, setReviewModalProduct] = useState<{
-    productId: string;
-    productName: string;
-    productImage?: string;
-    orderNumber: string;
-  } | null>(null);
-  const [reviewRating, setReviewRating] = useState(5);
-  const [reviewComment, setReviewComment] = useState('');
+  const [review, setReview] = useState<ReviewTarget | null>(null);
+  const [rating, setRating] = useState(5);
+  const [hoverRating, setHoverRating] = useState(0);
+  const [comment, setComment] = useState('');
   const [submittingReview, setSubmittingReview] = useState(false);
-  const [reviewSuccess, setReviewSuccess] = useState<string | null>(null);
-  const [reviewError, setReviewError] = useState<string | null>(null);
+  const [reviewNote, setReviewNote] = useState<{ text: string; type: 'ok' | 'err' } | null>(null);
 
-  const [message, setMessage] = useState('');
-  const [messageType, setMessageType] = useState<'success' | 'error'>('success');
+  const notify = (text: string, type: 'success' | 'error' = 'success') => setToast({ text, type });
 
-  // Wishlist item count in state
-  const [wishlistCount, setWishlistCount] = useState(0);
+  const applyData = useCallback((result: AccountData) => {
+    setData(result);
+    setProfileName(result.user.name || '');
+    setProfilePhone(result.user.phone || '');
+  }, []);
 
-  async function handleAccountReviewSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!reviewModalProduct || !reviewComment.trim()) return;
-
-    setSubmittingReview(true);
-    setReviewSuccess(null);
-    setReviewError(null);
-
-    try {
-      const res = await fetch('/api/reviews', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          productId: reviewModalProduct.productId,
-          rating: reviewRating,
-          orderNumber: reviewModalProduct.orderNumber,
-          author: data?.user?.name || 'Verified Patron',
-          comment: reviewComment.trim(),
-        }),
-      });
-
-      const resData = await res.json();
-      if (!res.ok) {
-        setReviewError(resData.error || 'Failed to submit review');
-      } else {
-        setReviewSuccess('Dhanyawad! Your verified delivered review has been published.');
-        setTimeout(() => {
-          setReviewModalProduct(null);
-          setReviewComment('');
-          setReviewSuccess(null);
-        }, 2200);
-      }
-    } catch {
-      setReviewError('An unexpected error occurred while posting your review.');
-    } finally {
-      setSubmittingReview(false);
-    }
-  }
-
-  async function loadAccount(isBackground = false) {
-    if (!isBackground) {
-      // 1. Instant Cache-First Hydration
+  const loadAccount = useCallback(async (background = false) => {
+    if (!background) {
       try {
-        const cached = localStorage.getItem('rehas_account_cache');
-        if (cached) {
-          const parsed = JSON.parse(cached);
-          if (parsed && parsed.user) {
-            setData(parsed);
-            setProfileName(parsed.user.name || '');
-            setProfilePhone(parsed.user.phone || '');
-            setLoading(false);
-          }
-        }
-      } catch {
-        // ignore cache read failure
-      }
+        const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+        if (cached?.user) { applyData(cached); setLoading(false); }
+      } catch { /* ignore cache read failure */ }
     }
-
     try {
       const res = await fetch('/api/account');
       if (res.status === 401) {
-        localStorage.removeItem('rehas_account_cache');
+        localStorage.removeItem(CACHE_KEY);
         router.replace('/login?redirect=/account');
         return;
       }
       const result = await res.json();
       if (res.ok && result.user) {
-        setData(result);
-        setProfileName(result.user.name || '');
-        setProfilePhone(result.user.phone || '');
-        try {
-          localStorage.setItem('rehas_account_cache', JSON.stringify(result));
-        } catch {
-          // ignore cache write failure
-        }
+        applyData(result);
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify(result)); } catch { /* ignore */ }
       }
-    } catch {
-      // ignore
-    } finally {
+    } catch { /* ignore */ } finally {
       setLoading(false);
     }
-  }
+  }, [applyData, router]);
 
   useEffect(() => {
     loadAccount();
-    const syncWlCount = () => setWishlistCount(getWishlist().length);
-    syncWlCount();
-    void syncStoreFromServer().then(syncWlCount);
-    window.addEventListener('rehas_wishlist_updated', syncWlCount);
-    return () => window.removeEventListener('rehas_wishlist_updated', syncWlCount);
-  }, []);
+    const syncCount = () => setWishlistCount(getWishlist().length);
+    syncCount();
+    void syncStoreFromServer().then(syncCount);
+    window.addEventListener('rehas_wishlist_updated', syncCount);
+    return () => window.removeEventListener('rehas_wishlist_updated', syncCount);
+  }, [loadAccount]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  function goTab(tab: Tab) {
+    setActive(tab);
+    setShowAddressForm(false);
+    setIsEditingProfile(false);
+    setToast(null);
+  }
+
+  function openAddressForm(value: Address = EMPTY_ADDRESS) {
+    setAddress(value);
+    setShowAddressForm(true);
+  }
 
   async function saveAddress(e: React.FormEvent) {
     e.preventDefault();
     setSavingAddress(true);
-    setMessage('');
     try {
-      const res = await fetch('/api/account/addresses', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(address),
-      });
-      const result = await res.json();
-      if (!res.ok) {
-        setMessageType('error');
-        setMessage(result.error || 'Could not save address');
-      } else {
-        setAddress(emptyAddress);
-        setShowAddressForm(false);
-        setMessageType('success');
-        setMessage(address.id ? 'Delivery address updated successfully!' : 'New delivery address added successfully!');
-        await loadAccount();
-      }
+      const { ok, data: result } = await sendJson('/api/account/addresses', 'POST', address);
+      if (!ok) return notify(result.error || 'Could not save the address. Please check the details.', 'error');
+      notify(address.id ? 'Address updated.' : 'Address added.');
+      setAddress(EMPTY_ADDRESS);
+      setShowAddressForm(false);
+      await loadAccount(true);
     } catch {
-      setMessageType('error');
-      setMessage('Failed to save delivery address.');
+      notify('Could not save the address. Please try again.', 'error');
     } finally {
       setSavingAddress(false);
     }
@@ -220,855 +248,401 @@ export default function AccountPage() {
 
   async function makeDefaultAddress(id: string) {
     try {
-      const res = await fetch('/api/account/addresses', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id, isDefault: true }),
-      });
-      if (res.ok) {
-        setMessageType('success');
-        setMessage('Primary delivery address updated.');
-        await loadAccount();
-      }
-    } catch {
-      // ignore
-    }
+      const { ok } = await sendJson('/api/account/addresses', 'PATCH', { id, isDefault: true });
+      if (ok) { notify('Default address updated.'); await loadAccount(true); }
+    } catch { /* ignore */ }
   }
 
   async function deleteAddress(id: string) {
-    if (!confirm('Are you sure you want to remove this delivery address?')) return;
+    if (!confirm('Remove this address?')) return;
     try {
       await fetch(`/api/account/addresses?id=${id}`, { method: 'DELETE' });
-      setMessageType('success');
-      setMessage('Address removed.');
-      await loadAccount();
-    } catch {
-      // ignore
-    }
+      notify('Address removed.');
+      await loadAccount(true);
+    } catch { /* ignore */ }
   }
 
-  async function handleUpdateProfile(e: React.FormEvent) {
+  async function updateProfile(e: React.FormEvent) {
     e.preventDefault();
     setSavingProfile(true);
-    setMessage('');
     try {
-      const res = await fetch('/api/account/profile', {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: profileName, phone: profilePhone }),
-      });
-      const result = await res.json();
-      if (!res.ok) {
-        setMessageType('error');
-        setMessage(result.error || 'Could not update profile');
-      } else {
-        setMessageType('success');
-        setMessage('Personal profile updated successfully!');
-        setIsEditingProfile(false);
-        await loadAccount();
-      }
+      const { ok, data: result } = await sendJson('/api/account/profile', 'PUT', { name: profileName, phone: profilePhone });
+      if (!ok) return notify(result.error || 'Could not update your details. Please try again.', 'error');
+      notify('Your details are saved.');
+      setIsEditingProfile(false);
+      await loadAccount(true);
     } catch {
-      setMessageType('error');
-      setMessage('Failed to update profile.');
+      notify('Could not update your details. Please try again.', 'error');
     } finally {
       setSavingProfile(false);
     }
   }
 
+  function openReview(target: ReviewTarget) {
+    setReview(target);
+    setRating(5);
+    setHoverRating(0);
+    setComment('');
+    setReviewNote(null);
+  }
+
+  async function submitReview(e: React.FormEvent) {
+    e.preventDefault();
+    if (!review || !comment.trim()) return;
+    setSubmittingReview(true);
+    setReviewNote(null);
+    try {
+      const { ok, data: result } = await sendJson('/api/reviews', 'POST', {
+        productId: review.productId,
+        rating,
+        orderNumber: review.orderNumber,
+        author: data?.user?.name || 'Verified Patron',
+        comment: comment.trim(),
+      });
+      if (!ok) return setReviewNote({ type: 'err', text: result.error || 'Could not post your review. Please try again.' });
+      setReviewNote({ type: 'ok', text: 'Dhanyawad! Your review has been posted.' });
+      setTimeout(() => setReview(null), 2200);
+    } catch {
+      setReviewNote({ type: 'err', text: 'Something went wrong while posting your review. Please try again.' });
+    } finally {
+      setSubmittingReview(false);
+    }
+  }
+
   async function logout() {
     try {
-      localStorage.removeItem('rehas_account_cache');
+      localStorage.removeItem(CACHE_KEY);
       clearLocalStoreOnLogout();
     } catch { /* ignore */ }
     await fetch('/api/auth/me', { method: 'DELETE' });
     router.replace('/login');
   }
 
-  const initials = data?.user.name
-    ?.split(' ')
-    .map((n) => n[0])
-    .join('')
-    .slice(0, 2)
-    .toUpperCase() || 'RM';
+  const user = data?.user;
+  const orders = data?.orders ?? [];
+  const addresses = user?.addresses ?? [];
+  const counts: Record<Tab, number | null> = { overview: null, orders: orders.length, addresses: addresses.length };
+  const initials = user?.name?.split(' ').map((n) => n[0]).join('').slice(0, 2).toUpperCase() || 'RM';
+  const firstName = user?.name?.split(' ')[0] || '';
+  const primary = addresses.find((a) => a.isDefault) || addresses[0];
+  const shopButton = (
+    <Link href="/shop" className={styles.btn}><ShoppingBag size={16} /> Shop bracelets <ArrowRight size={16} /></Link>
+  );
 
   return (
     <div className={styles.pageWrap}>
+      <CrochetBackdrop />
       <AnnouncementBar />
       <Navbar />
 
       <main className={styles.main}>
-        {/* Common Reusable Breadcrumb & Back Navigation */}
         <BreadcrumbNav
           items={[
             { label: 'My Account', href: active !== 'overview' ? '/account' : undefined },
-            ...(active !== 'overview'
-              ? [
-                  {
-                    label:
-                      active === 'addresses'
-                        ? 'Saved Addresses'
-                        : active === 'orders'
-                        ? 'My Orders'
-                        : 'Personal Information',
-                  },
-                ]
-              : []),
+            ...(active !== 'overview' ? [{ label: active === 'addresses' ? 'Saved Addresses' : 'My Orders' }] : []),
           ]}
           showBackButton={true}
           backLabel="Back"
         />
 
-        {/* Dynamic Feedback Notification */}
-        {message && (
-          <div 
-            className={styles.message} 
-            style={messageType === 'error' ? { background: '#FEF2F2', borderColor: '#FECACA', color: '#B91C1C' } : {}}
-          >
-            {messageType === 'success' ? <CheckCircle2 size={16} /> : <AlertCircle size={16} />}
-            <span>{message}</span>
+        {toast && (
+          <div className={`${styles.toast} ${toast.type === 'error' ? styles.toastError : ''}`} role="status">
+            {toast.type === 'success' ? <CheckCircle2 size={18} /> : <AlertCircle size={18} />}
+            <span>{toast.text}</span>
+            <button type="button" className={styles.toastClose} onClick={() => setToast(null)} aria-label="Dismiss"><X size={16} /></button>
           </div>
         )}
 
-        {/* Top Luxury Patron Welcome Hero Banner */}
-        {loading ? (
-          <div className={styles.skeletonHero}>
-            <div className={styles.skeletonHeroLeft}>
-              <div className={`${styles.shimmerBase} ${styles.skeletonHeroAvatar}`} />
-              <div className={styles.skeletonHeroLines}>
-                <div className={`${styles.shimmerBase} ${styles.skeletonHeroBadge}`} />
-                <div className={`${styles.shimmerBase} ${styles.skeletonHeroTitle}`} />
-                <div className={`${styles.shimmerBase} ${styles.skeletonHeroMeta}`} />
-              </div>
-            </div>
-            <div className={`${styles.shimmerBase} ${styles.skeletonHeroBtn}`} />
-          </div>
-        ) : data ? (
-          <section className={styles.patronHero}>
-            <div className={styles.patronHeroLeft}>
-              <div className={styles.heroAvatar}>{initials}</div>
-              <div className={styles.heroDetails}>
-                <div className={styles.heroGreetingRow}>
-                  <span className={styles.heroGreeting}>Vedic Boutique Portal</span>
-                  <span className={styles.patronCrownBadge}>
-                    <Sparkles size={11} /> Consecrated Patron
-                  </span>
-                </div>
-                <h1 className={styles.heroName}>{data.user.name}</h1>
-                <div className={styles.heroMeta}>
-                  <div className={styles.heroMetaItem}>
-                    <Mail size={14} />
-                    <span>{data.user.email}</span>
-                  </div>
-                  {data.user.phone && (
-                    <div className={styles.heroMetaItem}>
-                      <Phone size={14} />
-                      <span>+91 {data.user.phone}</span>
-                    </div>
-                  )}
-                  <div className={styles.heroMetaItem}>
-                    <Calendar size={14} />
-                    <span>Member since {new Date(data.user.createdAt).toLocaleDateString('en-IN', { month: 'short', year: 'numeric' })}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className={styles.heroActions}>
-              <Link href="/shop" className={styles.heroShopBtn}>
-                <ShoppingBag size={16} />
-                <span>Explore Bracelets</span>
-              </Link>
-              <button type="button" onClick={logout} className={styles.heroLogoutBtn}>
-                <LogOut size={15} />
-                <span>Sign Out</span>
-              </button>
-            </div>
-          </section>
-        ) : null}
-
         <div className={styles.layout}>
-          {/* Left Sidebar Menu */}
-          <aside className={styles.sidebar}>
+          {/* Sidebar */}
+          <aside className={styles.panel}>
             {loading ? (
-              <div>
-                <div className={styles.skeletonSidebarBlock}>
-                  <div className={`${styles.shimmerBase} ${styles.skeletonSidebarAvatar}`} />
-                  <div className={styles.skeletonSidebarLines}>
-                    <div className={`${styles.shimmerBase} ${styles.skeletonSidebarLineSm}`} />
-                    <div className={`${styles.shimmerBase} ${styles.skeletonSidebarLineLg}`} />
-                    <div className={`${styles.shimmerBase} ${styles.skeletonSidebarBadge}`} />
+              <div className={styles.skCol}>
+                <div className={`${styles.sk} ${styles.skAvatar}`} />
+                <div className={`${styles.sk} ${styles.skLine}`} />
+                <div className={`${styles.sk} ${styles.skBar}`} />
+              </div>
+            ) : user ? (
+              <>
+                <div className={styles.panelHead}>
+                  <div className={styles.avatar}>{initials}</div>
+                  <div>
+                    <h2 className={styles.panelName}>{user.name}</h2>
+                    <p className={styles.panelSince}>Stitching with us since {formatDate(user.createdAt)}</p>
                   </div>
                 </div>
-                <div className={styles.skeletonMenuItems}>
-                  <div className={`${styles.shimmerBase} ${styles.skeletonMenuItem}`} />
-                  <div className={`${styles.shimmerBase} ${styles.skeletonMenuItem}`} />
-                  <div className={`${styles.shimmerBase} ${styles.skeletonMenuItem}`} />
-                  <div className={`${styles.shimmerBase} ${styles.skeletonMenuItem}`} />
-                </div>
-              </div>
-            ) : (
-              <nav className={styles.menu}>
-                <button 
-                  className={`${styles.menuItem} ${active === 'overview' ? styles.menuActive : ''}`} 
-                  onClick={() => { setActive('overview'); setShowAddressForm(false); setIsEditingProfile(false); setMessage(''); }}
-                >
-                  <User size={18} /> Account Overview
-                </button>
-                <button 
-                  className={`${styles.menuItem} ${active === 'orders' ? styles.menuActive : ''}`} 
-                  onClick={() => { setActive('orders'); setShowAddressForm(false); setIsEditingProfile(false); setMessage(''); }}
-                >
-                  <Package size={18} /> My Sacred Orders <span>{data?.orders.length || 0}</span>
-                </button>
-                <button 
-                  className={`${styles.menuItem} ${active === 'addresses' ? styles.menuActive : ''}`} 
-                  onClick={() => { setActive('addresses'); setShowAddressForm(false); setIsEditingProfile(false); setMessage(''); }}
-                >
-                  <MapPin size={18} /> Delivery Addresses <span>{data?.user.addresses.length || 0}</span>
-                </button>
-                <Link href="/wishlist" className={styles.menuItem}>
-                  <Heart size={18} /> My Wishlist <span>{wishlistCount}</span>
-                </Link>
 
-                <div className={styles.sidebarDivider} />
+                <nav className={styles.tabs} style={{ ['--i' as string]: TABS.findIndex((t) => t.id === active) }} aria-label="Account sections">
+                  <span className={styles.pill} aria-hidden="true" />
+                  {TABS.map(({ id, label, icon: Icon }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`${styles.tab} ${active === id ? styles.tabActive : ''}`}
+                      onClick={() => goTab(id)}
+                      aria-current={active === id ? 'page' : undefined}
+                    >
+                      <Icon size={18} /> <span className={styles.tabLabel}>{label}</span>
+                      {counts[id] !== null && <span className={styles.count}>{counts[id]}</span>}
+                    </button>
+                  ))}
+                </nav>
 
-                <div className={styles.sidebarTrustBox}>
-                  <span className={styles.sidebarTrustTitle}>
-                    <ShieldCheck size={14} /> Sacred Consecration
-                  </span>
-                  <p className={styles.sidebarTrustDesc}>
-                    Every item ordered under your patron account is energized through sacred Vedic rituals for divine alignment.
-                  </p>
+                <div className={styles.panelFoot}>
+                  <Link href="/wishlist" className={`${styles.tab} ${styles.wishLink}`}>
+                    <Heart size={18} /> <span className={styles.tabLabel}>Wishlist</span>
+                    <span className={styles.count}>{wishlistCount}</span>
+                  </Link>
+                  <button type="button" onClick={logout} className={styles.signOut}>
+                    <LogOut size={16} /> Sign out
+                  </button>
                 </div>
-              </nav>
-            )}
+              </>
+            ) : null}
           </aside>
 
-          {/* Main Content Showcase */}
+          {/* Content */}
           <section className={styles.content}>
             {loading ? (
-              <div className={styles.skeletonWrap}>
-                {/* Header Bar Skeleton */}
-                <div className={styles.skeletonHeaderBar}>
-                  <div className={styles.skeletonHeaderTitleGroup}>
-                    <div className={`${styles.shimmerBase} ${styles.skeletonHeaderTag}`} />
-                    <div className={`${styles.shimmerBase} ${styles.skeletonHeaderHeading}`} />
-                  </div>
-                  <div className={`${styles.shimmerBase} ${styles.skeletonHeaderRight}`} />
-                </div>
-
-                {/* 3 Metrics Cards Skeleton */}
-                <div className={styles.skeletonCardsGrid}>
-                  <div className={styles.skeletonMetricCard}>
-                    <div className={`${styles.shimmerBase} ${styles.skeletonMetricIcon}`} />
-                    <div className={styles.skeletonMetricLines}>
-                      <div className={`${styles.shimmerBase} ${styles.skeletonMetricVal}`} />
-                      <div className={`${styles.shimmerBase} ${styles.skeletonMetricSub}`} />
-                    </div>
-                  </div>
-                  <div className={styles.skeletonMetricCard}>
-                    <div className={`${styles.shimmerBase} ${styles.skeletonMetricIcon}`} />
-                    <div className={styles.skeletonMetricLines}>
-                      <div className={`${styles.shimmerBase} ${styles.skeletonMetricVal}`} />
-                      <div className={`${styles.shimmerBase} ${styles.skeletonMetricSub}`} />
-                    </div>
-                  </div>
-                  <div className={styles.skeletonMetricCard}>
-                    <div className={`${styles.shimmerBase} ${styles.skeletonMetricIcon}`} style={{ background: '#FFF1F2' }} />
-                    <div className={styles.skeletonMetricLines}>
-                      <div className={`${styles.shimmerBase} ${styles.skeletonMetricVal}`} />
-                      <div className={`${styles.shimmerBase} ${styles.skeletonMetricSub}`} />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Personal Information Card Skeleton */}
-                <div className={styles.skeletonSectionCard}>
-                  <div className={styles.skeletonSectionCardTop}>
-                    <div className={`${styles.shimmerBase} ${styles.skeletonSectionCardTitle}`} />
-                    <div className={`${styles.shimmerBase} ${styles.skeletonSectionCardAction}`} />
-                  </div>
-                  <div className={styles.skeletonSectionBody}>
-                    <div className={styles.skeletonInfoCell}>
-                      <div className={`${styles.shimmerBase} ${styles.skeletonInfoCellIcon}`} />
-                      <div className={styles.skeletonInfoCellLines}>
-                        <div className={`${styles.shimmerBase} ${styles.skeletonInfoCellLabel}`} />
-                        <div className={`${styles.shimmerBase} ${styles.skeletonInfoCellValue}`} />
-                      </div>
-                    </div>
-                    <div className={styles.skeletonInfoCell}>
-                      <div className={`${styles.shimmerBase} ${styles.skeletonInfoCellIcon}`} />
-                      <div className={styles.skeletonInfoCellLines}>
-                        <div className={`${styles.shimmerBase} ${styles.skeletonInfoCellLabel}`} />
-                        <div className={`${styles.shimmerBase} ${styles.skeletonInfoCellValue}`} />
-                      </div>
-                    </div>
-                    <div className={styles.skeletonInfoCell}>
-                      <div className={`${styles.shimmerBase} ${styles.skeletonInfoCellIcon}`} />
-                      <div className={styles.skeletonInfoCellLines}>
-                        <div className={`${styles.shimmerBase} ${styles.skeletonInfoCellLabel}`} />
-                        <div className={`${styles.shimmerBase} ${styles.skeletonInfoCellValue}`} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Primary Address Preview Skeleton */}
-                <div className={styles.skeletonSectionCard}>
-                  <div className={styles.skeletonSectionCardTop}>
-                    <div className={`${styles.shimmerBase} ${styles.skeletonSectionCardTitle}`} />
-                    <div className={`${styles.shimmerBase} ${styles.skeletonSectionCardAction}`} />
-                  </div>
-                  <div style={{ padding: '24px 28px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                    <div className={`${styles.shimmerBase}`} style={{ width: '220px', height: '20px' }} />
-                    <div className={`${styles.shimmerBase}`} style={{ width: '65%', height: '16px' }} />
-                    <div className={`${styles.shimmerBase}`} style={{ width: '180px', height: '16px' }} />
-                  </div>
-                </div>
+              <div className={styles.skCol}>
+                <div className={`${styles.sk} ${styles.skTitle}`} />
+                <div className={`${styles.sk} ${styles.skBlock}`} />
+                <div className={`${styles.sk} ${styles.skBlock}`} />
               </div>
-            ) : data ? (
-              <>
-                {/* 1. OVERVIEW TAB */}
+            ) : user ? (
+              <div className={styles.pane} key={active}>
                 {active === 'overview' && (
                   <>
-                    <div className={styles.contentHeader}>
-                      <div>
-                        <p>
-                          <Sparkles size={13} /> Patron Overview & Fast Actions
-                        </p>
-                        <h1>Namaste, {data.user.name.split(' ')[0]}</h1>
-                      </div>
-                      <span style={{ fontSize: '13px', color: 'var(--text-secondary)', display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600 }}>
-                        <CheckCircle2 size={15} color="#047857" /> Verified REHAS Account
-                      </span>
-                    </div>
+                    <PageHead title={`Welcome back, ${firstName}`} text="Made stitch by stitch. Here’s everything in one place." action={shopButton} />
 
-                    {/* Three Metric Cards with Perfectly Centered Icons */}
-                    <div className={styles.summaryGrid}>
-                      <div className={styles.summaryCard} onClick={() => setActive('orders')}>
-                        <div className={styles.summaryCardIcon}>
-                          <Package size={26} />
-                        </div>
-                        <div className={styles.summaryCardContent}>
-                          <strong>{data.orders.length} Sacred Orders</strong>
-                          <span>Track real-time shipment</span>
-                        </div>
-                        <ChevronRight size={20} className={styles.summaryCardArrow} />
-                      </div>
-
-                      <div className={styles.summaryCard} onClick={() => setActive('addresses')}>
-                        <div className={styles.summaryCardIcon}>
-                          <MapPin size={26} />
-                        </div>
-                        <div className={styles.summaryCardContent}>
-                          <strong>{data.user.addresses.length} Saved Addresses</strong>
-                          <span>Manage delivery destinations</span>
-                        </div>
-                        <ChevronRight size={20} className={styles.summaryCardArrow} />
-                      </div>
-
-                      <Link href="/wishlist" className={styles.summaryCard}>
-                        <div className={styles.summaryCardIcon} style={{ background: '#FFF1F2', color: '#E11D48', borderColor: '#FECDD3' }}>
-                          <Heart size={26} />
-                        </div>
-                        <div className={styles.summaryCardContent}>
-                          <strong>{wishlistCount} Saved Bracelets</strong>
-                          <span>In your sacred wishlist</span>
-                        </div>
-                        <ChevronRight size={20} className={styles.summaryCardArrow} />
+                    <div className={styles.tiles}>
+                      <button type="button" className={styles.tile} onClick={() => goTab('orders')}>
+                        <span className={styles.tileIcon}><Package size={22} /></span>
+                        <strong>{orders.length}</strong>
+                        <span className={styles.tileLabel}>{orders.length === 1 ? 'Order' : 'Orders'} <ChevronRight size={16} /></span>
+                      </button>
+                      <button type="button" className={styles.tile} onClick={() => goTab('addresses')}>
+                        <span className={styles.tileIcon}><MapPin size={22} /></span>
+                        <strong>{addresses.length}</strong>
+                        <span className={styles.tileLabel}>Saved {addresses.length === 1 ? 'address' : 'addresses'} <ChevronRight size={16} /></span>
+                      </button>
+                      <Link href="/wishlist" className={styles.tile}>
+                        <span className={styles.tileIcon}><Heart size={22} /></span>
+                        <strong>{wishlistCount}</strong>
+                        <span className={styles.tileLabel}>Wishlist {wishlistCount === 1 ? 'item' : 'items'} <ChevronRight size={16} /></span>
                       </Link>
                     </div>
 
-                    {/* Personal Information Card */}
-                    <div className={styles.detailsCard}>
-                      <div className={styles.cardTitle}>
-                        <h2>
-                          <User size={18} /> Personal Details
-                        </h2>
-                        <button type="button" onClick={() => setIsEditingProfile((prev) => !prev)}>
-                          <Pencil size={14} /> {isEditingProfile ? 'Cancel' : 'Edit Profile'}
-                        </button>
-                      </div>
-
-                      {isEditingProfile ? (
-                        <form onSubmit={handleUpdateProfile} className={styles.profileEditForm}>
-                          <div className={styles.profileInputGroup}>
-                            <label>Full Name *</label>
-                            <input 
-                              type="text" 
-                              required 
-                              value={profileName} 
-                              onChange={(e) => setProfileName(e.target.value)} 
-                              className={styles.profileInput} 
-                            />
-                          </div>
-
-                          <div className={styles.profileInputGroup}>
-                            <label>10-Digit Mobile Number (Optional)</label>
-                            <input 
-                              type="tel" 
-                              maxLength={10} 
-                              placeholder="e.g. 9876543210" 
-                              value={profilePhone} 
-                              onChange={(e) => setProfilePhone(e.target.value.replace(/\D/g, ''))} 
-                              className={styles.profileInput} 
-                            />
-                          </div>
-
-                          <div className={styles.profileActions}>
-                            <button 
-                              type="button" 
-                              className={styles.cancel} 
-                              onClick={() => setIsEditingProfile(false)}
-                            >
-                              Cancel
-                            </button>
-                            <button 
-                              type="submit" 
-                              disabled={savingProfile} 
-                              className={styles.save}
-                            >
-                              {savingProfile ? 'Saving...' : 'Save Changes'}
-                            </button>
-                          </div>
-                        </form>
-                      ) : (
-                        <div className={styles.infoGrid}>
-                          <div className={styles.infoItem}>
-                            <div className={styles.infoItemIcon}>
-                              <User size={18} />
-                            </div>
-                            <div className={styles.infoItemText}>
-                              <span>Full Name</span>
-                              <strong>{data.user.name}</strong>
-                            </div>
-                          </div>
-
-                          <div className={styles.infoItem}>
-                            <div className={styles.infoItemIcon}>
-                              <Mail size={18} />
-                            </div>
-                            <div className={styles.infoItemText}>
-                              <span>Email Address</span>
-                              <strong>{data.user.email}</strong>
-                            </div>
-                          </div>
-
-                          <div className={styles.infoItem}>
-                            <div className={styles.infoItemIcon}>
-                              <Phone size={18} />
-                            </div>
-                            <div className={styles.infoItemText}>
-                              <span>Mobile Number</span>
-                              <strong>{data.user.phone ? `+91 ${data.user.phone}` : 'Not provided yet'}</strong>
-                            </div>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Primary Delivery Address Preview Card */}
-                    <div className={styles.detailsCard}>
-                      <div className={styles.cardTitle}>
-                        <h2>
-                          <MapPin size={18} /> Primary Delivery Address
-                        </h2>
-                        <button type="button" onClick={() => setActive('addresses')}>
-                          <MapPin size={14} /> Change / Manage Addresses
-                        </button>
-                      </div>
-
-                      {data.user.addresses.length > 0 ? (
-                        (() => {
-                          const primary = data.user.addresses.find((a: any) => a.isDefault) || data.user.addresses[0];
-                          return (
-                            <div className={styles.primaryAddressBox}>
-                              <div className={styles.addressDetailsCol}>
-                                <div className={styles.addressNameRow}>
-                                  <span className={styles.addressName}>{primary.fullName}</span>
-                                  <span className={styles.defaultBadge} style={{ position: 'static' }}>
-                                    <CheckCircle2 size={12} /> Default Destination
-                                  </span>
-                                </div>
-                                <p className={styles.addressLine}>
-                                  {primary.flatBuilding}, {primary.streetArea}{primary.landmark ? `, Near ${primary.landmark}` : ''}<br />
-                                  {primary.city}, {primary.state} — <strong>{primary.pinCode}</strong>
-                                </p>
-                                <span className={styles.addressPhoneRow}>
-                                  <Phone size={14} /> Mobile: +91 {primary.phone}
-                                </span>
-                              </div>
-                              <button 
-                                type="button" 
-                                className={styles.cancel}
-                                onClick={() => setActive('addresses')}
-                              >
-                                Manage All Addresses
-                              </button>
-                            </div>
-                          );
-                        })()
-                      ) : (
-                        <div style={{ padding: '28px 24px', textAlign: 'center', color: 'var(--text-secondary)' }}>
-                          <p style={{ margin: '0 0 14px', fontSize: '14px' }}>No saved delivery address yet.</p>
-                          <button 
-                            type="button" 
-                            className={styles.addButton}
-                            onClick={() => { setActive('addresses'); setShowAddressForm(true); }}
-                            style={{ margin: '0 auto' }}
-                          >
-                            <Plus size={16} /> Add Delivery Address
+                    <div className={styles.cols}>
+                      <div className={styles.card}>
+                        <div className={styles.cardTop}>
+                          <h2><User size={18} /> Your details</h2>
+                          <button type="button" className={styles.linkBtn} onClick={() => setIsEditingProfile((p) => !p)}>
+                            <Pencil size={14} /> {isEditingProfile ? 'Cancel' : 'Edit details'}
                           </button>
                         </div>
-                      )}
+                        <div className={styles.cardBody}>
+                          {isEditingProfile ? (
+                            <form onSubmit={updateProfile} className={styles.form}>
+                              <label className={styles.field}>
+                                Full name
+                                <input type="text" required value={profileName} onChange={(e) => setProfileName(e.target.value)} />
+                              </label>
+                              <label className={styles.field}>
+                                Mobile number (optional)
+                                <input type="tel" inputMode="numeric" maxLength={10} placeholder="e.g. 9876543210" value={profilePhone} onChange={(e) => setProfilePhone(e.target.value.replace(/\D/g, ''))} />
+                              </label>
+                              <div className={styles.actions}>
+                                <button type="button" className={`${styles.btn} ${styles.btnGhost}`} onClick={() => setIsEditingProfile(false)}>Cancel</button>
+                                <button type="submit" className={styles.btn} disabled={savingProfile}>{savingProfile ? 'Saving…' : 'Save changes'}</button>
+                              </div>
+                            </form>
+                          ) : (
+                            <ul className={styles.info}>
+                              {[
+                                { icon: User, label: 'Name', value: user.name },
+                                { icon: Mail, label: 'Email', value: user.email },
+                                { icon: Phone, label: 'Mobile', value: user.phone ? `+91 ${user.phone}` : 'Not added yet' },
+                              ].map(({ icon: Icon, label, value }) => (
+                                <li key={label} className={styles.infoItem}>
+                                  <span className={styles.infoIcon}><Icon size={18} /></span>
+                                  <div><span>{label}</span><strong>{value}</strong></div>
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className={styles.card}>
+                        <div className={styles.cardTop}>
+                          <h2><MapPin size={18} /> Default address</h2>
+                          <button type="button" className={styles.linkBtn} onClick={() => goTab('addresses')}>Manage addresses</button>
+                        </div>
+                        <div className={styles.cardBody}>
+                          {primary ? (
+                            <div>
+                              <div className={styles.nameRow}>
+                                {primary.fullName}
+                                <span className={`${styles.badge} ${styles.badgeStatic}`}><CheckCircle2 size={12} /> Default</span>
+                              </div>
+                              <p className={styles.addrText}>
+                                {primary.flatBuilding}, {primary.streetArea}{primary.landmark ? `, Near ${primary.landmark}` : ''}<br />
+                                {primary.city}, {primary.state} — <strong>{primary.pinCode}</strong>
+                              </p>
+                              <span className={styles.nameRow}><Phone size={14} /> +91 {primary.phone}</span>
+                            </div>
+                          ) : (
+                            <EmptyState title="No address yet" text="You haven’t saved an address yet.">
+                              <button type="button" className={styles.btn} onClick={() => { goTab('addresses'); openAddressForm(); }}>
+                                <Plus size={16} /> Add an address
+                              </button>
+                            </EmptyState>
+                          )}
+                        </div>
+                      </div>
                     </div>
                   </>
                 )}
 
-                {/* 2. ORDERS TAB */}
                 {active === 'orders' && (
                   <>
-                    <div className={styles.contentHeader}>
-                      <div>
-                        <p>
-                          <Package size={13} /> Order History & Courier Dispatch
-                        </p>
-                        <h1>My Sacred Orders ({data.orders.length})</h1>
-                      </div>
-                      <Link href="/shop" className={styles.addButton}>
-                        <Sparkles size={16} /> Explore Bracelets
-                      </Link>
-                    </div>
+                    <PageHead
+                      title="Your orders"
+                      text={`${orders.length} ${orders.length === 1 ? 'order' : 'orders'} so far.`}
+                      action={<Link href="/shop" className={styles.btn}><Sparkles size={16} /> Shop bracelets <ArrowRight size={16} /></Link>}
+                    />
 
-                    {data.orders.length === 0 ? (
-                      <div className={styles.empty}>
-                        <Package size={56} color="var(--primary)" style={{ opacity: 0.5 }} />
-                        <h2>No orders placed yet</h2>
-                        <p>When you purchase handcrafted crochet items, your tracking updates and receipt history will appear right here.</p>
-                        <Link href="/shop">Browse Sacred Collection</Link>
-                      </div>
+                    {orders.length === 0 ? (
+                      <EmptyState title="No orders yet" text="Once you order something handmade, you’ll see it here with a link to track it.">
+                        <Link href="/shop" className={styles.btn}>Browse the shop <ArrowRight size={16} /></Link>
+                      </EmptyState>
                     ) : (
-                      <div className={styles.orderList}>
-                        {data.orders.map((order: any) => (
-                          <article className={styles.orderCard} key={order.id}>
-                            <div className={styles.orderTop}>
-                              <div>
-                                <span>ORDER PLACED</span>
-                                <strong>
-                                  {new Date(order.createdAt).toLocaleDateString('en-IN', {
-                                    day: 'numeric',
-                                    month: 'short',
-                                    year: 'numeric',
-                                  })}
-                                </strong>
+                      <div className={styles.orders}>
+                        {orders.map((order: any) => {
+                          const st = String(order.shippingStatus).toUpperCase();
+                          return (
+                            <article className={styles.order} key={order.id}>
+                              <div className={styles.orderTop}>
+                                <div><span>Placed on</span><strong>{formatDate(order.createdAt, true)}</strong></div>
+                                <div><span>Order number</span><strong>{order.orderNumber}</strong></div>
+                                <div><span>Total</span><strong>₹{Math.round(order.totalAmount).toLocaleString('en-IN')}</strong></div>
+                                <span className={styles.status} data-s={st}><CheckCircle2 size={13} /> {order.shippingStatus}</span>
                               </div>
-                              <div>
-                                <span>ORDER NUMBER</span>
-                                <strong>{order.orderNumber}</strong>
-                              </div>
-                              <div>
-                                <span>TOTAL AMOUNT</span>
-                                <strong style={{ color: 'var(--primary)' }}>
-                                  ₹{Math.round(order.totalAmount).toLocaleString('en-IN')}
-                                </strong>
-                              </div>
-                              <span
-                                className={styles.status}
-                                style={{
-                                  background:
-                                    order.shippingStatus === 'DELIVERED'
-                                      ? '#ECFDF5'
-                                      : order.shippingStatus === 'CANCELLED'
-                                      ? '#FEF2F2'
-                                      : order.shippingStatus === 'DISPATCHED' || order.shippingStatus === 'SHIPPED'
-                                      ? '#EFF6FF'
-                                      : '#FAF5FC',
-                                  color:
-                                    order.shippingStatus === 'DELIVERED'
-                                      ? '#059669'
-                                      : order.shippingStatus === 'CANCELLED'
-                                      ? '#DC2626'
-                                      : order.shippingStatus === 'DISPATCHED' || order.shippingStatus === 'SHIPPED'
-                                      ? '#2563EB'
-                                      : 'var(--primary)',
-                                  borderColor:
-                                    order.shippingStatus === 'DELIVERED'
-                                      ? '#A7F3D0'
-                                      : order.shippingStatus === 'CANCELLED'
-                                      ? '#FECACA'
-                                      : order.shippingStatus === 'DISPATCHED' || order.shippingStatus === 'SHIPPED'
-                                      ? '#BFDBFE'
-                                      : 'color-mix(in srgb, var(--primary) 15%, transparent)',
-                                }}
-                              >
-                                <CheckCircle2 size={13} /> {order.shippingStatus}
-                              </span>
-                            </div>
+                              <OrderProgress status={st} />
 
-                            {order.items.map((item: any) => (
-                              <div className={styles.orderItem} key={item.id}>
-                                <div className={styles.productThumb}>
-                                  <img 
-                                    src={item.product?.primaryImage || '/images/rehas-logo.png'} 
-                                    alt={item.product?.name || 'Bracelet'} 
-                                  />
-                                </div>
-                                <div>
-                                  <Link href={`/product/${item.product?.slug || ''}`}>
-                                    {item.product?.name || 'Ditvi Crochet'}
-                                  </Link>
-                                  <span>Quantity: {item.quantity}</span>
-                                </div>
-                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', alignItems: 'flex-end' }}>
-                                  <Link 
-                                    className={styles.track} 
-                                    href="/track-order"
-                                    onClick={() => {
-                                      if (typeof window !== 'undefined') {
-                                        sessionStorage.setItem('rehas_track_order_num', order.orderNumber);
-                                      }
-                                    }}
-                                  >
-                                    <span>Track Order</span>
-                                    <ArrowRight size={14} />
-                                  </Link>
-                                  {String(order.shippingStatus).toUpperCase() === 'DELIVERED' && (item.product?.id || item.productId) && (
-                                    <button
-                                      type="button"
-                                      onClick={() => {
-                                        setReviewModalProduct({
-                                          productId: item.product?.id || item.productId,
-                                          productName: item.product?.name || 'Delivered Sacred Bracelet',
-                                          productImage: item.product?.primaryImage,
-                                          orderNumber: order.orderNumber,
-                                        });
-                                        setReviewRating(5);
-                                        setReviewComment('');
-                                        setReviewSuccess(null);
-                                        setReviewError(null);
-                                      }}
-                                      style={{
-                                        fontSize: '12px',
-                                        fontWeight: 700,
-                                        color: 'var(--primary)',
-                                        background: '#FAF5FC',
-                                        border: '1.5px solid var(--primary)',
-                                        padding: '6px 14px',
-                                        borderRadius: '7px',
-                                        cursor: 'pointer',
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: '6px',
-                                        transition: 'all 0.2s ease',
-                                        boxShadow: '0 2px 6px color-mix(in srgb, var(--primary) 8%, transparent)',
-                                      }}
-                                    >
-                                      <Star size={13} fill="var(--secondary)" color="var(--secondary)" />
-                                      <span>Write Review</span>
-                                    </button>
-                                  )}
-                                </div>
-                              </div>
-                            ))}
-                          </article>
-                        ))}
+                              {order.items.map((item: any) => {
+                                const productId = item.product?.id || item.productId;
+                                return (
+                                  <div className={styles.item} key={item.id}>
+                                    <div className={styles.thumb}>
+                                      <img src={item.product?.primaryImage || '/images/rehas-logo.png'} alt={item.product?.name || 'Bracelet'} loading="lazy" />
+                                    </div>
+                                    <div>
+                                      <Link className={styles.itemName} href={`/product/${item.product?.slug || ''}`}>
+                                        {item.product?.name || 'Ditvi Crochet'}
+                                      </Link>
+                                      <span className={styles.itemQty}>Quantity: {item.quantity}</span>
+                                    </div>
+                                    <div className={styles.itemBtns}>
+                                      <Link
+                                        className={`${styles.btn} ${styles.btnGhost} ${styles.smallBtn}`}
+                                        href="/track-order"
+                                        onClick={() => sessionStorage.setItem('rehas_track_order_num', order.orderNumber)}
+                                      >
+                                        Track order <ArrowRight size={14} />
+                                      </Link>
+                                      {st === 'DELIVERED' && productId && (
+                                        <button
+                                          type="button"
+                                          className={styles.linkBtn}
+                                          onClick={() => openReview({
+                                            productId,
+                                            productName: item.product?.name || 'Your bracelet',
+                                            productImage: item.product?.primaryImage,
+                                            orderNumber: order.orderNumber,
+                                          })}
+                                        >
+                                          <Star size={14} className={styles.starIcon} /> Write a review
+                                        </button>
+                                      )}
+                                    </div>
+                                  </div>
+                                );
+                              })}
+                            </article>
+                          );
+                        })}
                       </div>
                     )}
                   </>
                 )}
 
-                {/* 3. ADDRESSES TAB */}
                 {active === 'addresses' && (
                   <>
-                    <div className={styles.contentHeader}>
-                      <div>
-                        <p>
-                          <MapPin size={13} /> Pan-India Doorstep Destinations
-                        </p>
-                        <h1>Saved Delivery Addresses ({data.user.addresses.length})</h1>
-                      </div>
-                      {!showAddressForm && (
-                        <button 
-                          className={styles.addButton} 
-                          onClick={() => { setAddress(emptyAddress); setShowAddressForm(true); }}
-                        >
-                          <Plus size={17} /> Add New Address
+                    <PageHead
+                      title="Saved addresses"
+                      text="Save them once for faster checkout."
+                      action={!showAddressForm && (
+                        <button type="button" className={styles.btn} onClick={() => openAddressForm()}>
+                          <Plus size={16} /> Add address
                         </button>
                       )}
-                    </div>
+                    />
 
                     {showAddressForm && (
-                      <form className={styles.addressForm} onSubmit={saveAddress}>
-                        <h2>{address.id ? 'Edit Delivery Address' : 'Add New Delivery Address'}</h2>
-                        <div className={styles.formGrid}>
-                          <label>
-                            <span>Full Name *</span>
-                            <input
-                              value={address.fullName}
-                              onChange={(e) => setAddress({ ...address, fullName: e.target.value })}
-                              required
-                              placeholder="e.g. Priya Sharma"
-                            />
+                      <form className={styles.formCard} onSubmit={saveAddress}>
+                        <h2>{address.id ? 'Edit address' : 'New address'}</h2>
+                        <div className={styles.form}>
+                          {ADDRESS_FIELDS.map(({ key, label, placeholder, full, required, digits }) => (
+                            <label key={key} className={`${styles.field} ${full ? styles.full : ''}`}>
+                              {label}
+                              <input
+                                value={String(address[key])}
+                                required={required}
+                                placeholder={placeholder}
+                                maxLength={digits}
+                                inputMode={digits ? 'numeric' : undefined}
+                                onChange={(e) => setAddress({ ...address, [key]: digits ? e.target.value.replace(/\D/g, '') : e.target.value })}
+                              />
+                            </label>
+                          ))}
+                          <label className={`${styles.check} ${styles.full}`}>
+                            <input type="checkbox" checked={address.isDefault} onChange={(e) => setAddress({ ...address, isDefault: e.target.checked })} />
+                            Make this my default address
                           </label>
-
-                          <label>
-                            <span>10-Digit Mobile Number *</span>
-                            <input
-                              value={address.phone}
-                              onChange={(e) => setAddress({ ...address, phone: e.target.value.replace(/\D/g, '') })}
-                              required
-                              maxLength={10}
-                              inputMode="numeric"
-                              placeholder="e.g. 9876543210"
-                            />
-                          </label>
-
-                          <label className={styles.full}>
-                            <span>Flat, House No., Building, Apartment *</span>
-                            <input
-                              value={address.flatBuilding}
-                              onChange={(e) => setAddress({ ...address, flatBuilding: e.target.value })}
-                              required
-                              placeholder="e.g. Flat 402, Lotus Residency"
-                            />
-                          </label>
-
-                          <label className={styles.full}>
-                            <span>Area, Street, Sector, Village *</span>
-                            <input
-                              value={address.streetArea}
-                              onChange={(e) => setAddress({ ...address, streetArea: e.target.value })}
-                              required
-                              placeholder="e.g. MG Road, Near City Mall"
-                            />
-                          </label>
-
-                          <label>
-                            <span>Landmark (Optional)</span>
-                            <input
-                              value={address.landmark}
-                              onChange={(e) => setAddress({ ...address, landmark: e.target.value })}
-                              placeholder="e.g. Near Shiva Temple"
-                            />
-                          </label>
-
-                          <label>
-                            <span>City *</span>
-                            <input
-                              value={address.city}
-                              onChange={(e) => setAddress({ ...address, city: e.target.value })}
-                              required
-                              placeholder="e.g. Mumbai"
-                            />
-                          </label>
-
-                          <label>
-                            <span>State *</span>
-                            <input
-                              value={address.state}
-                              onChange={(e) => setAddress({ ...address, state: e.target.value })}
-                              required
-                              placeholder="e.g. Maharashtra"
-                            />
-                          </label>
-
-                          <label>
-                            <span>6-Digit PIN Code *</span>
-                            <input
-                              value={address.pinCode}
-                              onChange={(e) => setAddress({ ...address, pinCode: e.target.value.replace(/\D/g, '') })}
-                              required
-                              maxLength={6}
-                              inputMode="numeric"
-                              placeholder="e.g. 400001"
-                            />
-                          </label>
-                        </div>
-
-                        <label className={styles.checkbox}>
-                          <input
-                            type="checkbox"
-                            checked={address.isDefault}
-                            onChange={(e) => setAddress({ ...address, isDefault: e.target.checked })}
-                          />
-                          <span>Set as my primary default delivery address</span>
-                        </label>
-
-                        <div className={styles.formActions}>
-                          <button 
-                            type="button" 
-                            className={styles.cancel} 
-                            onClick={() => setShowAddressForm(false)}
-                          >
-                            Cancel
-                          </button>
-                          <button 
-                            type="submit" 
-                            className={styles.save} 
-                            disabled={savingAddress}
-                          >
-                            {savingAddress ? 'Saving...' : 'Save Address'}
-                          </button>
+                          <div className={styles.actions}>
+                            <button type="button" className={`${styles.btn} ${styles.btnGhost}`} onClick={() => setShowAddressForm(false)}>Cancel</button>
+                            <button type="submit" className={styles.btn} disabled={savingAddress}>{savingAddress ? 'Saving…' : 'Save address'}</button>
+                          </div>
                         </div>
                       </form>
                     )}
 
-                    <div className={styles.addressGrid}>
-                      {data.user.addresses.map((item: any) => (
-                        <article 
-                          className={`${styles.addressCard} ${item.isDefault ? styles.addressCardDefault : ''}`} 
-                          key={item.id}
-                        >
-                          {item.isDefault && (
-                            <span className={styles.defaultBadge}>
-                              <CheckCircle2 size={12} /> Default
-                            </span>
-                          )}
+                    <div className={styles.addrGrid}>
+                      {addresses.map((item) => (
+                        <article key={item.id} className={`${styles.addr} ${item.isDefault ? styles.addrDefault : ''}`}>
+                          {item.isDefault && <span className={styles.badge}><CheckCircle2 size={12} /> Default</span>}
                           <h3>{item.fullName}</h3>
-                          <p>
-                            {item.flatBuilding}, {item.streetArea}
-                            {item.landmark ? `, Near ${item.landmark}` : ''}
-                            <br />
+                          <p className={styles.addrText}>
+                            {item.flatBuilding}, {item.streetArea}{item.landmark ? `, Near ${item.landmark}` : ''}<br />
                             {item.city}, {item.state} — <strong>{item.pinCode}</strong>
                           </p>
-                          <strong>Mobile: +91 {item.phone}</strong>
-
-                          <div className={styles.addressActions}>
+                          <strong className={styles.addrPhone}>Mobile: +91 {item.phone}</strong>
+                          <div className={styles.addrActions}>
                             {!item.isDefault && (
-                              <button 
-                                type="button" 
-                                className={styles.setDefaultBtn}
-                                onClick={() => makeDefaultAddress(item.id)}
-                              >
-                                <CheckCircle2 size={14} /> Set Default
+                              <button type="button" className={`${styles.linkBtn} ${styles.linkOk}`} onClick={() => makeDefaultAddress(item.id)}>
+                                <CheckCircle2 size={14} /> Make default
                               </button>
                             )}
                             <button
                               type="button"
-                              onClick={() => {
-                                setAddress({
-                                  id: item.id,
-                                  fullName: item.fullName,
-                                  phone: item.phone,
-                                  flatBuilding: item.flatBuilding,
-                                  streetArea: item.streetArea,
-                                  landmark: item.landmark || '',
-                                  city: item.city,
-                                  state: item.state,
-                                  pinCode: item.pinCode,
-                                  isDefault: item.isDefault,
-                                });
-                                setShowAddressForm(true);
-                                window.scrollTo({ top: 300, behavior: 'smooth' });
-                              }}
+                              className={styles.linkBtn}
+                              onClick={() => { openAddressForm({ ...EMPTY_ADDRESS, ...item, landmark: item.landmark || '' }); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                             >
                               <Pencil size={14} /> Edit
                             </button>
-                            <button 
-                              type="button" 
-                              className={styles.removeBtn} 
-                              onClick={() => deleteAddress(item.id)}
-                            >
+                            <button type="button" className={`${styles.linkBtn} ${styles.linkDanger}`} onClick={() => deleteAddress(item.id)}>
                               <Trash2 size={14} /> Remove
                             </button>
                           </div>
@@ -1076,202 +650,69 @@ export default function AccountPage() {
                       ))}
                     </div>
 
-                    {data.user.addresses.length === 0 && !showAddressForm && (
-                      <div className={styles.empty}>
-                        <MapPin size={56} color="var(--primary)" style={{ opacity: 0.5 }} />
-                        <h2>No saved delivery addresses</h2>
-                        <p>Save your home or work address for seamless, 1-click checkout on all crochet items.</p>
-                        <button type="button" onClick={() => setShowAddressForm(true)}>
-                          Add Delivery Address
+                    {addresses.length === 0 && !showAddressForm && (
+                      <EmptyState title="No addresses saved" text="Add your home or work address so checkout is just a few taps.">
+                        <button type="button" className={styles.btn} onClick={() => openAddressForm()}>
+                          <Plus size={16} /> Add an address
                         </button>
-                      </div>
+                      </EmptyState>
                     )}
                   </>
                 )}
-              </>
-            ) : (
-              <div className={styles.empty}>
-                <h2>Could not load your account</h2>
-                <p>Please log in again to access your account dashboard.</p>
-                <Link href="/login">Sign In</Link>
               </div>
+            ) : (
+              <EmptyState title="We couldn’t load your account" text="Please sign in again to see your details.">
+                <Link href="/login" className={styles.btn}>Sign in <ArrowRight size={16} /></Link>
+              </EmptyState>
             )}
           </section>
         </div>
       </main>
 
-      {/* Review Modal for Delivered Products */}
-      {reviewModalProduct && (
-        <div
-          style={{
-            position: 'fixed',
-            inset: 0,
-            background: 'rgba(0, 0, 0, 0.6)',
-            backdropFilter: 'blur(4px)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 10000,
-            padding: '20px',
-          }}
-          onClick={() => setReviewModalProduct(null)}
-        >
-          <div
-            style={{
-              background: 'var(--surface)',
-              borderRadius: '16px',
-              maxWidth: '520px',
-              width: '100%',
-              padding: '28px',
-              boxShadow: '0 12px 40px rgba(0, 0, 0, 0.25)',
-              position: 'relative',
-              maxHeight: '90vh',
-              overflowY: 'auto',
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              onClick={() => setReviewModalProduct(null)}
-              style={{
-                position: 'absolute',
-                top: '16px',
-                right: '16px',
-                background: '#F3F4F6',
-                border: 'none',
-                borderRadius: '50%',
-                width: '32px',
-                height: '32px',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                color: '#4B5563',
-              }}
-              aria-label="Close modal"
-            >
-              <X size={18} />
-            </button>
+      {review && (
+        <div className={styles.overlay} onClick={() => setReview(null)}>
+          <div className={styles.modal} role="dialog" aria-modal="true" aria-labelledby="review-title" onClick={(e) => e.stopPropagation()}>
+            <button type="button" className={styles.close} onClick={() => setReview(null)} aria-label="Close"><X size={18} /></button>
 
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-              {reviewModalProduct.productImage && (
-                <img
-                  src={reviewModalProduct.productImage}
-                  alt={reviewModalProduct.productName}
-                  style={{ width: '50px', height: '50px', borderRadius: '8px', objectFit: 'cover', border: '1px solid #E5E7EB' }}
-                />
-              )}
+            <div className={styles.modalHead}>
+              {review.productImage && <img src={review.productImage} alt={review.productName} />}
               <div>
-                <span style={{ fontSize: '11px', color: '#059669', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                  <CheckCircle2 size={12} style={{ display: 'inline', verticalAlign: '-1px', marginRight: '3px' }} />
-                  Delivered Order #{reviewModalProduct.orderNumber}
-                </span>
-                <h3 style={{ fontFamily: 'var(--font-serif)', fontSize: '17px', color: '#111827', margin: '2px 0 0 0' }}>
-                  {reviewModalProduct.productName}
-                </h3>
+                <small><CheckCircle2 size={13} /> Delivered · Order #{review.orderNumber}</small>
+                <h3 id="review-title">{review.productName}</h3>
               </div>
             </div>
 
-            <div style={{ borderTop: '1px solid #F3F4F6', paddingTop: '16px', marginBottom: '18px' }}>
-              <span style={{ fontSize: '12px', fontWeight: 700, color: '#374151', display: 'block', marginBottom: '8px' }}>
-                Your Star Rating
-              </span>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                {[1, 2, 3, 4, 5].map((s) => (
+            <div className={styles.fieldLabel}>Your rating</div>
+            <div className={styles.stars} onMouseLeave={() => setHoverRating(0)}>
+              {[1, 2, 3, 4, 5].map((s) => {
+                const lit = s <= (hoverRating || rating);
+                return (
                   <button
                     key={s}
                     type="button"
-                    onClick={() => setReviewRating(s)}
-                    style={{ background: 'transparent', border: 'none', cursor: 'pointer', padding: '2px' }}
+                    className={`${styles.star} ${lit ? styles.starOn : ''}`}
+                    onClick={() => setRating(s)}
+                    onMouseEnter={() => setHoverRating(s)}
+                    aria-label={`${s} star${s > 1 ? 's' : ''}`}
                   >
-                    <Star
-                      size={26}
-                      fill={s <= reviewRating ? '#E59819' : 'none'}
-                      color={s <= reviewRating ? '#E59819' : '#D1D5DB'}
-                    />
+                    <Star size={28} />
                   </button>
-                ))}
-                <span style={{ fontSize: '13px', fontWeight: 600, color: 'var(--primary)', marginLeft: '6px' }}>
-                  {reviewRating === 5 && 'Outstanding & Consecrated'}
-                  {reviewRating === 4 && 'Very Good Energy'}
-                  {reviewRating === 3 && 'Average'}
-                  {reviewRating <= 2 && 'Needs Improvement'}
-                </span>
-              </div>
+                );
+              })}
+              <span className={styles.starLabel}>{RATING_LABELS[hoverRating || rating]}</span>
             </div>
 
-            {reviewSuccess && (
-              <div style={{ background: '#ECFDF5', color: '#065F46', border: '1px solid #A7F3D0', padding: '10px 14px', borderRadius: '8px', fontSize: '13px', marginBottom: '16px' }}>
-                {reviewSuccess}
-              </div>
-            )}
+            {reviewNote && <div className={`${styles.note} ${reviewNote.type === 'ok' ? styles.noteOk : styles.noteErr}`}>{reviewNote.text}</div>}
 
-            {reviewError && (
-              <div style={{ background: '#FEF2F2', color: '#991B1B', border: '1px solid #FECACA', padding: '10px 14px', borderRadius: '8px', fontSize: '13px', marginBottom: '16px' }}>
-                {reviewError}
-              </div>
-            )}
-
-            <form onSubmit={handleAccountReviewSubmit}>
-              <div style={{ marginBottom: '16px' }}>
-                <label style={{ display: 'block', fontSize: '12px', fontWeight: 700, color: '#374151', marginBottom: '6px' }}>
-                  Your Experience &amp; Spiritual Energy Feedback
-                </label>
-                <textarea
-                  rows={4}
-                  required
-                  placeholder="Share how wearing this energized bracelet impacted your peace, aura, or daily intentions..."
-                  value={reviewComment}
-                  onChange={(e) => setReviewComment(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '10px 12px',
-                    borderRadius: '8px',
-                    border: '1px solid #D1D5DB',
-                    fontSize: '13px',
-                    outline: 'none',
-                    boxSizing: 'border-box',
-                    fontFamily: 'inherit',
-                  }}
-                />
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-                <button
-                  type="button"
-                  onClick={() => setReviewModalProduct(null)}
-                  style={{
-                    padding: '9px 16px',
-                    borderRadius: '8px',
-                    border: '1px solid #D1D5DB',
-                    background: 'var(--surface)',
-                    color: '#4B5563',
-                    fontSize: '13px',
-                    fontWeight: 600,
-                    cursor: 'pointer',
-                  }}
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  disabled={submittingReview}
-                  style={{
-                    padding: '9px 20px',
-                    borderRadius: '8px',
-                    border: 'none',
-                    background: 'linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)',
-                    color: 'var(--surface)',
-                    fontSize: '13px',
-                    fontWeight: 700,
-                    cursor: 'pointer',
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                  }}
-                >
-                  <Send size={14} />
-                  <span>{submittingReview ? 'Submitting...' : 'Post Verified Review'}</span>
+            <form onSubmit={submitReview} className={styles.formSingle}>
+              <label className={styles.field}>
+                Tell us how it turned out
+                <textarea required rows={4} placeholder="How does it look and feel? Would you gift it?" value={comment} onChange={(e) => setComment(e.target.value)} />
+              </label>
+              <div className={styles.actions}>
+                <button type="button" className={`${styles.btn} ${styles.btnGhost}`} onClick={() => setReview(null)}>Cancel</button>
+                <button type="submit" className={styles.btn} disabled={submittingReview}>
+                  <Send size={14} /> {submittingReview ? 'Posting…' : 'Post review'}
                 </button>
               </div>
             </form>

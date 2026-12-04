@@ -143,3 +143,13 @@ select {
   box-shadow: 0 8px 30px color-mix(in srgb, var(--primary) 12%, transparent);
   transform: translateY(-2px);
 }
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
