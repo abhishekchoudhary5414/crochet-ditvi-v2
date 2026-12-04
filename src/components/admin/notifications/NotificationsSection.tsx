@@ -1,14 +1,23 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import NotificationsActiveIcon from '@mui/icons-material/NotificationsActive';
-import PersonIcon from '@mui/icons-material/Person';
-import LockResetIcon from '@mui/icons-material/LockReset';
-import LockOpenIcon from '@mui/icons-material/LockOpen';
-import ShoppingBagIcon from '@mui/icons-material/ShoppingBag';
-import RefreshIcon from '@mui/icons-material/Refresh';
-import SearchIcon from '@mui/icons-material/Search';
-import DoneAllIcon from '@mui/icons-material/DoneAll';
+import { memo, useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
+import {
+  AlertCircle,
+  Bell,
+  BellOff,
+  CheckCheck,
+  Check,
+  FileSpreadsheet,
+  FileText,
+  KeyRound,
+  LogIn,
+  RefreshCw,
+  Scissors,
+  Search,
+  ShoppingBag,
+  UserPlus,
+  X,
+} from 'lucide-react';
 import TablePagination from '@/components/admin/common/TablePagination';
 import { exportToCsv, exportToExcel } from '@/lib/export-utils';
 import styles from './NotificationsSection.module.css';
@@ -29,316 +38,402 @@ interface NotificationsSectionProps {
   onMarkAllRead?: () => void;
 }
 
+type FilterId = 'ALL' | 'LOGIN' | 'PASSWORD' | 'ORDER' | 'USER';
+
+const FILTERS: { id: FilterId; label: string }[] = [
+  { id: 'ALL', label: 'All activity' },
+  { id: 'LOGIN', label: 'Logins' },
+  { id: 'PASSWORD', label: 'Password resets' },
+  { id: 'ORDER', label: 'Yarn orders' },
+  { id: 'USER', label: 'Sign-ups' },
+];
+
+const EXPORT_HEADERS = ['Category', 'Event Title', 'Customer / Email', 'Description', 'Timestamp'];
+
+/* Created once, reused for every row */
+const timeFormat = new Intl.DateTimeFormat('en-IN', { hour: '2-digit', minute: '2-digit' });
+const dayFormat = new Intl.DateTimeFormat('en-IN', { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' });
+
+function matchesFilter(ev: ActivityNotification, filter: FilterId): boolean {
+  const category = ev.category || '';
+  switch (filter) {
+    case 'LOGIN':
+      return category === 'Login';
+    case 'PASSWORD':
+      return category.includes('Password') || category.includes('Forgot');
+    case 'ORDER':
+      return ev.type === 'order';
+    case 'USER':
+      return ev.type === 'user' || category === 'Registration';
+    default:
+      return true;
+  }
+}
+
+type Kind = 'login' | 'password' | 'order' | 'user';
+
+function getKind(category?: string, type?: string): Kind {
+  if (category === 'Login') return 'login';
+  if (category && (category.includes('Password') || category.includes('Forgot'))) return 'password';
+  if (type === 'order') return 'order';
+  return 'user';
+}
+
+const KIND_ICON = {
+  login: LogIn,
+  password: KeyRound,
+  order: ShoppingBag,
+  user: UserPlus,
+} as const;
+
+const KIND_CLASS: Record<Kind, string> = {
+  login: styles.toneInfo,
+  password: styles.toneWarn,
+  order: styles.toneOk,
+  user: styles.toneBrand,
+};
+
+function dayLabel(date: Date): string {
+  const today = new Date();
+  const yesterday = new Date();
+  yesterday.setDate(today.getDate() - 1);
+  if (date.toDateString() === today.toDateString()) return 'Today';
+  if (date.toDateString() === yesterday.toDateString()) return 'Yesterday';
+  return dayFormat.format(date);
+}
+
+/* ---------- Single event row ---------- */
+
+const EventItem = memo(function EventItem({
+  ev,
+  onRead,
+}: {
+  ev: ActivityNotification;
+  onRead: (id: string) => void;
+}) {
+  const kind = getKind(ev.category, ev.type);
+  const Icon = KIND_ICON[kind];
+  const parsed = Date.parse(ev.timestamp);
+
+  return (
+    <li className={ev.unread ? `${styles.item} ${styles.itemUnread}` : styles.item}>
+      <div className={`${styles.iconWrap} ${KIND_CLASS[kind]}`}>
+        <Icon size={20} aria-hidden="true" />
+      </div>
+
+      <div className={styles.content}>
+        <div className={styles.itemTop}>
+          <h3 className={styles.itemTitle}>
+            {ev.unread && <span className={styles.dot} aria-label="Unread" />}
+            {ev.title}
+          </h3>
+          <time className={styles.itemTime} dateTime={ev.timestamp}>
+            {Number.isNaN(parsed) ? ev.timestamp : timeFormat.format(parsed)}
+          </time>
+        </div>
+
+        <p className={styles.itemDesc}>{ev.description}</p>
+
+        <div className={styles.itemFoot}>
+          {ev.category && <span className={styles.tag}>{ev.category}</span>}
+          {ev.email && <span className={styles.email}>{ev.email}</span>}
+          {ev.unread && (
+            <button type="button" className={styles.readBtn} onClick={() => onRead(ev.id)}>
+              <Check size={14} aria-hidden="true" />
+              <span>Mark as read</span>
+            </button>
+          )}
+        </div>
+      </div>
+    </li>
+  );
+});
+
+/* ---------- Main component ---------- */
+
 export default function NotificationsSection({
   notifications: initialNotifications = [],
   onMarkAllRead: initialOnMarkAllRead,
 }: NotificationsSectionProps) {
   const [events, setEvents] = useState<ActivityNotification[]>(initialNotifications);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
   const [search, setSearch] = useState('');
-  const [filterType, setFilterType] = useState<string>('ALL');
+  const deferredSearch = useDeferredValue(search);
+  const [filterType, setFilterType] = useState<FilterId>('ALL');
+  const [unreadOnly, setUnreadOnly] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState<number | 'all'>(10);
 
-  async function loadAuditLogs() {
+  const loadAuditLogs = useCallback(async (signal?: AbortSignal) => {
     setLoading(true);
+    setError(false);
     try {
-      const res = await fetch('/api/admin/audit-logs');
-      if (res.ok) {
-        const data = await res.json();
-        if (data.events && data.events.length > 0) {
-          setEvents(data.events);
-        }
-      }
+      const res = await fetch('/api/admin/audit-logs', { signal });
+      if (!res.ok) throw new Error('Request failed');
+      const data = await res.json();
+      if (data.events && data.events.length > 0) setEvents(data.events);
     } catch (e) {
-      console.error(e);
+      if ((e as Error).name !== 'AbortError') {
+        console.error(e);
+        setError(true);
+      }
     } finally {
-      setLoading(false);
+      if (!signal?.aborted) setLoading(false);
     }
-  }
-
-  useEffect(() => {
-    loadAuditLogs();
   }, []);
 
-  const filteredEvents = events.filter((ev) => {
-    const matchesSearch =
-      ev.title.toLowerCase().includes(search.toLowerCase()) ||
-      ev.description.toLowerCase().includes(search.toLowerCase()) ||
-      (ev.email && ev.email.toLowerCase().includes(search.toLowerCase())) ||
-      (ev.category && ev.category.toLowerCase().includes(search.toLowerCase()));
+  useEffect(() => {
+    const controller = new AbortController();
+    loadAuditLogs(controller.signal);
+    return () => controller.abort();
+  }, [loadAuditLogs]);
 
-    const category = ev.category || '';
-    const matchesType =
-      filterType === 'ALL' ||
-      (filterType === 'LOGIN' && category === 'Login') ||
-      (filterType === 'PASSWORD' && (category.includes('Password') || category.includes('Forgot'))) ||
-      (filterType === 'ORDER' && ev.type === 'order') ||
-      (filterType === 'USER' && (ev.type === 'user' || category === 'Registration'));
+  /* ----- derived data ----- */
 
-    return matchesSearch && matchesType;
-  });
+  const unreadCount = useMemo(() => events.reduce((n, ev) => n + (ev.unread ? 1 : 0), 0), [events]);
+
+  const filterCounts = useMemo(() => {
+    const counts: Record<FilterId, number> = { ALL: events.length, LOGIN: 0, PASSWORD: 0, ORDER: 0, USER: 0 };
+    events.forEach((ev) => {
+      (['LOGIN', 'PASSWORD', 'ORDER', 'USER'] as const).forEach((f) => {
+        if (matchesFilter(ev, f)) counts[f] += 1;
+      });
+    });
+    return counts;
+  }, [events]);
+
+  const filteredEvents = useMemo(() => {
+    const q = deferredSearch.trim().toLowerCase();
+    return events.filter(
+      (ev) =>
+        (!unreadOnly || ev.unread) &&
+        matchesFilter(ev, filterType) &&
+        (!q ||
+          ev.title.toLowerCase().includes(q) ||
+          ev.description.toLowerCase().includes(q) ||
+          (ev.email && ev.email.toLowerCase().includes(q)) ||
+          (ev.category && ev.category.toLowerCase().includes(q)))
+    );
+  }, [events, deferredSearch, filterType, unreadOnly]);
 
   const totalItems = filteredEvents.length;
-  const effectivePageSize = pageSize === 'all' ? (totalItems || 1) : pageSize;
+  const effectivePageSize = pageSize === 'all' ? totalItems || 1 : pageSize;
   const totalPages = Math.ceil(totalItems / effectivePageSize) || 1;
   const validCurrentPage = Math.min(currentPage, totalPages);
 
-  const paginatedEvents = pageSize === 'all'
-    ? filteredEvents
-    : filteredEvents.slice((validCurrentPage - 1) * effectivePageSize, validCurrentPage * effectivePageSize);
+  const paginatedEvents = useMemo(
+    () =>
+      pageSize === 'all'
+        ? filteredEvents
+        : filteredEvents.slice((validCurrentPage - 1) * effectivePageSize, validCurrentPage * effectivePageSize),
+    [filteredEvents, pageSize, validCurrentPage, effectivePageSize]
+  );
 
-  function getCategoryIcon(category?: string, type?: string) {
-    if (category === 'Login') {
-      return <LockOpenIcon fontSize="small" style={{ color: '#0284C7' }} />;
-    }
-    if (category && (category.includes('Password') || category.includes('Forgot'))) {
-      return <LockResetIcon fontSize="small" style={{ color: '#D97706' }} />;
-    }
-    if (type === 'order') {
-      return <ShoppingBagIcon fontSize="small" style={{ color: '#16A34A' }} />;
-    }
-    return <PersonIcon fontSize="small" style={{ color: 'var(--primary)' }} />;
-  }
+  /* Group the visible page by day */
+  const groups = useMemo(() => {
+    const map = new Map<string, ActivityNotification[]>();
+    paginatedEvents.forEach((ev) => {
+      const t = Date.parse(ev.timestamp);
+      const label = Number.isNaN(t) ? 'Other' : dayLabel(new Date(t));
+      const bucket = map.get(label);
+      if (bucket) bucket.push(ev);
+      else map.set(label, [ev]);
+    });
+    return Array.from(map.entries());
+  }, [paginatedEvents]);
 
-  function handleMarkAllRead() {
-    setEvents((prev) => prev.map((ev) => ({ ...ev, unread: false })));
-    if (initialOnMarkAllRead) initialOnMarkAllRead();
-  }
+  /* ----- handlers ----- */
 
-  function handleExportCsv() {
-    exportToCsv(
-      ['Category', 'Event Title', 'Patron / Email', 'Description', 'Timestamp'],
-      filteredEvents.map((ev) => [
-        ev.category || 'General',
-        ev.title,
-        ev.email || '—',
-        ev.description,
-        ev.timestamp,
-      ]),
-      'rehas-activity-audit-log.csv'
-    );
-  }
+  const handleMarkAllRead = useCallback(() => {
+    setEvents((prev) => prev.map((ev) => (ev.unread ? { ...ev, unread: false } : ev)));
+    initialOnMarkAllRead?.();
+  }, [initialOnMarkAllRead]);
 
-  function handleExportExcel() {
-    exportToExcel(
-      ['Category', 'Event Title', 'Patron / Email', 'Description', 'Timestamp'],
-      filteredEvents.map((ev) => [
-        ev.category || 'General',
-        ev.title,
-        ev.email || '—',
-        ev.description,
-        ev.timestamp,
-      ]),
-      'rehas-activity-audit-log.xls'
-    );
-  }
+  const handleRead = useCallback((id: string) => {
+    setEvents((prev) => prev.map((ev) => (ev.id === id ? { ...ev, unread: false } : ev)));
+  }, []);
+
+  const toRows = useCallback(
+    () =>
+      filteredEvents.map((ev) => [ev.category || 'General', ev.title, ev.email || '—', ev.description, ev.timestamp]),
+    [filteredEvents]
+  );
+
+  const handleExportCsv = useCallback(
+    () => exportToCsv(EXPORT_HEADERS, toRows(), 'ditvi-crochet-activity-log.csv'),
+    [toRows]
+  );
+
+  const handleExportExcel = useCallback(
+    () => exportToExcel(EXPORT_HEADERS, toRows(), 'ditvi-crochet-activity-log.xls'),
+    [toRows]
+  );
+
+  const resetPage = () => setCurrentPage(1);
+  const hasFilters = Boolean(search) || filterType !== 'ALL' || unreadOnly;
 
   return (
     <div className={styles.container}>
-      {/* 1. Header Banner */}
-      <div className={styles.bannerHeader}>
-        <div className={styles.bannerTitleArea}>
-          <span className={styles.vedicTagline}>
-            <NotificationsActiveIcon fontSize="inherit" />
-            <span>Patron Lifecycle &amp; Security Auditing</span>
+      {/* 1. Header */}
+      <header className={styles.header}>
+        <div className={styles.headerText}>
+          <span className={styles.tagline}>
+            <Scissors size={14} aria-hidden="true" />
+            Ditvi Crochet · Activity
           </span>
-          <h2 className={styles.mainTitle}>Notifications &amp; Activity Log</h2>
-          <p className={styles.mainSubtitle}>
-            Live audit of patron logins, password resets, OTP requests, registrations &amp; checkout orders
+          <h2 className={styles.title}>
+            Notifications
+            {unreadCount > 0 && <span className={styles.unreadBadge}>{unreadCount} new</span>}
+          </h2>
+          <p className={styles.subtitle}>
+            Customer logins, password resets, sign-ups and handmade orders, all in one timeline.
           </p>
         </div>
 
-        <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-          <button
-            type="button"
-            onClick={loadAuditLogs}
-            disabled={loading}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '9px 14px',
-              background: '#FAF7FB',
-              border: '1px solid color-mix(in srgb, var(--primary) 20%, transparent)',
-              borderRadius: '10px',
-              color: 'var(--primary)',
-              fontWeight: 700,
-              fontSize: '13px',
-              cursor: 'pointer',
-            }}
-          >
-            <RefreshIcon fontSize="small" />
-            <span>{loading ? 'Refreshing...' : 'Refresh Activity'}</span>
+        <div className={styles.headerActions}>
+          <button type="button" className={styles.btnSecondary} onClick={() => loadAuditLogs()} disabled={loading}>
+            <RefreshCw size={16} className={loading ? styles.spin : undefined} aria-hidden="true" />
+            <span>{loading ? 'Refreshing…' : 'Refresh'}</span>
           </button>
-
-          <button
-            type="button"
-            onClick={handleMarkAllRead}
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: '6px',
-              padding: '9px 16px',
-              background: 'linear-gradient(135deg, var(--primary) 0%, #3D0049 100%)',
-              color: 'var(--surface)',
-              border: 'none',
-              borderRadius: '10px',
-              fontWeight: 700,
-              fontSize: '13px',
-              cursor: 'pointer',
-              boxShadow: '0 4px 14px color-mix(in srgb, var(--primary) 20%, transparent)',
-            }}
-          >
-            <DoneAllIcon fontSize="small" />
-            <span>Mark All as Read</span>
+          <button type="button" className={styles.btnPrimary} onClick={handleMarkAllRead} disabled={unreadCount === 0}>
+            <CheckCheck size={16} aria-hidden="true" />
+            <span>Mark all as read</span>
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* 2. Controls & Search Bar */}
-      <div className={styles.controlsBar}>
-        <div className={styles.searchWrap}>
-          <SearchIcon fontSize="small" style={{ color: 'var(--text-secondary)' }} />
-          <input
-            type="text"
-            placeholder="Search by patron email, login or order..."
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setCurrentPage(1);
+      {error && (
+        <div className={styles.alert} role="alert">
+          <AlertCircle size={18} aria-hidden="true" />
+          <span>Couldn’t load the latest activity. Check your connection and try again.</span>
+          <button type="button" className={styles.alertBtn} onClick={() => loadAuditLogs()}>
+            Try again
+          </button>
+        </div>
+      )}
+
+      {/* 2. Controls */}
+      <section className={styles.controls} aria-label="Filter activity">
+        <div className={styles.controlsTop}>
+          <label className={styles.search}>
+            <Search size={18} aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Search by customer email, login or order"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                resetPage();
+              }}
+              className={styles.searchInput}
+              aria-label="Search activity"
+            />
+            {search && (
+              <button
+                type="button"
+                className={styles.clearBtn}
+                onClick={() => {
+                  setSearch('');
+                  resetPage();
+                }}
+                aria-label="Clear search"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            )}
+          </label>
+
+          <button
+            type="button"
+            className={unreadOnly ? styles.toggleActive : styles.toggle}
+            onClick={() => {
+              setUnreadOnly((v) => !v);
+              resetPage();
             }}
-            className={styles.searchInput}
-          />
+            aria-pressed={unreadOnly}
+          >
+            <Bell size={16} aria-hidden="true" />
+            <span>Unread only</span>
+          </button>
+
+          <div className={styles.exports}>
+            <button type="button" className={styles.btnSecondary} onClick={handleExportCsv} disabled={!totalItems}>
+              <FileText size={16} aria-hidden="true" />
+              <span>CSV</span>
+            </button>
+            <button type="button" className={styles.btnSecondary} onClick={handleExportExcel} disabled={!totalItems}>
+              <FileSpreadsheet size={16} aria-hidden="true" />
+              <span>Excel</span>
+            </button>
+          </div>
         </div>
 
-        {/* Filter Pills */}
-        <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-          {[
-            { id: 'ALL', label: 'All Activities' },
-            { id: 'LOGIN', label: 'User Logins' },
-            { id: 'PASSWORD', label: 'Password Reset / OTP' },
-            { id: 'ORDER', label: 'Patron Orders' },
-            { id: 'USER', label: 'Registrations' },
-          ].map((tab) => (
+        <div className={styles.chips} role="group" aria-label="Filter by activity type">
+          {FILTERS.map((tab) => (
             <button
               key={tab.id}
               type="button"
+              className={filterType === tab.id ? styles.chipActive : styles.chip}
               onClick={() => {
                 setFilterType(tab.id);
-                setCurrentPage(1);
+                resetPage();
               }}
-              style={{
-                padding: '6px 12px',
-                borderRadius: '8px',
-                border: filterType === tab.id ? '1px solid var(--primary)' : '1px solid var(--border)',
-                background: filterType === tab.id ? 'var(--primary)' : '#FAF7FB',
-                color: filterType === tab.id ? 'var(--surface)' : 'var(--text-secondary)',
-                fontSize: '12px',
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
+              aria-pressed={filterType === tab.id}
             >
-              {tab.label}
+              {tab.label} <span className={styles.chipCount}>{filterCounts[tab.id]}</span>
             </button>
           ))}
         </div>
+      </section>
 
-        {/* Top Export Group */}
-        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
-          <span style={{ fontSize: '11.5px', fontWeight: 700, textTransform: 'uppercase', color: 'var(--text-secondary)' }}>
-            Export:
-          </span>
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            style={{
-              padding: '6px 12px',
-              borderRadius: '8px',
-              border: '1px solid color-mix(in srgb, var(--primary) 20%, transparent)',
-              background: '#FAF7FB',
-              color: 'var(--primary)',
-              fontSize: '12px',
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-          >
-            CSV
-          </button>
-          <button
-            type="button"
-            onClick={handleExportExcel}
-            style={{
-              padding: '6px 12px',
-              borderRadius: '8px',
-              border: '1px solid color-mix(in srgb, var(--primary) 20%, transparent)',
-              background: '#FAF7FB',
-              color: 'var(--primary)',
-              fontSize: '12px',
-              fontWeight: 700,
-              cursor: 'pointer',
-            }}
-          >
-            Excel (XLSX)
-          </button>
+      {/* 3. Timeline */}
+      {loading && events.length === 0 ? (
+        <div className={styles.skeletons} aria-busy="true" aria-label="Loading activity">
+          {Array.from({ length: 4 }, (_, i) => (
+            <div key={i} className={styles.skeleton} />
+          ))}
         </div>
-      </div>
+      ) : groups.length === 0 ? (
+        <div className={styles.empty}>
+          <BellOff size={36} aria-hidden="true" />
+          <p className={styles.emptyTitle}>{events.length ? 'No activity matches your filters' : 'No activity yet'}</p>
+          <p className={styles.emptyText}>
+            {events.length
+              ? 'Try another search or activity type.'
+              : 'New logins, sign-ups and crochet orders will show up here as they happen.'}
+          </p>
+          {hasFilters && (
+            <button
+              type="button"
+              className={styles.btnSecondary}
+              onClick={() => {
+                setSearch('');
+                setFilterType('ALL');
+                setUnreadOnly(false);
+                resetPage();
+              }}
+            >
+              Clear filters
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className={styles.timeline}>
+          {groups.map(([label, items]) => (
+            <section key={label} className={styles.group} aria-label={label}>
+              <h3 className={styles.groupTitle}>{label}</h3>
+              <ul className={styles.list}>
+                {items.map((ev) => (
+                  <EventItem key={ev.id} ev={ev} onRead={handleRead} />
+                ))}
+              </ul>
+            </section>
+          ))}
+        </div>
+      )}
 
-      {/* 3. Event List */}
-      <div className={styles.card}>
-        {paginatedEvents.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--text-secondary)' }}>
-            No activity events recorded matching criteria.
-          </div>
-        ) : (
-          <div className={styles.list}>
-            {paginatedEvents.map((ev) => (
-              <div
-                key={ev.id}
-                className={`${styles.item} ${ev.unread ? styles.itemUnread : ''}`}
-              >
-                <div className={styles.iconWrap}>{getCategoryIcon(ev.category, ev.type)}</div>
-                <div className={styles.content}>
-                  <div className={styles.itemTop}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                      <span className={styles.itemTitle}>{ev.title}</span>
-                      {ev.category && (
-                        <span
-                          style={{
-                            fontSize: '10.5px',
-                            fontWeight: 700,
-                            padding: '2px 8px',
-                            borderRadius: '6px',
-                            background: '#FAF5FC',
-                            color: 'var(--primary)',
-                            border: '1px solid color-mix(in srgb, var(--primary) 15%, transparent)',
-                          }}
-                        >
-                          {ev.category}
-                        </span>
-                      )}
-                    </div>
-                    <span className={styles.itemTime}>
-                      {isNaN(Date.parse(ev.timestamp))
-                        ? ev.timestamp
-                        : new Date(ev.timestamp).toLocaleString('en-IN', {
-                            day: 'numeric',
-                            month: 'short',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                    </span>
-                  </div>
-                  <p className={styles.itemDesc}>{ev.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* 4. Custom Pagination */}
+      {/* 4. Pagination */}
       <TablePagination
         totalItems={totalItems}
         pageSize={pageSize}
