@@ -12,6 +12,7 @@ import WhyUs from '@/components/why-us/WhyUs';
 import Testimonials from '@/components/testimonials/Testimonials';
 import YouTubeGallery from '@/components/youtube/YouTubeGallery';
 import InstagramGallery from '@/components/instagram/InstagramGallery';
+import PinterestGallery from '@/components/pinterest/PinterestGallery';
 import BlogSection from '@/components/blog/BlogSection';
 import Newsletter from '@/components/newsletter/Newsletter';
 import ContactSection from '@/components/contact/ContactSection';
@@ -154,6 +155,12 @@ export default async function HomePage() {
 
         {/* L. Instagram Gallery */}
         <InstagramGallery />
+
+        {/* L2. Pinterest Gallery */}
+        <PinterestGallery />
+
+        {/* L2. Pinterest Gallery */}
+        <PinterestGallery />
 
         {/* M. Blog Section */}
         <BlogSection blogs={blogs} />
