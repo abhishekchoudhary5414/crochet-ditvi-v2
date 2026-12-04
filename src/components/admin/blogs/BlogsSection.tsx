@@ -1,16 +1,28 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import ArticleIcon from '@mui/icons-material/Article';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-import SearchIcon from '@mui/icons-material/Search';
-import AddCircleOutlineOutlinedIcon from '@mui/icons-material/AddCircleOutlineOutlined';
-import CloudUploadOutlinedIcon from '@mui/icons-material/CloudUploadOutlined';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import DeleteOutlinedIcon from '@mui/icons-material/DeleteOutlined';
-import RefreshIcon from '@mui/icons-material/Refresh';
-import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
-import CheckCircleOutlineOutlinedIcon from '@mui/icons-material/CheckCircleOutlineOutlined';
+import { memo, useCallback, useDeferredValue, useEffect, useId, useMemo, useRef, useState } from 'react';
+import type { ChangeEvent, DragEvent, FormEvent } from 'react';
+import {
+  AlertCircle,
+  BookOpen,
+  CheckCircle2,
+  Clock,
+  FileSpreadsheet,
+  FileText,
+  Globe,
+  ImageOff,
+  ImagePlus,
+  Pencil,
+  PenLine,
+  Plus,
+  RefreshCw,
+  Scissors,
+  Search,
+  Tag,
+  Trash2,
+  UploadCloud,
+  X,
+} from 'lucide-react';
 import TablePagination from '@/components/admin/common/TablePagination';
 import { exportToCsv, exportToExcel } from '@/lib/export-utils';
 import styles from './BlogsSection.module.css';
@@ -28,517 +40,624 @@ interface BlogArticle {
   createdAt: string;
 }
 
-// Client-side image compression before Google Drive upload
+interface FormState {
+  title: string;
+  category: string;
+  summary: string;
+  content: string;
+  author: string;
+  imageUrl: string;
+}
+
+type SortKey = 'newest' | 'oldest' | 'title';
+type Toast = { type: 'success' | 'error'; text: string } | null;
+
+const CATEGORIES = [
+  'Beginner Tutorials',
+  'Patterns & Projects',
+  'Yarn & Tools',
+  'Care & Washing',
+  'Gift Ideas',
+];
+const DEFAULT_CATEGORY = 'Patterns & Projects';
+const DEFAULT_AUTHOR = 'Ditvi Crochet Team';
+const ALL = 'all';
+const SUMMARY_LIMIT = 200;
+const MAX_IMAGE_DIM = 1200;
+const EXPORT_HEADERS = ['Article Title', 'Category', 'Author', 'Publish Date', 'Summary'];
+
+const EMPTY_FORM: FormState = {
+  title: '',
+  category: DEFAULT_CATEGORY,
+  summary: '',
+  content: '',
+  author: DEFAULT_AUTHOR,
+  imageUrl: '',
+};
+
+const dateFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+function formatDate(value: string): string {
+  const t = Date.parse(value);
+  return Number.isNaN(t) ? value : dateFormat.format(t);
+}
+
+function readMinutes(text: string): number {
+  const words = text.trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 200));
+}
+
+/* Client-side compression to WebP before the Drive upload. createImageBitmap + close()
+   keeps peak memory lower than an <img> element, and the canvas is released after use. */
 async function compressImageForDrive(file: File): Promise<File> {
-  if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') {
+  if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') return file;
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, MAX_IMAGE_DIM / Math.max(bitmap.width, bitmap.height));
+    const width = Math.round(bitmap.width * scale);
+    const height = Math.round(bitmap.height * scale);
+    const canvas = document.createElement('canvas');
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      bitmap.close();
+      return file;
+    }
+    ctx.drawImage(bitmap, 0, 0, width, height);
+    bitmap.close();
+    const blob = await new Promise<Blob | null>((res) => canvas.toBlob(res, 'image/webp', 0.82));
+    canvas.width = 0;
+    canvas.height = 0;
+    if (!blob) return file;
+    const baseName = file.name.replace(/\.[^/.]+$/, '');
+    const compressed = new File([blob], `${baseName}.webp`, { type: 'image/webp' });
+    return compressed.size < file.size ? compressed : file;
+  } catch {
     return file;
   }
-  return new Promise((resolve) => {
-    const img = new Image();
-    const url = URL.createObjectURL(file);
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      const maxDim = 1200;
-      let { width, height } = img;
-      if (width > maxDim || height > maxDim) {
-        if (width >= height) {
-          height = Math.round((height * maxDim) / width);
-          width = maxDim;
-        } else {
-          width = Math.round((width * maxDim) / height);
-          height = maxDim;
-        }
-      }
-      const canvas = document.createElement('canvas');
-      canvas.width = width;
-      canvas.height = height;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return resolve(file);
-      ctx.drawImage(img, 0, 0, width, height);
-      canvas.toBlob(
-        (blob) => {
-          if (!blob) return resolve(file);
-          const baseName = file.name.replace(/\.[^/.]+$/, '');
-          const compressed = new File([blob], `${baseName}.webp`, { type: 'image/webp' });
-          resolve(compressed.size < file.size ? compressed : file);
-        },
-        'image/webp',
-        0.82
-      );
-    };
-    img.onerror = () => {
-      URL.revokeObjectURL(url);
-      resolve(file);
-    };
-    img.src = url;
-  });
 }
+
+/* ---------- Article card ---------- */
+
+const ArticleCard = memo(function ArticleCard({
+  art,
+  onEdit,
+  onDelete,
+}: {
+  art: BlogArticle;
+  onEdit: (art: BlogArticle) => void;
+  onDelete: (art: BlogArticle) => void;
+}) {
+  const [broken, setBroken] = useState(false);
+  const minutes = useMemo(() => readMinutes(art.content || art.summary), [art.content, art.summary]);
+
+  return (
+    <article className={styles.card}>
+      <div className={styles.cover}>
+        {art.imageUrl && !broken ? (
+          <img
+            src={art.imageUrl}
+            alt=""
+            className={styles.coverImg}
+            referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
+            onError={() => setBroken(true)}
+          />
+        ) : (
+          <span className={styles.coverFallback}>
+            <ImageOff size={28} aria-hidden="true" />
+            <span>No cover image</span>
+          </span>
+        )}
+        <span className={art.published ? styles.statusLive : styles.statusDraft}>
+          {art.published ? 'Published' : 'Draft'}
+        </span>
+      </div>
+
+      <div className={styles.cardBody}>
+        <span className={styles.category}>
+          <Tag size={13} aria-hidden="true" />
+          {art.tags || DEFAULT_CATEGORY}
+        </span>
+        <h3 className={styles.cardTitle}>{art.title}</h3>
+        <p className={styles.excerpt}>{art.summary}</p>
+
+        <div className={styles.cardMeta}>
+          <span className={styles.author}>By {art.author}</span>
+          <span className={styles.metaItem}>
+            <Clock size={13} aria-hidden="true" />
+            {minutes} min read
+          </span>
+        </div>
+        <span className={styles.date}>{formatDate(art.createdAt)}</span>
+
+        <div className={styles.cardActions}>
+          <button type="button" className={styles.editBtn} onClick={() => onEdit(art)}>
+            <Pencil size={15} aria-hidden="true" />
+            <span>Edit</span>
+          </button>
+          <button
+            type="button"
+            className={styles.delBtn}
+            onClick={() => onDelete(art)}
+            aria-label={`Delete ${art.title}`}
+          >
+            <Trash2 size={15} aria-hidden="true" />
+            <span>Delete</span>
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+});
+
+/* ---------- Main component ---------- */
 
 export default function BlogsSection() {
   const [articles, setArticles] = useState<BlogArticle[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState('');
+  const deferredSearch = useDeferredValue(search);
+  const [categoryFilter, setCategoryFilter] = useState(ALL);
+  const [sort, setSort] = useState<SortKey>('newest');
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState<number | 'all'>(10);
+  const [pageSize, setPageSize] = useState<number | 'all'>(9);
 
-  // Form & Editing state
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [formTitle, setFormTitle] = useState('');
-  const [formCategory, setFormCategory] = useState('Vedic Wisdom');
-  const [formSummary, setFormSummary] = useState('');
-  const [formContent, setFormContent] = useState('');
-  const [formAuthor, setFormAuthor] = useState('Astro Acharya - REHAS');
-  const [formImageUrl, setFormImageUrl] = useState('');
+  const [form, setForm] = useState<FormState>(EMPTY_FORM);
   const [uploadingImage, setUploadingImage] = useState(false);
   const [savingArticle, setSavingArticle] = useState(false);
+  const [dragging, setDragging] = useState(false);
 
+  const [deleteTarget, setDeleteTarget] = useState<BlogArticle | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const [toast, setToast] = useState<Toast>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const uid = useId();
 
-  async function loadBlogs() {
-    setLoading(true);
-    try {
-      const res = await fetch('/api/admin/blogs');
-      if (res.ok) {
-        const data = await res.json();
-        setArticles(data.blogs || []);
-      } else {
-        setArticles([]);
-      }
-    } catch {
-      setArticles([]);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    loadBlogs();
+  const notify = useCallback((type: 'success' | 'error', text: string) => {
+    setToast({ type, text });
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    toastTimer.current = setTimeout(() => setToast(null), 4000);
   }, []);
 
-  async function handleImageFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  useEffect(() => () => {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+  }, []);
 
-    setUploadingImage(true);
+  const loadBlogs = useCallback(async (signal?: AbortSignal) => {
+    setLoading(true);
+    setLoadError(false);
     try {
-      // 1. Compress image to optimized webp
-      const compressed = await compressImageForDrive(file);
-
-      // 2. Upload to Google Drive
-      const formData = new FormData();
-      formData.append('file', compressed);
-      formData.append('category', 'Vedic-Blogs');
-
-      const res = await fetch('/api/admin/drive/upload', {
-        method: 'POST',
-        body: formData,
-      });
+      const res = await fetch('/api/admin/blogs', { signal });
+      if (!res.ok) throw new Error('Request failed');
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Failed to upload image to Google Drive');
-
-      setFormImageUrl(data.url);
-    } catch (err: any) {
-      console.error(err);
-      alert(err.message || 'Error uploading image to Google Drive');
+      setArticles(data.blogs || []);
+    } catch (e) {
+      if ((e as Error).name !== 'AbortError') setLoadError(true);
     } finally {
-      setUploadingImage(false);
+      if (!signal?.aborted) setLoading(false);
     }
-  }
+  }, []);
 
-  function handleOpenCreate() {
+  useEffect(() => {
+    const controller = new AbortController();
+    loadBlogs(controller.signal);
+    return () => controller.abort();
+  }, [loadBlogs]);
+
+  /* ----- modal behaviour: Esc to close + scroll lock, attached only while open ----- */
+  const modalOpen = showForm || deleteTarget !== null;
+  const busy = savingArticle || uploadingImage;
+  useEffect(() => {
+    if (!modalOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (deleteTarget) {
+        if (!deleting) setDeleteTarget(null);
+      } else if (!busy) {
+        setShowForm(false);
+      }
+    };
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prev;
+    };
+  }, [modalOpen, deleteTarget, deleting, busy]);
+
+  /* ----- derived data ----- */
+
+  const stats = useMemo(() => {
+    const published = articles.reduce((n, a) => n + (a.published ? 1 : 0), 0);
+    const cats = new Map<string, number>();
+    articles.forEach((a) => {
+      const c = a.tags || DEFAULT_CATEGORY;
+      cats.set(c, (cats.get(c) || 0) + 1);
+    });
+    return { total: articles.length, published, drafts: articles.length - published, cats: Array.from(cats.entries()) };
+  }, [articles]);
+
+  const filteredArticles = useMemo(() => {
+    const q = deferredSearch.trim().toLowerCase();
+    const result = articles.filter(
+      (a) =>
+        (categoryFilter === ALL || (a.tags || DEFAULT_CATEGORY) === categoryFilter) &&
+        (!q ||
+          a.title.toLowerCase().includes(q) ||
+          a.summary.toLowerCase().includes(q) ||
+          (a.tags && a.tags.toLowerCase().includes(q)))
+    );
+    const time = (a: BlogArticle) => Date.parse(a.createdAt) || 0;
+    if (sort === 'newest') result.sort((a, b) => time(b) - time(a));
+    else if (sort === 'oldest') result.sort((a, b) => time(a) - time(b));
+    else result.sort((a, b) => a.title.localeCompare(b.title));
+    return result;
+  }, [articles, deferredSearch, categoryFilter, sort]);
+
+  const totalItems = filteredArticles.length;
+  const effectivePageSize = pageSize === 'all' ? totalItems || 1 : pageSize;
+  const totalPages = Math.ceil(totalItems / effectivePageSize) || 1;
+  const validCurrentPage = Math.min(currentPage, totalPages);
+
+  const paginatedArticles = useMemo(
+    () =>
+      pageSize === 'all'
+        ? filteredArticles
+        : filteredArticles.slice((validCurrentPage - 1) * effectivePageSize, validCurrentPage * effectivePageSize),
+    [filteredArticles, pageSize, validCurrentPage, effectivePageSize]
+  );
+
+  /* ----- form handlers ----- */
+
+  const setField = useCallback(
+    <K extends keyof FormState>(key: K, value: FormState[K]) => setForm((f) => ({ ...f, [key]: value })),
+    []
+  );
+
+  const handleOpenCreate = useCallback(() => {
     setEditingId(null);
-    setFormTitle('');
-    setFormCategory('Vedic Wisdom');
-    setFormSummary('');
-    setFormContent('');
-    setFormAuthor('Astro Acharya - REHAS');
-    setFormImageUrl('');
+    setForm(EMPTY_FORM);
     setShowForm(true);
-  }
+  }, []);
 
-  function handleOpenEdit(art: BlogArticle) {
+  const handleOpenEdit = useCallback((art: BlogArticle) => {
     setEditingId(art.id);
-    setFormTitle(art.title);
-    setFormCategory(art.tags || 'Vedic Wisdom');
-    setFormSummary(art.summary);
-    setFormContent(art.content || art.summary);
-    setFormAuthor(art.author || 'Astro Acharya - REHAS');
-    setFormImageUrl(art.imageUrl || '');
+    setForm({
+      title: art.title,
+      category: art.tags || DEFAULT_CATEGORY,
+      summary: art.summary,
+      content: art.content || art.summary,
+      author: art.author || DEFAULT_AUTHOR,
+      imageUrl: art.imageUrl || '',
+    });
     setShowForm(true);
-  }
+  }, []);
 
-  async function handleSubmitForm(e: React.FormEvent) {
+  const uploadImage = useCallback(
+    async (file: File) => {
+      if (!file.type.startsWith('image/')) {
+        notify('error', 'Please choose an image file (JPG, PNG, WebP…).');
+        return;
+      }
+      setUploadingImage(true);
+      try {
+        const compressed = await compressImageForDrive(file);
+        const formData = new FormData();
+        formData.append('file', compressed);
+        formData.append('category', 'Crochet-Blogs');
+        const res = await fetch('/api/admin/drive/upload', { method: 'POST', body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Could not upload the image to Google Drive.');
+        setField('imageUrl', data.url);
+      } catch (err) {
+        notify('error', err instanceof Error ? err.message : 'Could not upload the image to Google Drive.');
+      } finally {
+        setUploadingImage(false);
+      }
+    },
+    [notify, setField]
+  );
+
+  const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (file) uploadImage(file);
+  };
+
+  const handleDrop = (e: DragEvent<HTMLButtonElement>) => {
     e.preventDefault();
-    if (!formTitle.trim() || !formSummary.trim()) return;
+    setDragging(false);
+    const file = e.dataTransfer.files?.[0];
+    if (file) uploadImage(file);
+  };
+
+  async function handleSubmitForm(e: FormEvent) {
+    e.preventDefault();
+    if (!form.title.trim() || !form.summary.trim()) return;
 
     setSavingArticle(true);
     try {
-      if (editingId) {
-        // Edit existing article
-        const res = await fetch(`/api/admin/blogs/${editingId}`, {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            title: formTitle,
-            summary: formSummary,
-            content: formContent || formSummary,
-            imageUrl: formImageUrl || 'https://images.unsplash.com/photo-1611591475847-f8eec4a022b7?auto=format&fit=crop&w=800&q=80',
-            author: formAuthor,
-            tags: formCategory,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to update article');
+      const payload = {
+        title: form.title.trim(),
+        summary: form.summary.trim(),
+        content: form.content.trim() || form.summary.trim(),
+        imageUrl: form.imageUrl,
+        author: form.author.trim() || DEFAULT_AUTHOR,
+        tags: form.category,
+      };
+      const res = await fetch(editingId ? `/api/admin/blogs/${editingId}` : '/api/admin/blogs', {
+        method: editingId ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Could not save the article.');
 
-        setArticles((prev) =>
-          prev.map((a) => (a.id === editingId ? data.blog : a))
-        );
-      } else {
-        // Create new article
-        const res = await fetch('/api/admin/blogs', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            title: formTitle,
-            summary: formSummary,
-            content: formContent || formSummary,
-            imageUrl: formImageUrl || 'https://images.unsplash.com/photo-1611591475847-f8eec4a022b7?auto=format&fit=crop&w=800&q=80',
-            author: formAuthor,
-            tags: formCategory,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Failed to create article');
-
-        setArticles((prev) => [data.blog, ...prev]);
-      }
+      setArticles((prev) =>
+        editingId ? prev.map((a) => (a.id === editingId ? data.blog : a)) : [data.blog, ...prev]
+      );
       setShowForm(false);
-    } catch (err: any) {
-      alert(err.message || 'Could not save article');
+      notify('success', editingId ? 'Article updated.' : 'Article published.');
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Could not save the article.');
     } finally {
       setSavingArticle(false);
     }
   }
 
-  async function handleDeleteArticle(id: string, title: string) {
-    if (!confirm(`Are you sure you want to delete article "${title}"?`)) return;
+  const requestDelete = useCallback((art: BlogArticle) => setDeleteTarget(art), []);
 
+  async function confirmDelete() {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      const res = await fetch(`/api/admin/blogs/${id}`, { method: 'DELETE' });
-      if (!res.ok) throw new Error('Failed to delete article');
-      setArticles((prev) => prev.filter((a) => a.id !== id));
-    } catch (err: any) {
-      alert(err.message || 'Could not delete article');
+      const res = await fetch(`/api/admin/blogs/${deleteTarget.id}`, { method: 'DELETE' });
+      if (!res.ok) throw new Error('Could not delete the article.');
+      setArticles((prev) => prev.filter((a) => a.id !== deleteTarget.id));
+      notify('success', 'Article deleted.');
+      setDeleteTarget(null);
+    } catch (err) {
+      notify('error', err instanceof Error ? err.message : 'Could not delete the article.');
+    } finally {
+      setDeleting(false);
     }
   }
 
-  const filteredArticles = articles.filter(
-    (a) =>
-      a.title.toLowerCase().includes(search.toLowerCase()) ||
-      (a.tags && a.tags.toLowerCase().includes(search.toLowerCase())) ||
-      a.summary.toLowerCase().includes(search.toLowerCase())
+  /* ----- exports ----- */
+
+  const toRows = useCallback(
+    () => filteredArticles.map((a) => [a.title, a.tags || DEFAULT_CATEGORY, a.author, a.createdAt, a.summary]),
+    [filteredArticles]
+  );
+  const handleExportCsv = useCallback(
+    () => exportToCsv(EXPORT_HEADERS, toRows(), 'ditvi-crochet-articles.csv'),
+    [toRows]
+  );
+  const handleExportExcel = useCallback(
+    () => exportToExcel(EXPORT_HEADERS, toRows(), 'ditvi-crochet-articles.xls'),
+    [toRows]
   );
 
-  const totalItems = filteredArticles.length;
-  const effectivePageSize = pageSize === 'all' ? (totalItems || 1) : pageSize;
-  const totalPages = Math.ceil(totalItems / effectivePageSize) || 1;
-  const validCurrentPage = Math.min(currentPage, totalPages);
-
-  const paginatedArticles = pageSize === 'all'
-    ? filteredArticles
-    : filteredArticles.slice((validCurrentPage - 1) * effectivePageSize, validCurrentPage * effectivePageSize);
-
-  function handleExportCsv() {
-    exportToCsv(
-      ['Article Title', 'Category', 'Author', 'Publish Date', 'Summary'],
-      filteredArticles.map((a) => [a.title, a.tags || 'Vedic Wisdom', a.author, a.createdAt, a.summary]),
-      'rehas-vedic-articles.csv'
-    );
-  }
-
-  function handleExportExcel() {
-    exportToExcel(
-      ['Article Title', 'Category', 'Author', 'Publish Date', 'Summary'],
-      filteredArticles.map((a) => [a.title, a.tags || 'Vedic Wisdom', a.author, a.createdAt, a.summary]),
-      'rehas-vedic-articles.xls'
-    );
-  }
+  const resetPage = () => setCurrentPage(1);
+  const hasFilters = Boolean(search) || categoryFilter !== ALL;
 
   return (
     <div className={styles.container}>
-      {/* 1. Header Banner */}
-      <div className={styles.bannerHeader}>
-        <div className={styles.bannerTitleArea}>
-          <span className={styles.vedicTagline}>
-            <AutoAwesomeIcon fontSize="inherit" />
-            <span>Sacred Knowledge &amp; Spiritual Wisdom</span>
+      {/* 1. Header */}
+      <header className={styles.header}>
+        <div className={styles.headerText}>
+          <span className={styles.tagline}>
+            <Scissors size={14} aria-hidden="true" />
+            Ditvi Crochet · Blog
           </span>
-          <h2 className={styles.mainTitle}>Vedic Astrology &amp; Energy Articles</h2>
-          <p className={styles.mainSubtitle}>
-            Publish, edit &amp; manage consecrated gemstone wisdom with Google Drive compressed media synchronization
+          <h2 className={styles.title}>Patterns, tutorials &amp; stories</h2>
+          <p className={styles.subtitle}>
+            Write and manage the guides your customers read: stitch tutorials, free patterns, yarn tips and care advice.
           </p>
         </div>
-
-        <div className={styles.controlsArea}>
-          <div className={styles.topStockBadge}>
-            <MenuBookOutlinedIcon fontSize="small" style={{ color: 'var(--primary)' }} />
-            <span>Published Wisdom:</span>
-            <strong>{articles.length} Articles</strong>
-          </div>
-
-          <div className={styles.topExportGroup}>
-            <span className={styles.topExportLabel}>Export:</span>
-            <button type="button" onClick={handleExportCsv} className={styles.exportBtn}>
-              CSV
-            </button>
-            <button type="button" onClick={handleExportExcel} className={styles.exportBtn}>
-              Excel (XLSX)
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={loadBlogs}
-            disabled={loading}
-            className={styles.exportBtn}
-            style={{ padding: '8px 14px' }}
-            title="Refresh articles"
-          >
-            <RefreshIcon fontSize="small" />
-            <span>{loading ? 'Syncing...' : 'Sync'}</span>
+        <div className={styles.headerActions}>
+          <button type="button" className={styles.btnSecondary} onClick={() => loadBlogs()} disabled={loading}>
+            <RefreshCw size={16} className={loading ? styles.spin : undefined} aria-hidden="true" />
+            <span>{loading ? 'Refreshing…' : 'Refresh'}</span>
           </button>
-
-          <button
-            type="button"
-            onClick={handleOpenCreate}
-            className={styles.primaryBtn}
-          >
-            <AddCircleOutlineOutlinedIcon fontSize="small" />
-            <span>Write New Article</span>
+          <button type="button" className={styles.btnPrimary} onClick={handleOpenCreate}>
+            <Plus size={16} aria-hidden="true" />
+            <span>Write article</span>
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* 2. Stat Metric Cards */}
-      <div className={styles.cardsGrid}>
-        <div className={styles.statCard}>
-          <div className={styles.statIconWrap} style={{ background: '#FAF5FC', color: 'var(--primary)' }}>
-            <MenuBookOutlinedIcon />
-          </div>
-          <div className={styles.statInfo}>
-            <span className={styles.statLabel}>Total Articles</span>
-            <span className={styles.statValue}>{articles.length} Guides</span>
-            <span className={styles.statSub}>Neon PostgreSQL Database</span>
-          </div>
+      {loadError && (
+        <div className={styles.alert} role="alert">
+          <AlertCircle size={18} aria-hidden="true" />
+          <span>Couldn’t load your articles. Check your connection and try again.</span>
+          <button type="button" className={styles.alertBtn} onClick={() => loadBlogs()}>
+            Try again
+          </button>
         </div>
-
-        <div className={styles.statCard}>
-          <div className={styles.statIconWrap} style={{ background: '#F0FDF4', color: '#16A34A' }}>
-            <CheckCircleOutlineOutlinedIcon />
-          </div>
-          <div className={styles.statInfo}>
-            <span className={styles.statLabel}>Live Status</span>
-            <span className={styles.statValue} style={{ color: '#16A34A' }}>100% Active</span>
-            <span className={styles.statSub}>Visible to boutique patrons</span>
-          </div>
-        </div>
-
-        <div className={styles.statCard}>
-          <div className={styles.statIconWrap} style={{ background: '#FFFBEB', color: '#D97706' }}>
-            <CloudUploadOutlinedIcon />
-          </div>
-          <div className={styles.statInfo}>
-            <span className={styles.statLabel}>Drive Media Vault</span>
-            <span className={styles.statValue} style={{ color: '#D97706' }}>WebP Compressed</span>
-            <span className={styles.statSub}>Stored in Google Drive folder</span>
-          </div>
-        </div>
-
-        <div className={styles.statCard}>
-          <div className={styles.statIconWrap} style={{ background: '#FAF7FB', color: 'var(--secondary)' }}>
-            <AutoAwesomeIcon />
-          </div>
-          <div className={styles.statInfo}>
-            <span className={styles.statLabel}>Vedic Alignment</span>
-            <span className={styles.statValue}>Astrological</span>
-            <span className={styles.statSub}>Energy &amp; Planetary Wisdom</span>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Article Creator / Editor Form Modal Card */}
-      {showForm && (
-        <form onSubmit={handleSubmitForm} className={styles.formCard}>
-          <div className={styles.formHeader}>
-            <ArticleIcon fontSize="small" />
-            <span>{editingId ? 'Edit Consecrated Article' : 'Publish Sacred Knowledge Article'}</span>
-          </div>
-
-          <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '16px' }}>
-            <div>
-              <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, marginBottom: '6px' }}>
-                Article Title *
-              </label>
-              <input
-                type="text"
-                required
-                placeholder="e.g. Cleansing Your Black Tourmaline Under Moon Shadows"
-                value={formTitle}
-                onChange={(e) => setFormTitle(e.target.value)}
-                style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1.5px solid color-mix(in srgb, var(--primary) 20%, transparent)' }}
-              />
-            </div>
-
-            <div>
-              <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, marginBottom: '6px' }}>
-                Vedic Category
-              </label>
-              <select
-                value={formCategory}
-                onChange={(e) => setFormCategory(e.target.value)}
-                style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1.5px solid color-mix(in srgb, var(--primary) 20%, transparent)' }}
-              >
-                <option value="Vedic Wisdom">Vedic Wisdom</option>
-                <option value="Crystal Energies">Crystal Energies</option>
-                <option value="Sanctified Lifestyle">Sanctified Lifestyle</option>
-                <option value="Planetary Alignments">Planetary Alignments</option>
-                <option value="Chakra Healing">Chakra Healing</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, marginBottom: '6px' }}>
-              Article Summary / Excerpt *
-            </label>
-            <textarea
-              rows={3}
-              required
-              placeholder="Spiritual essence and guidance for patrons..."
-              value={formSummary}
-              onChange={(e) => setFormSummary(e.target.value)}
-              style={{ width: '100%', padding: '10px 14px', borderRadius: '10px', border: '1.5px solid color-mix(in srgb, var(--primary) 20%, transparent)' }}
-            />
-          </div>
-
-          {/* Compressed Google Drive Image Upload */}
-          <div>
-            <label style={{ display: 'block', fontSize: '12.5px', fontWeight: 700, marginBottom: '6px' }}>
-              Cover Image (Compressed WebP &amp; Uploaded to Google Drive)
-            </label>
-
-            <input
-              type="file"
-              ref={fileInputRef}
-              accept="image/*"
-              style={{ display: 'none' }}
-              onChange={handleImageFileChange}
-            />
-
-            <div
-              className={styles.uploadArea}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              {uploadingImage ? (
-                <span>Compressing &amp; Uploading to Google Drive...</span>
-              ) : formImageUrl ? (
-                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                  <img src={formImageUrl} alt="Preview" className={styles.previewThumb} />
-                  <div style={{ textAlign: 'left' }}>
-                    <div style={{ color: '#16A34A', fontWeight: 700, fontSize: '13px' }}>
-                      ✓ Image compressed &amp; synced on Google Drive
-                    </div>
-                    <span style={{ fontSize: '11.5px', color: '#64748B' }}>Click to replace with another image</span>
-                  </div>
-                </div>
-              ) : (
-                <>
-                  <CloudUploadOutlinedIcon fontSize="large" style={{ color: 'var(--primary)', opacity: 0.8 }} />
-                  <div style={{ fontWeight: 700, fontSize: '13.5px', color: 'var(--primary)' }}>
-                    Click to upload cover image
-                  </div>
-                  <span style={{ fontSize: '11.5px', color: '#64748B' }}>
-                    Automatically converted to lightweight WebP before storing on Google Drive
-                  </span>
-                </>
-              )}
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '10px' }}>
-            <button
-              type="button"
-              onClick={() => setShowForm(false)}
-              style={{ padding: '9px 18px', borderRadius: '10px', border: '1px solid var(--border)', background: 'transparent', fontWeight: 600, cursor: 'pointer' }}
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={savingArticle || uploadingImage}
-              className={styles.primaryBtn}
-            >
-              <span>{savingArticle ? 'Saving Article...' : editingId ? 'Update Article' : 'Publish Article'}</span>
-            </button>
-          </div>
-        </form>
       )}
 
-      {/* 4. Controls & Filter Bar */}
-      <div className={styles.controlsBar}>
-        <div className={styles.searchWrap}>
-          <SearchIcon fontSize="small" style={{ color: 'var(--text-secondary)' }} />
-          <input
-            type="text"
-            placeholder="Search articles by title or Vedic topic..."
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setCurrentPage(1);
-            }}
-            className={styles.searchInput}
-          />
-        </div>
-      </div>
-
-      {/* 5. Articles Grid with Edit and Delete options */}
-      <div className={styles.gridArticles}>
-        {paginatedArticles.map((art) => (
-          <div key={art.id} className={styles.articleCard}>
-            <img src={art.imageUrl} alt={art.title} className={styles.articleCover} />
-            <div className={styles.articleBody}>
-              <span className={styles.articleCategory}>{art.tags || 'Vedic Wisdom'}</span>
-              <h3 className={styles.articleTitle}>{art.title}</h3>
-              <p className={styles.articleExcerpt}>{art.summary}</p>
-              <div className={styles.articleFooter}>
-                <span>By {art.author}</span>
-                <span>5 min read</span>
-              </div>
-              <div className={styles.actionBtnGroup}>
-                <button
-                  type="button"
-                  onClick={() => handleOpenEdit(art)}
-                  className={styles.editBtn}
-                >
-                  <EditOutlinedIcon fontSize="inherit" />
-                  <span>Edit</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDeleteArticle(art.id, art.title)}
-                  className={styles.delBtn}
-                >
-                  <DeleteOutlinedIcon fontSize="inherit" />
-                  <span>Delete</span>
-                </button>
-              </div>
-            </div>
+      {/* 2. Stats (real numbers from your data) */}
+      <section className={styles.stats} aria-label="Article overview">
+        <div className={styles.stat}>
+          <div className={`${styles.statIcon} ${styles.toneBrand}`}>
+            <BookOpen size={22} aria-hidden="true" />
           </div>
-        ))}
-      </div>
+          <div className={styles.statInfo}>
+            <span className={styles.statLabel}>All articles</span>
+            <span className={styles.statValue}>{stats.total}</span>
+          </div>
+        </div>
+        <div className={styles.stat}>
+          <div className={`${styles.statIcon} ${styles.toneOk}`}>
+            <Globe size={22} aria-hidden="true" />
+          </div>
+          <div className={styles.statInfo}>
+            <span className={styles.statLabel}>Published</span>
+            <span className={styles.statValue}>{stats.published}</span>
+          </div>
+        </div>
+        <div className={styles.stat}>
+          <div className={`${styles.statIcon} ${styles.toneWarn}`}>
+            <PenLine size={22} aria-hidden="true" />
+          </div>
+          <div className={styles.statInfo}>
+            <span className={styles.statLabel}>Drafts</span>
+            <span className={styles.statValue}>{stats.drafts}</span>
+          </div>
+        </div>
+        <div className={styles.stat}>
+          <div className={`${styles.statIcon} ${styles.toneInfo}`}>
+            <Tag size={22} aria-hidden="true" />
+          </div>
+          <div className={styles.statInfo}>
+            <span className={styles.statLabel}>Categories in use</span>
+            <span className={styles.statValue}>{stats.cats.length}</span>
+          </div>
+        </div>
+      </section>
 
-      {/* 6. Custom Pagination */}
+      {/* 3. Controls */}
+      <section className={styles.controls} aria-label="Filter articles">
+        <div className={styles.controlsTop}>
+          <label className={styles.search}>
+            <Search size={18} aria-hidden="true" />
+            <input
+              type="search"
+              placeholder="Search by title, topic or summary"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                resetPage();
+              }}
+              className={styles.searchInput}
+              aria-label="Search articles"
+            />
+            {search && (
+              <button
+                type="button"
+                className={styles.clearBtn}
+                onClick={() => {
+                  setSearch('');
+                  resetPage();
+                }}
+                aria-label="Clear search"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            )}
+          </label>
+
+          <select
+            className={styles.select}
+            value={sort}
+            onChange={(e) => {
+              setSort(e.target.value as SortKey);
+              resetPage();
+            }}
+            aria-label="Sort articles"
+          >
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="title">Title (A–Z)</option>
+          </select>
+
+          <div className={styles.exports}>
+            <button type="button" className={styles.btnSecondary} onClick={handleExportCsv} disabled={!totalItems}>
+              <FileText size={16} aria-hidden="true" />
+              <span>CSV</span>
+            </button>
+            <button type="button" className={styles.btnSecondary} onClick={handleExportExcel} disabled={!totalItems}>
+              <FileSpreadsheet size={16} aria-hidden="true" />
+              <span>Excel</span>
+            </button>
+          </div>
+        </div>
+
+        {stats.cats.length > 0 && (
+          <div className={styles.chips} role="group" aria-label="Filter by category">
+            <button
+              type="button"
+              className={categoryFilter === ALL ? styles.chipActive : styles.chip}
+              onClick={() => {
+                setCategoryFilter(ALL);
+                resetPage();
+              }}
+              aria-pressed={categoryFilter === ALL}
+            >
+              All <span className={styles.chipCount}>{stats.total}</span>
+            </button>
+            {stats.cats.map(([cat, count]) => (
+              <button
+                key={cat}
+                type="button"
+                className={categoryFilter === cat ? styles.chipActive : styles.chip}
+                onClick={() => {
+                  setCategoryFilter(cat);
+                  resetPage();
+                }}
+                aria-pressed={categoryFilter === cat}
+              >
+                {cat} <span className={styles.chipCount}>{count}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* 4. Articles */}
+      {loading && articles.length === 0 ? (
+        <div className={styles.grid} aria-busy="true" aria-label="Loading articles">
+          {Array.from({ length: 6 }, (_, i) => (
+            <div key={i} className={styles.skeleton} />
+          ))}
+        </div>
+      ) : paginatedArticles.length === 0 ? (
+        <div className={styles.empty}>
+          <BookOpen size={36} aria-hidden="true" />
+          <p className={styles.emptyTitle}>{articles.length ? 'No articles match your filters' : 'No articles yet'}</p>
+          <p className={styles.emptyText}>
+            {articles.length
+              ? 'Try a different title, topic or category.'
+              : 'Share your first pattern, stitch tutorial or yarn guide with your customers.'}
+          </p>
+          {hasFilters ? (
+            <button
+              type="button"
+              className={styles.btnSecondary}
+              onClick={() => {
+                setSearch('');
+                setCategoryFilter(ALL);
+                resetPage();
+              }}
+            >
+              Clear filters
+            </button>
+          ) : (
+            <button type="button" className={styles.btnPrimary} onClick={handleOpenCreate}>
+              <Plus size={16} aria-hidden="true" />
+              <span>Write your first article</span>
+            </button>
+          )}
+        </div>
+      ) : (
+        <div className={styles.grid}>
+          {paginatedArticles.map((art) => (
+            <ArticleCard key={art.id} art={art} onEdit={handleOpenEdit} onDelete={requestDelete} />
+          ))}
+        </div>
+      )}
+
+      {/* 5. Pagination */}
       <TablePagination
         totalItems={totalItems}
         pageSize={pageSize}
@@ -551,6 +670,225 @@ export default function BlogsSection() {
         onExportCSV={handleExportCsv}
         onExportXLSX={handleExportExcel}
       />
+
+      {/* 6. Article editor modal */}
+      {showForm && (
+        <div className={styles.modal} role="dialog" aria-modal="true" aria-labelledby={`${uid}-form-title`}>
+          <button
+            type="button"
+            className={styles.backdrop}
+            onClick={() => !busy && setShowForm(false)}
+            aria-label="Close editor"
+          />
+          <form onSubmit={handleSubmitForm} className={styles.formPanel}>
+            <div className={styles.formHeader}>
+              <h3 id={`${uid}-form-title`} className={styles.formTitle}>
+                {editingId ? 'Edit article' : 'Write a new article'}
+              </h3>
+              <button
+                type="button"
+                className={styles.closeBtn}
+                onClick={() => setShowForm(false)}
+                disabled={busy}
+                aria-label="Close"
+              >
+                <X size={20} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className={styles.formBody}>
+              <div className={styles.formRow}>
+                <div className={styles.field}>
+                  <label htmlFor={`${uid}-title`} className={styles.label}>
+                    Title <span className={styles.req}>*</span>
+                  </label>
+                  <input
+                    id={`${uid}-title`}
+                    type="text"
+                    required
+                    className={styles.input}
+                    placeholder="e.g. How to crochet your first granny square"
+                    value={form.title}
+                    onChange={(e) => setField('title', e.target.value)}
+                  />
+                </div>
+                <div className={styles.field}>
+                  <label htmlFor={`${uid}-cat`} className={styles.label}>
+                    Category
+                  </label>
+                  <select
+                    id={`${uid}-cat`}
+                    className={styles.input}
+                    value={form.category}
+                    onChange={(e) => setField('category', e.target.value)}
+                  >
+                    {!CATEGORIES.includes(form.category) && <option value={form.category}>{form.category}</option>}
+                    {CATEGORIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className={styles.field}>
+                <label htmlFor={`${uid}-summary`} className={styles.label}>
+                  Short summary <span className={styles.req}>*</span>
+                </label>
+                <textarea
+                  id={`${uid}-summary`}
+                  rows={3}
+                  required
+                  maxLength={SUMMARY_LIMIT}
+                  className={styles.input}
+                  placeholder="One or two lines that appear on the blog list, e.g. the yarn, hook size and skill level."
+                  value={form.summary}
+                  onChange={(e) => setField('summary', e.target.value)}
+                />
+                <span className={styles.hint}>
+                  {form.summary.length}/{SUMMARY_LIMIT}
+                </span>
+              </div>
+
+              <div className={styles.field}>
+                <label htmlFor={`${uid}-content`} className={styles.label}>
+                  Full article
+                </label>
+                <textarea
+                  id={`${uid}-content`}
+                  rows={7}
+                  className={styles.input}
+                  placeholder="Materials, stitch counts, step-by-step instructions… Leave empty to use the summary."
+                  value={form.content}
+                  onChange={(e) => setField('content', e.target.value)}
+                />
+                <span className={styles.hint}>About {readMinutes(form.content || form.summary)} min read</span>
+              </div>
+
+              <div className={styles.field}>
+                <label htmlFor={`${uid}-author`} className={styles.label}>
+                  Author
+                </label>
+                <input
+                  id={`${uid}-author`}
+                  type="text"
+                  className={styles.input}
+                  value={form.author}
+                  onChange={(e) => setField('author', e.target.value)}
+                />
+              </div>
+
+              <div className={styles.field}>
+                <span className={styles.label}>Cover image</span>
+                <input
+                  type="file"
+                  ref={fileInputRef}
+                  accept="image/*"
+                  className={styles.hiddenInput}
+                  onChange={handleFileChange}
+                  tabIndex={-1}
+                />
+                <button
+                  type="button"
+                  className={dragging ? `${styles.upload} ${styles.uploadDrag}` : styles.upload}
+                  onClick={() => fileInputRef.current?.click()}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragging(true);
+                  }}
+                  onDragLeave={() => setDragging(false)}
+                  onDrop={handleDrop}
+                  disabled={uploadingImage}
+                >
+                  {uploadingImage ? (
+                    <>
+                      <RefreshCw size={24} className={styles.spin} aria-hidden="true" />
+                      <span className={styles.uploadTitle}>Optimising and uploading…</span>
+                    </>
+                  ) : form.imageUrl ? (
+                    <>
+                      <img src={form.imageUrl} alt="Cover preview" className={styles.preview} decoding="async" />
+                      <span className={styles.uploadOk}>
+                        <CheckCircle2 size={16} aria-hidden="true" />
+                        Cover saved to Google Drive
+                      </span>
+                      <span className={styles.uploadSub}>Click or drop another image to replace it</span>
+                    </>
+                  ) : (
+                    <>
+                      <UploadCloud size={28} aria-hidden="true" />
+                      <span className={styles.uploadTitle}>Click or drop a photo of your finished piece</span>
+                      <span className={styles.uploadSub}>Converted to lightweight WebP before upload</span>
+                    </>
+                  )}
+                </button>
+                {form.imageUrl && !uploadingImage && (
+                  <button type="button" className={styles.linkBtn} onClick={() => setField('imageUrl', '')}>
+                    <ImagePlus size={14} aria-hidden="true" />
+                    Remove cover image
+                  </button>
+                )}
+              </div>
+            </div>
+
+            <div className={styles.formFoot}>
+              <button type="button" className={styles.btnSecondary} onClick={() => setShowForm(false)} disabled={busy}>
+                Cancel
+              </button>
+              <button type="submit" className={styles.btnPrimary} disabled={busy}>
+                <span>{savingArticle ? 'Saving…' : editingId ? 'Save changes' : 'Publish article'}</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* 7. Delete confirmation */}
+      {deleteTarget && (
+        <div className={styles.modal} role="alertdialog" aria-modal="true" aria-labelledby={`${uid}-del-title`}>
+          <button
+            type="button"
+            className={styles.backdrop}
+            onClick={() => !deleting && setDeleteTarget(null)}
+            aria-label="Cancel delete"
+          />
+          <div className={styles.confirmPanel}>
+            <div className={styles.confirmIcon}>
+              <Trash2 size={22} aria-hidden="true" />
+            </div>
+            <h3 id={`${uid}-del-title`} className={styles.confirmTitle}>
+              Delete this article?
+            </h3>
+            <p className={styles.confirmText}>
+              “{deleteTarget.title}” will be removed from your blog. This can’t be undone.
+            </p>
+            <div className={styles.confirmActions}>
+              <button type="button" className={styles.btnSecondary} onClick={() => setDeleteTarget(null)} disabled={deleting}>
+                Keep article
+              </button>
+              <button type="button" className={styles.btnDanger} onClick={confirmDelete} disabled={deleting}>
+                {deleting ? 'Deleting…' : 'Delete article'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 8. Toast */}
+      {toast && (
+        <div className={toast.type === 'success' ? styles.toastOk : styles.toastErr} role="status" aria-live="polite">
+          {toast.type === 'success' ? (
+            <CheckCircle2 size={18} aria-hidden="true" />
+          ) : (
+            <AlertCircle size={18} aria-hidden="true" />
+          )}
+          <span>{toast.text}</span>
+          <button type="button" className={styles.toastClose} onClick={() => setToast(null)} aria-label="Dismiss">
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
