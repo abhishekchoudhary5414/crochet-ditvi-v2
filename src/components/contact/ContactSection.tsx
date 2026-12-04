@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Send, CheckCircle, AlertCircle, Phone, Mail, MapPin, Clock, MessageCircle } from 'lucide-react';
 import siteConfig from '@/data/site-config.json';
 import styles from './ContactSection.module.css';
+import BreadcrumbNav from '@/components/common/BreadcrumbNav';
 
 const DEFAULT_SUBJECT = 'Custom Crochet Order';
 
@@ -109,7 +110,16 @@ export default function ContactSection() {
         <span className={`${styles.decor} ${styles.flower}`}><FlowerSvg /></span>
       </div>
 
+
+
+
       <div className={styles.container}>
+        <BreadcrumbNav
+          items={[
+            { label: 'Home', href: '/' },
+            { label: 'Contact Us', href: '/contact' },
+          ]}
+        />
         {/* Header */}
         <div className={styles.header}>
           <h2 id="contact-heading" className={styles.title}>

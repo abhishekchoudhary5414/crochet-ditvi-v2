@@ -1,13 +1,58 @@
 /* ==========================================================================
-   About brand: stitched photo collage + story.
+   About brand: crochet-themed photo collage + story.
    Colours come ONLY from global.css variables (no hard-coded colours).
    Breakpoints: mobile (<640) | tablet (640-1023) | laptop (1024+)
    ========================================================================== */
 
 .section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   padding: 64px 20px;
-  background: var(--secondary-light);
+  background: var(--primary-light);
   border-bottom: 1px solid var(--border);
+}
+
+/* ---------- Crochet line-art background ---------- */
+.bg {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.bg svg {
+  position: absolute;
+  height: auto;
+  opacity: 0.32;
+}
+
+.yarn {
+  top: 28px;
+  left: 14px;
+  width: 78px;
+  transform: rotate(-6deg);
+}
+
+.hook {
+  top: 34px;
+  right: 14px;
+  width: 84px;
+  transform: rotate(8deg);
+}
+
+.granny {
+  bottom: -26px;
+  left: -10px;
+  width: 92px;
+  transform: rotate(14deg);
+}
+
+.loops {
+  bottom: -18px;
+  right: -8px;
+  width: 92px;
+  transform: rotate(-8deg);
 }
 
 .container {
@@ -30,53 +75,71 @@
 .subFrame {
   position: relative;
   margin: 0;
-  padding: 10px;
+  padding: 12px;
   background: var(--surface);
 }
 
-/* Stitched seam around each photo */
+/* Crocheted edge: a ring of stitched "beads" around each photo */
+.mainFrame::before,
+.subFrame::before {
+  content: '';
+  position: absolute;
+  inset: -9px;
+  z-index: 0;
+  border: 7px dotted var(--secondary);
+  pointer-events: none;
+}
+
+/* Running-stitch seam just inside the edge */
 .mainFrame::after,
 .subFrame::after {
   content: '';
   position: absolute;
-  inset: 4px;
+  inset: 5px;
   z-index: 2;
-  border: 2px dashed var(--secondary);
+  border: 2px dashed var(--primary);
   pointer-events: none;
 }
 
 .mainFrame {
   width: 82%;
-  border-radius: 22px;
+  border-radius: 28px;
   box-shadow: 0 24px 40px -20px color-mix(in srgb, var(--primary-dark) 50%, transparent);
 }
 
+.mainFrame::before {
+  border-radius: 36px;
+}
+
 .mainFrame::after {
-  border-radius: 18px;
+  border-radius: 22px;
 }
 
 .subFrame {
   position: absolute;
   right: 0;
   bottom: 0;
+  z-index: 1;
   width: 46%;
   border-radius: 50%;
   box-shadow: 0 18px 30px -14px color-mix(in srgb, var(--primary-dark) 55%, transparent);
 }
 
+.subFrame::before,
 .subFrame::after {
   border-radius: 50%;
 }
 
 .photo {
   position: relative;
+  z-index: 1;
   overflow: hidden;
   background: var(--primary-light);
 }
 
 .mainFrame .photo {
   aspect-ratio: 4 / 5;
-  border-radius: 14px;
+  border-radius: 18px;
 }
 
 .subFrame .photo {
@@ -88,19 +151,25 @@
   object-fit: cover;
 }
 
-/* Washi tape holding the photo */
+/* Yarn-coloured tape holding the photo */
 .tape {
   position: absolute;
-  top: -11px;
+  top: -16px;
   left: 50%;
   z-index: 3;
-  width: 86px;
-  height: 22px;
-  margin-left: -43px;
+  width: 92px;
+  height: 24px;
+  margin-left: -46px;
   transform: rotate(-3deg);
-  border-radius: 3px;
-  background: color-mix(in srgb, var(--secondary) 60%, transparent);
-  box-shadow: 0 2px 6px color-mix(in srgb, var(--text-primary) 15%, transparent);
+  border-radius: 4px;
+  background:
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--surface) 35%, transparent) 0 3px,
+      transparent 3px 7px
+    ),
+    color-mix(in srgb, var(--primary) 70%, transparent);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--text-primary) 18%, transparent);
 }
 
 .badge {
@@ -111,8 +180,8 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 10px 16px 10px 10px;
-  border: 2px dashed var(--secondary);
+  padding: 10px 18px 10px 10px;
+  border: 2px dashed var(--primary);
   border-radius: 999px;
   background: var(--surface);
   box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--primary-dark) 45%, transparent);
@@ -126,8 +195,8 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: var(--primary-light);
-  color: var(--primary);
+  background: var(--primary);
+  color: var(--surface);
 }
 
 .badge strong {
@@ -153,6 +222,20 @@
   min-width: 0;
 }
 
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border: 2px dashed var(--secondary);
+  border-radius: 999px;
+  background: var(--secondary-light);
+  color: var(--primary-dark);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
 .title {
   max-width: 18ch;
   margin: 0;
@@ -165,11 +248,17 @@
   text-wrap: balance;
 }
 
+.chain {
+  display: block;
+  margin: -4px 0 0;
+  overflow: visible;
+}
+
 .lead {
   max-width: 48ch;
   margin: 0;
   padding-left: 14px;
-  border-left: 3px dashed var(--secondary);
+  border-left: 3px dashed var(--primary);
   color: var(--text-primary);
   font-size: 1.0625rem;
   font-weight: 600;
@@ -195,13 +284,32 @@
 }
 
 .highlight {
+  position: relative;
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  padding: 14px;
+  padding: 18px 14px 14px;
   border: 2px dashed var(--border);
   border-radius: 18px;
   background: var(--surface);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+/* Row of tiny stitches along the top of each card */
+.highlight::before {
+  content: '';
+  position: absolute;
+  top: 6px;
+  left: 18px;
+  right: 18px;
+  height: 3px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, var(--secondary) 0 8px, transparent 8px 13px);
+}
+
+.highlight:hover {
+  border-color: var(--secondary);
+  transform: translateY(-2px);
 }
 
 .highlightIcon {
@@ -211,6 +319,7 @@
   flex-shrink: 0;
   width: 44px;
   height: 44px;
+  border: 2px dashed var(--primary);
   border-radius: 50%;
   background: var(--primary-light);
   color: var(--primary);
@@ -240,6 +349,7 @@
   min-height: 50px;
   margin-top: 8px;
   padding: 0 26px;
+  border: 2px dashed var(--secondary-light);
   border-radius: 999px;
   background: var(--primary);
   color: var(--surface);
@@ -278,6 +388,11 @@
     padding: 80px 32px;
   }
 
+  .yarn { top: 40px; left: 32px; width: 110px; }
+  .hook { top: 48px; right: 32px; width: 120px; }
+  .granny { bottom: -30px; left: 12px; width: 120px; }
+  .loops { bottom: -22px; right: 12px; width: 120px; }
+
   .highlights {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -292,6 +407,11 @@
     padding: 104px 48px;
   }
 
+  .yarn { top: 56px; left: 56px; width: 140px; }
+  .hook { top: 64px; right: 64px; width: 150px; }
+  .granny { bottom: -34px; left: 36px; width: 150px; }
+  .loops { bottom: -26px; right: 40px; width: 150px; }
+
   .container {
     grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
     align-items: center;
@@ -305,12 +425,14 @@
 
 @media (prefers-reduced-motion: reduce) {
   .btn,
-  .arrow {
+  .arrow,
+  .highlight {
     transition: none;
   }
 
   .btn:hover,
-  .btn:hover .arrow {
+  .btn:hover .arrow,
+  .highlight:hover {
     transform: none;
   }
 }

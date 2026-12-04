@@ -17,6 +17,7 @@ import ContactSection from '@/components/contact/ContactSection';
 import Footer from '@/components/footer/Footer';
 import WhatsAppFloat from '@/components/whatsapp/WhatsAppFloat';
 import { generateOrganizationJsonLd, SITE_NAME, SITE_URL } from '@/lib/seo-helpers';
+import HowWeWork from '@/components/home/HowWeWork';
 
 export const metadata: Metadata = {
   title: 'REHAS | Vedic Astrology & Crystal Energy Bracelets',
@@ -142,59 +143,7 @@ export default async function HomePage() {
         {/* I. Why Choose Us */}
         <WhyUs />
 
-        {/* J. Personalized Numerology Collection Section */}
-        <section id="astrology" style={{ padding: '80px 24px', background: 'var(--surface)', borderBottom: '1px solid var(--border)' }}>
-          <div style={{ maxWidth: 'var(--container-width)', margin: '0 auto', textAlign: 'center' }}>
-            <span style={{ fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '2px', color: 'var(--secondary)' }}>
-              Mulank & Vedic Numerology
-            </span>
-            <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '36px', fontWeight: 800, color: 'var(--primary)', margin: '8px 0 12px' }}>
-              Find Your Birth Root Number (Mulank 1 - 9) Bracelet
-            </h2>
-            <p style={{ fontSize: '15px', color: 'var(--text-secondary)', maxWidth: '640px', margin: '0 auto 40px', lineHeight: 1.6 }}>
-              In Vedic wisdom, reducing your birth date day (e.g. 18th = 1+8 = 9) unlocks your primary planetary ruler. Wear the exact crystal that energizes your root numbers.
-            </p>
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: '14px' }}>
-              {[
-                { num: 1, planet: 'Sun', stone: 'Tiger Eye & Ruby' },
-                { num: 2, planet: 'Moon', stone: 'Moonstone & Pearl' },
-                { num: 3, planet: 'Jupiter', stone: 'Citrine & Yellow Topaz' },
-                { num: 4, planet: 'Rahu', stone: 'Hessonite & Sulemani' },
-                { num: 5, planet: 'Mercury', stone: 'Green Aventurine' },
-                { num: 6, planet: 'Venus', stone: 'Rose Quartz & Opal' },
-                { num: 7, planet: 'Ketu', stone: 'Cats Eye & Obsidian' },
-                { num: 8, planet: 'Saturn', stone: 'Amethyst & Blue Lace' },
-                { num: 9, planet: 'Mars', stone: 'Hematite & Red Jasper' },
-              ].map((m) => (
-                <Link
-                  key={m.num}
-                  href={`/shop?mulank=${m.num}`}
-                  style={{
-                    background: 'var(--primary-light)',
-                    border: '1.5px solid var(--border)',
-                    borderRadius: 'var(--radius-md)',
-                    padding: '16px 20px',
-                    textDecoration: 'none',
-                    minWidth: '140px',
-                    transition: 'all 0.2s',
-                    boxShadow: '0 4px 12px color-mix(in srgb, var(--primary) 6%, transparent)'
-                  }}
-                >
-                  <div style={{ fontFamily: 'var(--font-serif)', fontSize: '24px', fontWeight: 800, color: 'var(--primary)' }}>
-                    Mulank {m.num}
-                  </div>
-                  <div style={{ fontSize: '12px', fontWeight: 600, color: 'var(--text-primary)', marginTop: '2px' }}>
-                    {m.planet}
-                  </div>
-                  <div style={{ fontSize: '11px', color: 'var(--secondary)', marginTop: '4px', fontWeight: 600 }}>
-                    {m.stone}
-                  </div>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
+        <HowWeWork />
 
         {/* K. Customer Testimonials */}
         <Testimonials />

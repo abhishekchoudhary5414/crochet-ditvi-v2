@@ -1,0 +1,826 @@
+/* ==========================================================================
+   How we work: interactive crochet stepper.
+   Colours come ONLY from global.css variables (no hard-coded colours).
+   Breakpoints: mobile (<640) | tablet (640-1023) | laptop (1024-1439) | desktop (1440+)
+   ========================================================================== */
+
+.section {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: 64px 16px;
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+}
+
+/* ---------- Crochet line-art background ---------- */
+.decor {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.decor svg {
+  position: absolute;
+  height: auto;
+  opacity: 0.28;
+}
+
+.decorYarn {
+  top: 22px;
+  right: 10px;
+  width: 70px;
+  transform: rotate(8deg);
+}
+
+.decorGranny {
+  top: 40%;
+  left: -34px;
+  width: 80px;
+  transform: rotate(-12deg);
+}
+
+.decorLoops {
+  bottom: -18px;
+  right: -10px;
+  width: 90px;
+  transform: rotate(-8deg);
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 40px;
+  width: 100%;
+  max-width: var(--container-width, 1240px);
+  margin: 0 auto;
+}
+
+/* ---------- Heading ---------- */
+.header {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border: 2px dashed var(--secondary);
+  border-radius: 999px;
+  background: var(--secondary-light);
+  color: var(--primary-dark);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.title {
+  max-width: 20ch;
+  margin: 0;
+  color: var(--primary-dark);
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 6vw, 2.75rem);
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.chain {
+  display: block;
+  margin: -2px 0 0;
+  overflow: visible;
+}
+
+.subtitle {
+  max-width: 52ch;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.7;
+  text-wrap: balance;
+}
+
+/* ---------- Stepper ---------- */
+.stepper {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: start;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+/* The yarn thread runs from the centre of the first node to the centre of the last */
+.track {
+  position: absolute;
+  top: 24px;
+  left: 10%;
+  right: 10%;
+  z-index: 0;
+  height: 3px;
+  border-radius: 3px;
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--secondary) 55%, transparent) 0 8px,
+    transparent 8px 14px
+  );
+}
+
+.trackFill {
+  display: block;
+  width: var(--progress, 0%);
+  height: 100%;
+  border-radius: 3px;
+  background: repeating-linear-gradient(90deg, var(--primary) 0 8px, transparent 8px 14px);
+  transition: width 0.5s ease;
+}
+
+.stepItem {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+}
+
+.node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The round yarn-ball button. It is drawn on the icon, so the label can sit below it */
+.node > svg {
+  box-sizing: content-box;
+  width: 22px;
+  height: 22px;
+  padding: 12px;
+  border: 2px dashed var(--secondary);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--primary);
+  transition: transform 0.25s ease, background-color 0.25s ease, color 0.25s ease,
+    border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.node:hover > svg {
+  transform: translateY(-3px) rotate(-6deg);
+  border-color: var(--primary);
+}
+
+.node[data-state='done'] > svg {
+  border-style: solid;
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.node[data-state='current'] > svg {
+  border-style: solid;
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--surface);
+  box-shadow: 0 0 0 6px color-mix(in srgb, var(--primary) 22%, transparent),
+    0 12px 20px -10px color-mix(in srgb, var(--primary-dark) 60%, transparent);
+  transform: scale(1.06);
+}
+
+.node:focus-visible {
+  outline: none;
+}
+
+.node:focus-visible > svg {
+  outline: 3px solid var(--secondary);
+  outline-offset: 4px;
+}
+
+/* Small step number badge on each node */
+.nodeNumber {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--background);
+  border-radius: 50%;
+  background: var(--secondary);
+  color: var(--primary-dark);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.node[data-state='current'] .nodeNumber {
+  background: var(--primary-dark);
+  color: var(--surface);
+}
+
+/* Labels only appear from tablet up, the panel shows the title on mobile */
+.nodeLabel {
+  display: none;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  transition: color 0.25s ease;
+}
+
+.nodeLabel[data-state='current'] {
+  color: var(--primary-dark);
+}
+
+.nodeLabel[data-state='done'] {
+  color: var(--text-primary);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Detail panel ---------- */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 16px;
+  border: 2px dashed var(--secondary);
+  border-radius: 28px;
+  background: var(--surface);
+  box-shadow: 0 24px 40px -26px color-mix(in srgb, var(--primary-dark) 45%, transparent);
+}
+
+.panelInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  animation: stepIn 0.45s ease both;
+}
+
+@keyframes stepIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.visual {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 190px;
+  padding: 22px 16px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: var(--primary-light);
+}
+
+/* Faded stitched ring behind the icon */
+.visual::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 190px;
+  height: 190px;
+  border: 2px dashed var(--secondary);
+  border-radius: 50%;
+  opacity: 0.6;
+  transform: translate(-50%, -58%);
+}
+
+.bigNumber {
+  position: absolute;
+  top: 6px;
+  left: 16px;
+  color: var(--secondary);
+  font-family: var(--font-serif);
+  font-size: 4.25rem;
+  font-weight: 800;
+  line-height: 1;
+  opacity: 0.55;
+}
+
+.bigIcon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 104px;
+  height: 104px;
+  border: 3px dashed var(--primary);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--primary);
+  box-shadow: 0 14px 24px -14px color-mix(in srgb, var(--primary-dark) 55%, transparent);
+}
+
+.visualNote {
+  position: relative;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--primary-dark);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  min-width: 0;
+  padding: 4px 4px 0;
+}
+
+.time {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border: 2px dashed var(--secondary);
+  border-radius: 999px;
+  background: var(--secondary-light);
+  color: var(--primary-dark);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stepTitle {
+  margin: 0;
+  color: var(--primary-dark);
+  font-family: var(--font-serif);
+  font-size: clamp(1.4rem, 4.5vw, 1.9rem);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.stepText {
+  max-width: 56ch;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 1rem;
+  line-height: 1.75;
+}
+
+.points {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  width: 100%;
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.point {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 2px dashed var(--border);
+  border-radius: 14px;
+  background: var(--background);
+  color: var(--text-primary);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--success);
+  color: var(--surface);
+}
+
+/* ---------- Controls ---------- */
+.controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 2px dashed var(--border);
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--border);
+  transition: width 0.3s ease, background-color 0.3s ease;
+}
+
+.dot[data-active='true'] {
+  width: 28px;
+  background: var(--primary);
+}
+
+.buttons {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+}
+
+.prev,
+.next {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease,
+    opacity 0.2s ease;
+}
+
+.prev {
+  border: 2px dashed var(--secondary);
+  background: var(--surface);
+  color: var(--primary-dark);
+}
+
+.next {
+  border: 2px dashed var(--secondary-light);
+  background: var(--primary);
+  color: var(--surface);
+  box-shadow: 0 10px 20px -10px color-mix(in srgb, var(--primary-dark) 70%, transparent);
+}
+
+.prev:hover:not(:disabled) {
+  background: var(--secondary-light);
+  transform: translateY(-2px);
+}
+
+.next:hover:not(:disabled) {
+  background: var(--primary-dark);
+  transform: translateY(-2px);
+}
+
+.prev:disabled,
+.next:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.prev:focus-visible,
+.next:focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 3px;
+}
+
+/* ---------- Custom order strip ---------- */
+.strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px 18px;
+  border: 2px dashed var(--primary);
+  border-radius: 24px;
+  background: var(--primary-light);
+  text-align: center;
+}
+
+.stripText {
+  margin: 0;
+  color: var(--primary-dark);
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.stripLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 24px;
+  border: 2px dashed var(--secondary);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--primary-dark);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  transition: transform 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.stripLink:hover {
+  transform: translateY(-2px);
+  background: var(--primary);
+  color: var(--surface);
+}
+
+.stripArrow {
+  transition: transform 0.2s ease;
+}
+
+.stripLink:hover .stripArrow {
+  transform: translateX(4px);
+}
+
+.stripLink:focus-visible {
+  outline: 3px solid var(--secondary);
+  outline-offset: 3px;
+}
+
+/* ==========================================================================
+   Responsive
+   ========================================================================== */
+
+/* Small phones: keep five nodes inside the row */
+@media (max-width: 389px) {
+  .node > svg {
+    padding: 10px;
+  }
+
+  .track {
+    top: 22px;
+  }
+}
+
+/* ---------- Tablet ---------- */
+@media (min-width: 640px) {
+  .section {
+    padding: 80px 32px;
+  }
+
+  .container {
+    gap: 48px;
+  }
+
+  .decorYarn {
+    top: 34px;
+    right: 28px;
+    width: 100px;
+  }
+
+  .decorGranny {
+    left: -20px;
+    width: 110px;
+  }
+
+  .decorLoops {
+    right: 16px;
+    width: 110px;
+  }
+
+  .track {
+    top: 30px;
+  }
+
+  .node > svg {
+    padding: 15px;
+  }
+
+  .nodeNumber {
+    top: -2px;
+    right: -2px;
+  }
+
+  .nodeLabel {
+    display: block;
+  }
+
+  .panel {
+    gap: 26px;
+    padding: 22px;
+  }
+
+  .points {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .buttons {
+    width: auto;
+  }
+
+  .prev,
+  .next {
+    flex: none;
+    min-width: 150px;
+  }
+
+  .controls {
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  .strip {
+    flex-direction: row;
+    justify-content: space-between;
+    padding: 22px 28px;
+    text-align: left;
+  }
+}
+
+/* ---------- Laptop ---------- */
+@media (min-width: 1024px) {
+  .section {
+    padding: 104px 48px;
+  }
+
+  .container {
+    gap: 56px;
+  }
+
+  .decorYarn {
+    top: 56px;
+    right: 64px;
+    width: 140px;
+  }
+
+  .decorGranny {
+    left: 24px;
+    width: 140px;
+  }
+
+  .decorLoops {
+    right: 48px;
+    width: 140px;
+  }
+
+  .track {
+    top: 34px;
+  }
+
+  .node {
+    gap: 12px;
+  }
+
+  .node > svg {
+    width: 26px;
+    height: 26px;
+    padding: 16px;
+  }
+
+  .nodeNumber {
+    width: 22px;
+    height: 22px;
+    font-size: 12px;
+  }
+
+  .nodeLabel {
+    font-size: 14px;
+  }
+
+  .panel {
+    padding: 28px;
+  }
+
+  .panelInner {
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 32px;
+    align-items: stretch;
+  }
+
+  .visual {
+    min-height: 100%;
+  }
+
+  .content {
+    justify-content: center;
+    padding: 6px 4px 0 0;
+  }
+}
+
+/* ---------- Large desktop ---------- */
+@media (min-width: 1440px) {
+  .section {
+    padding: 128px 64px;
+  }
+
+  .container {
+    gap: 64px;
+  }
+
+  .stepper,
+  .panel,
+  .strip {
+    max-width: 1080px;
+  }
+
+  .track {
+    top: 36px;
+  }
+
+  .node > svg {
+    width: 28px;
+    height: 28px;
+    padding: 17px;
+  }
+
+  .nodeLabel {
+    font-size: 15px;
+  }
+
+  .panel {
+    padding: 36px;
+  }
+
+  .panelInner {
+    gap: 44px;
+  }
+
+  .bigIcon {
+    width: 124px;
+    height: 124px;
+  }
+
+  .visual::before {
+    width: 230px;
+    height: 230px;
+  }
+
+  .stepText {
+    font-size: 1.0625rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panelInner {
+    animation: none;
+  }
+
+  .trackFill,
+  .node > svg,
+  .dot,
+  .prev,
+  .next,
+  .stripLink,
+  .stripArrow {
+    transition: none;
+  }
+
+  .node:hover > svg,
+  .node[data-state='current'] > svg,
+  .prev:hover:not(:disabled),
+  .next:hover:not(:disabled),
+  .stripLink:hover,
+  .stripLink:hover .stripArrow {
+    transform: none;
+  }
+}
