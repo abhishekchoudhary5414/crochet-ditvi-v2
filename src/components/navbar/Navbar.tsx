@@ -1,24 +1,135 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
+import { memo, useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname, useRouter } from 'next/navigation';
-import SearchIcon from '@mui/icons-material/Search';
-import ShoppingBagOutlinedIcon from '@mui/icons-material/ShoppingBagOutlined';
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
-import PersonOutlineIcon from '@mui/icons-material/PersonOutlined';
-import MenuIcon from '@mui/icons-material/Menu';
-import CloseIcon from '@mui/icons-material/Close';
-import ChevronRightIcon from '@mui/icons-material/ChevronRight';
-import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
-import CircularProgress from '@mui/material/CircularProgress';
-import siteConfig from '@/data/site-config.json';
+import {
+  ArrowRight,
+  ChevronRight,
+  Heart,
+  Loader2,
+  Menu,
+  Package,
+  Search,
+  ShoppingBag,
+  Sparkles,
+  Truck,
+  User,
+  X,
+} from 'lucide-react';
 import { formatINR } from '@/lib/india-localization';
 import { getCart, getWishlist } from '@/lib/store-sync';
 import styles from './Navbar.module.css';
-import LogoImage from '../../../public/logo/logo.svg'
+import LogoImage from '../../../public/logo/logo.svg';
+
+/* ---------- static data (allocated once) ---------- */
+
+const BRAND_NAME = 'Ditvi Crochet';
+const BRAND_TAGLINE = 'Handmade with love';
+
+const NAV = [
+  { href: '/', label: 'Home', match: (p: string) => p === '/' },
+  { href: '/shop', label: 'Shop Crochet', match: (p: string) => p.startsWith('/shop') || p.startsWith('/product') },
+  { href: '/#categories', label: 'Categories' },
+  { href: '/about', label: 'About', match: (p: string) => p === '/about' },
+  { href: '/blog', label: 'Blog', match: (p: string) => p.startsWith('/blog') },
+  { href: '/contact', label: 'Contact', match: (p: string) => p === '/contact' },
+] as const;
+
+const POPULAR = ['Amigurumi', 'Crochet bags', 'Baby blankets', 'Flowers', 'Keychains'] as const;
+
+interface Product {
+  id: string | number;
+  slug: string;
+  name: string;
+  primaryImage?: string;
+  price?: number;
+  rootPrice?: number;
+}
+
+/* ---------- small memoised pieces ---------- */
+
+const Badge = memo(function Badge({ count, danger }: { count: number; danger?: boolean }) {
+  if (count <= 0) return null;
+  // key re-mounts the badge so the pop animation plays whenever the count changes
+  return (
+    <span key={count} className={`${styles.badge} ${danger ? styles.badgeDanger : ''}`}>
+      {count > 99 ? '99+' : count}
+    </span>
+  );
+});
+
+const SearchResults = memo(function SearchResults({
+  query,
+  results,
+  searching,
+  compact,
+  onNavigate,
+}: {
+  query: string;
+  results: Product[];
+  searching: boolean;
+  compact?: boolean;
+  onNavigate: () => void;
+}) {
+  const q = query.trim();
+  return (
+    <div className={compact ? styles.resultsCompact : styles.results}>
+      {!compact && (
+        <div className={styles.resultsHead}>
+          <span>Matching crochet pieces</span>
+          <span className={styles.resultsCount}>
+            {searching ? 'Searching…' : `${results.length} ${results.length === 1 ? 'result' : 'results'}`}
+          </span>
+        </div>
+      )}
+
+      {results.length > 0 ? (
+        <>
+          {results.map((p) => {
+            const price = p.price ?? p.rootPrice;
+            return (
+              <Link key={p.id} href={`/product/${p.slug}`} className={styles.resultItem} onClick={onNavigate}>
+                <span className={styles.thumb}>
+                  {p.primaryImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={p.primaryImage} alt="" loading="lazy" decoding="async" />
+                  ) : (
+                    <Package size={20} />
+                  )}
+                </span>
+                <span className={styles.resultText}>
+                  <span className={styles.resultName}>{p.name}</span>
+                  <span className={styles.resultMeta}>Handmade crochet</span>
+                </span>
+                {price != null && <span className={styles.resultPrice}>{formatINR(price)}</span>}
+                <ChevronRight size={16} className={styles.resultChevron} />
+              </Link>
+            );
+          })}
+          <Link href={`/shop?search=${encodeURIComponent(q)}`} className={styles.viewAll} onClick={onNavigate}>
+            <span>See all results in the shop</span>
+            <ArrowRight size={15} />
+          </Link>
+        </>
+      ) : searching ? (
+        <div className={styles.status}>
+          <Loader2 size={22} className={styles.spin} />
+          <p>Searching our collection…</p>
+        </div>
+      ) : (
+        <div className={styles.status}>
+          <p>
+            No crochet pieces match “<strong>{q}</strong>”. Try “amigurumi” or “bag”.
+          </p>
+        </div>
+      )}
+    </div>
+  );
+});
+
+/* ---------- navbar ---------- */
 
 interface NavbarProps {
   cartCount?: number;
@@ -27,480 +138,341 @@ interface NavbarProps {
 export default function Navbar({ cartCount = 0 }: NavbarProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [liveCartCount, setLiveCartCount] = useState(cartCount);
-  const [liveWishlistCount, setLiveWishlistCount] = useState(0);
 
-  // Search Bar State & Live Instant Results
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<any[]>([]);
-  const [isSearching, setIsSearching] = useState(false);
-  const searchInputRef = useRef<HTMLInputElement>(null);
-  const searchDebounceRef = useRef<NodeJS.Timeout | null>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const [liveCart, setLiveCart] = useState(cartCount);
+  const [liveWishlist, setLiveWishlist] = useState(0);
 
-  // Live matching query as user types (no need to press Enter or click search)
+  const [query, setQuery] = useState('');
+  const [results, setResults] = useState<Product[]>([]);
+  const [searching, setSearching] = useState(false);
+
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement>(null);
+
+  /* Live search: debounced, cancels stale requests, keeps at most 6 results */
   useEffect(() => {
-    const q = searchQuery.trim();
+    const q = query.trim();
     if (!q) {
-      setSearchResults([]);
-      setIsSearching(false);
+      setResults([]);
+      setSearching(false);
       return;
     }
-
-    setIsSearching(true);
-    if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
-
-    searchDebounceRef.current = setTimeout(async () => {
+    setSearching(true);
+    const ctrl = new AbortController();
+    const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/products/search?q=${encodeURIComponent(q)}`);
-        if (res.ok) {
-          const data = await res.json();
-          setSearchResults(data.products || []);
-        }
-      } catch {
-        setSearchResults([]);
-      } finally {
-        setIsSearching(false);
+        const res = await fetch(`/api/products/search?q=${encodeURIComponent(q)}`, { signal: ctrl.signal });
+        const data = res.ok ? await res.json() : null;
+        setResults((data?.products ?? []).slice(0, 6));
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') return;
+        setResults([]);
       }
-    }, 180);
-
+      setSearching(false);
+    }, 220);
     return () => {
-      if (searchDebounceRef.current) clearTimeout(searchDebounceRef.current);
+      clearTimeout(timer);
+      ctrl.abort();
     };
-  }, [searchQuery]);
+  }, [query]);
 
-  // Sync Cart Counter
+  /* Cart + wishlist counters (event names kept so existing code keeps working) */
   useEffect(() => {
-    function syncCart() {
-      const items = getCart();
-      const total = items.reduce((s, it) => s + (Number(it.quantity) || 1), 0);
-      setLiveCartCount(total || cartCount);
-    }
-    syncCart();
-    window.addEventListener('storage', syncCart);
-    window.addEventListener('rehas_cart_updated', syncCart);
+    const sync = () => {
+      const total = getCart().reduce((sum, it) => sum + (Number(it.quantity) || 1), 0);
+      setLiveCart(total || cartCount);
+      setLiveWishlist(getWishlist().length);
+    };
+    sync();
+    window.addEventListener('storage', sync);
+    window.addEventListener('rehas_cart_updated', sync);
+    window.addEventListener('rehas_wishlist_updated', sync);
     return () => {
-      window.removeEventListener('storage', syncCart);
-      window.removeEventListener('rehas_cart_updated', syncCart);
+      window.removeEventListener('storage', sync);
+      window.removeEventListener('rehas_cart_updated', sync);
+      window.removeEventListener('rehas_wishlist_updated', sync);
     };
   }, [cartCount]);
 
-  // Sync Wishlist Counter
+  /* Header shadow after scrolling (rAF-throttled, state only changes on threshold) */
   useEffect(() => {
-    function syncWishlist() {
-      setLiveWishlistCount(getWishlist().length);
-    }
-    syncWishlist();
-    window.addEventListener('storage', syncWishlist);
-    window.addEventListener('rehas_wishlist_updated', syncWishlist);
-    return () => {
-      window.removeEventListener('storage', syncWishlist);
-      window.removeEventListener('rehas_wishlist_updated', syncWishlist);
+    let ticking = false;
+    let last = false;
+    const onScroll = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        const next = window.scrollY > 8;
+        if (next !== last) {
+          last = next;
+          setScrolled(next);
+        }
+        ticking = false;
+      });
     };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Auto-focus search input when opened
+  /* Close everything on route change */
   useEffect(() => {
-    if (searchOpen) {
-      setTimeout(() => {
-        searchInputRef.current?.focus();
-      }, 80);
-    }
+    setDrawerOpen(false);
+    setSearchOpen(false);
+  }, [pathname]);
+
+  /* Focus search input when the bar opens */
+  useEffect(() => {
+    if (searchOpen) requestAnimationFrame(() => searchInputRef.current?.focus());
   }, [searchOpen]);
 
-  // Prevent body scroll when drawer is open
+  /* Drawer: lock page scroll, focus close button */
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!drawerOpen) return;
+    document.body.style.overflow = 'hidden';
+    drawerCloseRef.current?.focus();
     return () => {
       document.body.style.overflow = '';
     };
-  }, [mobileMenuOpen]);
+  }, [drawerOpen]);
 
-  function handleSearchSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!searchQuery.trim()) return;
+  /* Escape closes search / drawer */
+  useEffect(() => {
+    if (!searchOpen && !drawerOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setSearchOpen(false);
+        setDrawerOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [searchOpen, drawerOpen]);
+
+  /* Auto-close drawer when resizing up to desktop */
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 993px)');
+    const onChange = (e: MediaQueryListEvent) => e.matches && setDrawerOpen(false);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+
+  const closeAll = useCallback(() => {
     setSearchOpen(false);
-    router.push(`/shop?search=${encodeURIComponent(searchQuery.trim())}`);
-  }
+    setDrawerOpen(false);
+    setQuery('');
+  }, []);
+
+  const submitSearch = useCallback(
+    (e: FormEvent) => {
+      e.preventDefault();
+      const q = query.trim();
+      if (!q) return;
+      setSearchOpen(false);
+      setDrawerOpen(false);
+      router.push(`/shop?search=${encodeURIComponent(q)}`);
+    },
+    [query, router]
+  );
+
+  const hasQuery = query.trim().length > 0;
+
+  const drawerActions = [
+    { href: '/account', label: 'My account', Icon: User, count: 0 },
+    { href: '/wishlist', label: 'Wishlist', Icon: Heart, count: liveWishlist },
+    { href: '/cart', label: 'Cart', Icon: ShoppingBag, count: liveCart },
+    { href: '/track-order', label: 'Track order', Icon: Truck, count: 0 },
+  ];
 
   return (
-    <header className={styles.header}>
+    <header className={styles.header} data-scrolled={scrolled || undefined}>
       <div className={styles.container}>
-        {/* Left Side in Mobile View: Hamburger Button and Brand Logo */}
         <div className={styles.leftGroup}>
           <button
-            className={styles.mobileToggle}
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label="Open navigation menu"
             type="button"
+            className={styles.mobileToggle}
+            onClick={() => setDrawerOpen(true)}
+            aria-label="Open menu"
+            aria-expanded={drawerOpen}
           >
-            <MenuIcon style={{ fontSize: 28 }} />
+            <Menu size={26} />
           </button>
 
-          {/* Brand Logo with Emblem */}
-          <Link href="/" className={styles.logo}>
-            <div className={styles.logoImageWrap}>
-              <Image
-                src={LogoImage}
-                alt={`${siteConfig.brand.name} Logo`}
-                width={44}
-                height={44}
-                className={styles.logoImg}
-                priority
-              />
-            </div>
-            <div className={styles.logoTextCol}>
-              <span className={styles.logoMain}>{siteConfig.brand.name}</span>
+          <Link href="/" className={styles.logo} aria-label={`${BRAND_NAME} home`}>
+            <span className={styles.logoMark}>
+              <Image src={LogoImage} alt="" width={44} height={44} className={styles.logoImg} priority />
+            </span>
+            <span className={styles.logoText}>
+              <span className={styles.logoMain}>{BRAND_NAME}</span>
               <span className={styles.logoSub}>
-                <AutoAwesomeIcon style={{ fontSize: 11 }} className={styles.sparkle} /> {siteConfig.brand.subName}
+                <Sparkles size={11} />
+                {BRAND_TAGLINE}
               </span>
-            </div>
+            </span>
           </Link>
         </div>
 
-        {/* Desktop Navigation */}
-        <nav className={styles.navDesktop}>
-          <Link
-            href="/"
-            className={`${styles.navLink} ${pathname === '/' ? styles.navLinkActive : ''}`}
-          >
-            Home
-          </Link>
-          <Link
-            href="/shop"
-            className={`${styles.navLink} ${
-              pathname.startsWith('/shop') || pathname.startsWith('/product') ? styles.navLinkActive : ''
-            }`}
-          >
-            Buy Crochet
-          </Link>
-          <Link href="/#categories" className={styles.navLink}>Category</Link>
-          <Link href="/about" className={styles.navLink}>About</Link>
-          <Link
-            href="/blog"
-            className={`${styles.navLink} ${pathname.startsWith('/blog') ? styles.navLinkActive : ''}`}
-          >
-            Blogs
-          </Link>
-          <Link href="/contact" className={styles.navLink}>Contact</Link>
+        <nav className={styles.navDesktop} aria-label="Main">
+          {NAV.map((item) => {
+            const active = 'match' in item && item.match(pathname);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`${styles.navLink} ${active ? styles.navLinkActive : ''}`}
+                aria-current={active ? 'page' : undefined}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
 
-        {/* Action Icons */}
         <div className={styles.actions}>
-          <button 
-            type="button" 
-            className={styles.iconBtn} 
-            onClick={() => setSearchOpen((prev) => !prev)}
-            aria-label="Search bracelets"
+          <button
+            type="button"
+            className={styles.iconBtn}
+            onClick={() => setSearchOpen((v) => !v)}
+            aria-label="Search crochet products"
+            aria-expanded={searchOpen}
           >
-            <SearchIcon style={{ fontSize: 22 }} />
+            {searchOpen ? <X size={21} /> : <Search size={21} />}
           </button>
-          
-          <Link href="/account" className={styles.iconBtn} aria-label="Account">
-            <PersonOutlineIcon style={{ fontSize: 24 }} />
+          <Link href="/account" className={styles.iconBtn} aria-label="My account">
+            <User size={21} />
           </Link>
-
-          <Link href="/wishlist" className={styles.wishlistBtn} aria-label="Wishlist">
-            <FavoriteBorderIcon style={{ fontSize: 22 }} />
-            {liveWishlistCount > 0 && (
-              <span className={styles.wishlistBadge}>{liveWishlistCount}</span>
-            )}
+          <Link href="/wishlist" className={`${styles.iconBtn} ${styles.wishBtn}`} aria-label="Wishlist">
+            <Heart size={21} />
+            <Badge count={liveWishlist} danger />
           </Link>
-
-          <Link href="/cart" className={styles.cartBtn} aria-label="Shopping Cart">
-            <ShoppingBagOutlinedIcon style={{ fontSize: 22 }} />
-            {liveCartCount > 0 && (
-              <span className={styles.cartBadge}>{liveCartCount}</span>
-            )}
+          <Link href="/cart" className={`${styles.iconBtn} ${styles.cartBtn}`} aria-label="Shopping cart">
+            <ShoppingBag size={21} />
+            <Badge count={liveCart} />
           </Link>
         </div>
       </div>
 
-      {/* Interactive Search Overlay Bar with Live Instant Results */}
       {searchOpen && (
         <div className={styles.searchOverlay}>
           <div className={styles.searchContainer}>
-            <form onSubmit={handleSearchSubmit} className={styles.searchInputWrap}>
-              <SearchIcon style={{ fontSize: 20 }} className={styles.searchIconInside} />
-              <input
-                ref={searchInputRef}
-                type="text"
-                placeholder="Type bracelet name, crystal (e.g. Sulemani, Pyrite), zodiac..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className={styles.searchInput}
-              />
-              {isSearching && (
-                <div style={{ position: 'absolute', right: 38, display: 'flex', alignItems: 'center' }}>
-                  <CircularProgress size={16} style={{ color: 'var(--primary)' }} />
-                </div>
-              )}
-              {searchQuery && (
-                <button
-                  type="button"
-                  className={styles.searchClearBtn}
-                  onClick={() => setSearchQuery('')}
-                  aria-label="Clear search"
-                >
-                  <CloseIcon style={{ fontSize: 16 }} />
-                </button>
-              )}
+            <form className={styles.searchForm} onSubmit={submitSearch} role="search">
+              <div className={styles.searchField}>
+                <Search size={19} className={styles.searchFieldIcon} />
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  placeholder="Search amigurumi, bags, blankets, flowers…"
+                  className={styles.searchInput}
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label="Search crochet products"
+                />
+                {searching && <Loader2 size={16} className={`${styles.spin} ${styles.searchSpinner}`} />}
+                {query && (
+                  <button type="button" className={styles.clearBtn} onClick={() => setQuery('')} aria-label="Clear search">
+                    <X size={15} />
+                  </button>
+                )}
+              </div>
+              <button type="submit" className={styles.searchSubmit}>
+                <span className={styles.searchSubmitText}>View all</span>
+                <ArrowRight size={16} />
+              </button>
             </form>
-            <button
-              type="button"
-              onClick={handleSearchSubmit}
-              className={styles.searchSubmitBtn}
-            >
-              <span>View All</span>
-              <ArrowForwardIcon style={{ fontSize: 16 }} />
-            </button>
-            <button
-              type="button"
-              className={styles.searchCloseBtn}
-              onClick={() => {
-                setSearchOpen(false);
-                setSearchQuery('');
-              }}
-              aria-label="Close search"
-            >
-              <CloseIcon style={{ fontSize: 20 }} />
-            </button>
           </div>
 
-          {/* Instant Matches Dropdown */}
-          {searchQuery.trim().length > 0 && (
-            <div className={styles.searchResultsBox}>
-              <div className={styles.searchHeaderRow}>
-                <span>Matching Sacred Bracelets</span>
-                <span className={styles.searchCountText}>
-                  {isSearching ? 'Searching...' : `${searchResults.length} results`}
-                </span>
+          {hasQuery ? (
+            <SearchResults query={query} results={results} searching={searching} onNavigate={closeAll} />
+          ) : (
+            <div className={styles.popular}>
+              <span className={styles.popularLabel}>Popular searches</span>
+              <div className={styles.chips}>
+                {POPULAR.map((term) => (
+                  <button key={term} type="button" className={styles.chip} onClick={() => setQuery(term)}>
+                    {term}
+                  </button>
+                ))}
               </div>
-
-              {isSearching ? (
-                <div className={styles.searchStatusBox}>
-                  <CircularProgress size={22} style={{ color: 'var(--primary)', marginBottom: 8 }} />
-                  <p>Attuning search query with sacred catalog...</p>
-                </div>
-              ) : searchResults.length > 0 ? (
-                <div>
-                  {searchResults.map((prod) => (
-                    <Link
-                      key={prod.id}
-                      href={`/product/${prod.slug}`}
-                      className={styles.searchItemLink}
-                      onClick={() => {
-                        setSearchOpen(false);
-                        setSearchQuery('');
-                      }}
-                    >
-                      <div className={styles.searchItemLeft}>
-                        <div className={styles.searchThumbWrap}>
-                          <img
-                            src={prod.primaryImage || '/images/default-gem.jpg'}
-                            alt={prod.name}
-                            className={styles.searchThumb}
-                          />
-                        </div>
-                        <div className={styles.searchItemDetails}>
-                          <span className={styles.searchItemName}>{prod.name}</span>
-                          <span className={styles.searchItemCategory}>Consecrated Energy Bracelet</span>
-                        </div>
-                      </div>
-                      <div className={styles.searchItemRight}>
-                        <span className={styles.searchItemPrice}>
-                          {formatINR(prod.price || prod.rootPrice || 499)}
-                        </span>
-                        <ChevronRightIcon className={styles.searchArrow} />
-                      </div>
-                    </Link>
-                  ))}
-                  <Link
-                    href={`/shop?search=${encodeURIComponent(searchQuery.trim())}`}
-                    className={styles.searchViewAllBtn}
-                    onClick={() => {
-                      setSearchOpen(false);
-                      setSearchQuery('');
-                    }}
-                  >
-                    <span>View all matching results in Shop</span>
-                    <ArrowForwardIcon style={{ fontSize: 15 }} />
-                  </Link>
-                </div>
-              ) : (
-                <div className={styles.searchStatusBox}>
-                  <p>No consecrated bracelets matching &ldquo;<strong>{searchQuery}</strong>&rdquo;.</p>
-                </div>
-              )}
             </div>
           )}
         </div>
       )}
 
-      {/* Backdrop Overlay when mobile drawer is open */}
-      <div 
-        className={mobileMenuOpen ? styles.backdropActive : styles.backdrop}
-        onClick={() => setMobileMenuOpen(false)}
-        aria-hidden="true"
-      />
+      <div className={styles.backdrop} data-open={drawerOpen || undefined} onClick={() => setDrawerOpen(false)} aria-hidden="true" />
 
-      {/* Mobile Drawer sliding from LEFT with 100% full height */}
-      <aside 
-        className={mobileMenuOpen ? styles.drawerOpen : styles.drawerClosed}
-        aria-label="Mobile navigation menu"
-      >
-        {/* Drawer Header */}
+      <aside className={styles.drawer} data-open={drawerOpen || undefined} role="dialog" aria-modal="true" aria-label="Menu">
         <div className={styles.drawerHeader}>
           <div className={styles.drawerBrand}>
-            <div className={styles.drawerLogoWrap}>
-              <Image
-                src={siteConfig.brand.logo}
-                alt={`${siteConfig.brand.name} Logo`}
-                width={36}
-                height={36}
-                className={styles.drawerLogoImg}
-              />
-            </div>
-            <div>
-              <span className={styles.drawerBrandName}>{siteConfig.brand.name}</span>
-              <span className={styles.drawerBrandSub}>{siteConfig.brand.subName}</span>
-            </div>
+            <span className={styles.logoMark}>
+              <Image src={LogoImage} alt="" width={40} height={40} className={styles.logoImg} />
+            </span>
+            <span>
+              <span className={styles.drawerBrandName}>{BRAND_NAME}</span>
+              <span className={styles.drawerBrandSub}>{BRAND_TAGLINE}</span>
+            </span>
           </div>
-          <button 
-            type="button" 
-            className={styles.drawerCloseBtn}
-            onClick={() => setMobileMenuOpen(false)}
-            aria-label="Close navigation menu"
-          >
-            <CloseIcon style={{ fontSize: 22 }} />
+          <button ref={drawerCloseRef} type="button" className={styles.drawerClose} onClick={() => setDrawerOpen(false)} aria-label="Close menu">
+            <X size={20} />
           </button>
         </div>
 
-        {/* Drawer Scrollable Navigation Links */}
         <div className={styles.drawerBody}>
-          {/* Mobile Search Input with live instant match */}
-          <form 
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!searchQuery.trim()) return;
-              setMobileMenuOpen(false);
-              router.push(`/shop?search=${encodeURIComponent(searchQuery.trim())}`);
-            }}
-            className={styles.drawerSearchForm}
-          >
-            <div className={styles.drawerSearchWrap}>
-              <SearchIcon style={{ fontSize: 18 }} className={styles.drawerSearchIcon} />
-              <input 
-                type="text" 
-                placeholder="Search sacred bracelets..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className={styles.drawerSearchInput}
+          <form className={styles.drawerSearch} onSubmit={submitSearch} role="search">
+            <div className={styles.searchField}>
+              <Search size={18} className={styles.searchFieldIcon} />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search crochet products…"
+                className={styles.searchInput}
+                autoComplete="off"
+                aria-label="Search crochet products"
               />
-              {isSearching && (
-                <CircularProgress size={14} style={{ color: 'var(--primary)', marginRight: 8 }} />
-              )}
+              {searching && <Loader2 size={15} className={`${styles.spin} ${styles.searchSpinner}`} />}
             </div>
-
-            {/* Mobile Instant Results Dropdown */}
-            {searchQuery.trim().length > 0 && (
-              <div className={styles.drawerResultsBox}>
-                {searchResults.length > 0 ? (
-                  searchResults.map((prod) => (
-                    <Link
-                      key={prod.id}
-                      href={`/product/${prod.slug}`}
-                      className={styles.searchItemLink}
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        setSearchQuery('');
-                      }}
-                    >
-                      <div className={styles.searchItemLeft}>
-                        <div className={styles.searchThumbWrap}>
-                          <img
-                            src={prod.primaryImage || '/images/default-gem.jpg'}
-                            alt={prod.name}
-                            className={styles.searchThumb}
-                          />
-                        </div>
-                        <div className={styles.searchItemDetails}>
-                          <span className={styles.searchItemName} style={{ fontSize: 13 }}>
-                            {prod.name}
-                          </span>
-                          <span className={styles.searchItemPrice} style={{ fontSize: 12 }}>
-                            {formatINR(prod.price || prod.rootPrice || 499)}
-                          </span>
-                        </div>
-                      </div>
-                      <ChevronRightIcon style={{ fontSize: 16, color: '#C084FC' }} />
-                    </Link>
-                  ))
-                ) : !isSearching ? (
-                  <div style={{ padding: '12px 14px', fontSize: 12, color: '#6B7280' }}>
-                    No bracelets found for &ldquo;{searchQuery}&rdquo;
-                  </div>
-                ) : null}
-              </div>
+            {hasQuery && (
+              <SearchResults query={query} results={results} searching={searching} compact onNavigate={closeAll} />
             )}
           </form>
 
-          <nav className={styles.drawerNav}>
-            <Link href="/" onClick={() => setMobileMenuOpen(false)} className={`${styles.drawerNavLink} ${pathname === '/' ? styles.drawerNavActive : ''}`}>
-              <span>Home</span>
-              <ChevronRightIcon style={{ fontSize: 18 }} className={styles.drawerNavChevron} />
-            </Link>
-            <Link href="/shop" onClick={() => setMobileMenuOpen(false)} className={`${styles.drawerNavLink} ${pathname.startsWith('/shop') ? styles.drawerNavActive : ''}`}>
-              <span>Bracelets</span>
-              <ChevronRightIcon style={{ fontSize: 18 }} className={styles.drawerNavChevron} />
-            </Link>
-            <Link href="/#categories" onClick={() => setMobileMenuOpen(false)} className={styles.drawerNavLink}>
-              <span>Category</span>
-              <ChevronRightIcon style={{ fontSize: 18 }} className={styles.drawerNavChevron} />
-            </Link>
-            <Link href="/about" onClick={() => setMobileMenuOpen(false)} className={`${styles.drawerNavLink} ${pathname === '/about' ? styles.drawerNavActive : ''}`}>
-              <span>About</span>
-              <ChevronRightIcon style={{ fontSize: 18 }} className={styles.drawerNavChevron} />
-            </Link>
-            <Link href="/blog" onClick={() => setMobileMenuOpen(false)} className={`${styles.drawerNavLink} ${pathname.startsWith('/blog') ? styles.drawerNavActive : ''}`}>
-              <span>Blogs</span>
-              <ChevronRightIcon style={{ fontSize: 18 }} className={styles.drawerNavChevron} />
-            </Link>
-            <Link href="/contact" onClick={() => setMobileMenuOpen(false)} className={styles.drawerNavLink}>
-              <span>Contact</span>
-              <ChevronRightIcon style={{ fontSize: 18 }} className={styles.drawerNavChevron} />
-            </Link>
+          <nav className={styles.drawerNav} aria-label="Mobile">
+            {NAV.map((item) => {
+              const active = 'match' in item && item.match(pathname);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={() => setDrawerOpen(false)}
+                  className={`${styles.drawerLink} ${active ? styles.drawerLinkActive : ''}`}
+                  aria-current={active ? 'page' : undefined}
+                >
+                  <span>{item.label}</span>
+                  <ChevronRight size={18} />
+                </Link>
+              );
+            })}
           </nav>
 
-          {/* Divider Line */}
-          <div className={styles.drawerDivider} />
-
-          {/* Drawer Actions: Account, Cart, Wishlist */}
           <div className={styles.drawerActions}>
-            <Link href="/account" onClick={() => setMobileMenuOpen(false)} className={styles.drawerActionBtn}>
-              <PersonOutlineIcon style={{ fontSize: 22 }} />
-              <span>My Account</span>
-            </Link>
-            <Link href="/wishlist" onClick={() => setMobileMenuOpen(false)} className={styles.drawerActionBtn}>
-              <FavoriteBorderIcon style={{ fontSize: 22 }} />
-              <span>Wishlist</span>
-              {liveWishlistCount > 0 && (
-                <span className={styles.drawerActionBadge}>{liveWishlistCount}</span>
-              )}
-            </Link>
-            <Link href="/cart" onClick={() => setMobileMenuOpen(false)} className={styles.drawerActionBtn}>
-              <ShoppingBagOutlinedIcon style={{ fontSize: 22 }} />
-              <span>Cart</span>
-              {liveCartCount > 0 && (
-                <span className={styles.drawerActionBadge}>{liveCartCount}</span>
-              )}
-            </Link>
+            {drawerActions.map(({ href, label, Icon, count }) => (
+              <Link key={href} href={href} onClick={() => setDrawerOpen(false)} className={styles.drawerAction}>
+                <Icon size={20} />
+                <span>{label}</span>
+                {count > 0 && <span className={styles.drawerCount}>{count}</span>}
+              </Link>
+            ))}
           </div>
+
+          <p className={styles.drawerFoot}>
+            <Heart size={14} />
+            Every piece is crocheted by hand, one stitch at a time.
+          </p>
         </div>
       </aside>
     </header>
