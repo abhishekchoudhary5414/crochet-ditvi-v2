@@ -19,12 +19,13 @@ import {
   ZoomIn,
   X,
 } from 'lucide-react';
-import { formatINR, isValidIndianPinCode } from '@/lib/india-localization';
+import { formatINR } from '@/lib/india-localization';
 import { addToCart, isInWishlist, toggleWishlistItem } from '@/lib/store-sync';
 import BreadcrumbNav from '@/components/common/BreadcrumbNav';
 import NoRefundPolicy from '@/components/products/NoRefundPolicy';
 import ProductReviewsSection from '@/components/products/ProductReviewsSection';
 import ShopProductCard from '@/components/shop/ShopProductCard';
+import { YarnBall, GrannySquare, CrochetFlower, ChainDivider, ScallopEdge } from './CrochetArt';
 import styles from './ProductDetail.module.css';
 
 interface MediaItem {
@@ -65,29 +66,29 @@ export default function ProductDetailClient({
     Array.isArray(sc.media) && sc.media.length > 0
       ? sc.media
       : product.primaryImage
-      ? [{ id: 'primary', url: product.primaryImage, type: 'image', name: product.name }]
-      : [];
+        ? [{ id: 'primary', url: product.primaryImage, type: 'image', name: product.name }]
+        : [];
 
   const [selectedMediaIdx, setSelectedMediaIdx] = useState(0);
 
   // 3-Tier Edition Pricing strictly from DB with original and discounted values
   const tierOriginalPrices = sc.tierOriginalPrices || {};
   const tiers = [
-    product.rootPrice ? { 
-      key: 'root', 
-      label: 'Root', 
+    product.rootPrice ? {
+      key: 'root',
+      label: 'Root',
       price: Number(product.rootPrice),
       comparePrice: Number(tierOriginalPrices.root || product.compareAtPrice || 0)
     } : null,
-    product.auraPrice ? { 
-      key: 'aura', 
-      label: 'Aura', 
+    product.auraPrice ? {
+      key: 'aura',
+      label: 'Aura',
       price: Number(product.auraPrice),
       comparePrice: Number(tierOriginalPrices.aura || (product.auraPrice * 1.4) || 0)
     } : null,
-    product.divinePrice ? { 
-      key: 'divine', 
-      label: 'Divine', 
+    product.divinePrice ? {
+      key: 'divine',
+      label: 'Divine',
       price: Number(product.divinePrice),
       comparePrice: Number(tierOriginalPrices.divine || (product.divinePrice * 1.45) || 0)
     } : null,
@@ -101,9 +102,9 @@ export default function ProductDetailClient({
   // Energy Activation Ritual strictly from DB
   const hasRitual = Boolean(
     product.energyRitualPrice !== null &&
-      product.energyRitualPrice !== undefined &&
-      Number(product.energyRitualPrice) > 0 &&
-      product.energyRitualDesc
+    product.energyRitualPrice !== undefined &&
+    Number(product.energyRitualPrice) > 0 &&
+    product.energyRitualDesc
   );
   const ritualPrice = hasRitual ? Number(product.energyRitualPrice) : 0;
   const [includeRitual, setIncludeRitual] = useState(false);
@@ -224,7 +225,7 @@ export default function ProductDetailClient({
     sc.specifications?.material || product.primaryCrystal
       ? { label: 'Material', value: sc.specifications?.material || product.primaryCrystal }
       : null,
-    sc.specifications?.beadType ? { label: 'Bead / Craft Type', value: sc.specifications.beadType } : null,
+    sc.specifications?.beadType ? { label: 'Craft Type', value: sc.specifications.beadType } : null,
     sc.specifications?.size ? { label: 'Size', value: sc.specifications.size } : null,
     sc.specifications?.weight ? { label: 'Weight', value: sc.specifications.weight } : null,
     sc.specifications?.origin ? { label: 'Origin', value: sc.specifications.origin } : null,
@@ -235,7 +236,7 @@ export default function ProductDetailClient({
       {/* Common Reusable Breadcrumb & Back Navigation */}
       <BreadcrumbNav
         items={[
-          { label: 'Bracelets', href: '/shop' },
+          { label: 'Shop', href: '/shop' },
           ...(product.category?.name
             ? [{ label: product.category.name, href: `/shop?category=${product.category.slug}` }]
             : []),
@@ -249,6 +250,7 @@ export default function ProductDetailClient({
       <div className={styles.heroGrid}>
         {/* Left: Amazon / Flipkart Style Vertical Thumbnail Rail + Main Slider */}
         <div className={styles.galleryCol}>
+          <GrannySquare size={64} className={styles.cornerSquare} />
           {mediaItems.length > 0 && (
             <div
               className={styles.galleryShowcase}
@@ -383,7 +385,11 @@ export default function ProductDetailClient({
 
         {/* Right: Details & Purchase Configuration */}
         <div className={styles.detailsCol}>
-          <div>
+          <ScallopEdge />
+          <div className={styles.titleBlock}>
+            <div className={styles.yarnCorner}>
+              <YarnBall size={56} />
+            </div>
             {product.category?.name && (
               <span className={styles.categoryEyebrow}>{product.category.name}</span>
             )}
@@ -391,9 +397,9 @@ export default function ProductDetailClient({
 
             {product.reviewCount > 0 ? (
               <a href="#customer-reviews" className={styles.ratingRow} style={{ textDecoration: 'none' }}>
-                <div style={{ display: 'flex', color: '#e59819' }}>
+                <div style={{ display: 'flex' }}>
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={14} fill={i < Math.round(product.rating) ? '#e59819' : 'none'} color="#e59819" />
+                    <Star key={i} size={14} fill={i < Math.round(product.rating) ? 'var(--warning)' : 'none'} color="var(--warning)" />
                   ))}
                 </div>
                 <span>
@@ -402,9 +408,9 @@ export default function ProductDetailClient({
               </a>
             ) : (
               <a href="#customer-reviews" className={styles.ratingRow} style={{ textDecoration: 'none' }}>
-                <div style={{ display: 'flex', color: '#D1D5DB' }}>
+                <div style={{ display: 'flex' }}>
                   {[...Array(5)].map((_, i) => (
-                    <Star key={i} size={14} color="#D1D5DB" />
+                    <Star key={i} size={14} color="var(--border)" />
                   ))}
                 </div>
                 <span style={{ color: 'var(--text-secondary)' }}>
@@ -425,16 +431,7 @@ export default function ProductDetailClient({
                   <span className={styles.comparePrice}>
                     {formatINR((activeTierComparePrice + (includeRitual ? ritualPrice : 0)) * quantity)}
                   </span>
-                  <span 
-                    style={{
-                      background: '#DC2626',
-                      color: 'var(--surface)',
-                      fontSize: '11px',
-                      fontWeight: 700,
-                      padding: '2px 8px',
-                      borderRadius: '4px',
-                    }}
-                  >
+                  <span className={styles.saveBadge}>
                     SAVE {Math.round(((activeTierComparePrice - activeTierPrice) / activeTierComparePrice) * 100)}%
                   </span>
                 </>
@@ -442,34 +439,12 @@ export default function ProductDetailClient({
             </div>
           </div>
 
-          {/* Astrology Alignment Cards (only if present in DB) */}
-          {(product.zodiacSigns || product.rulingPlanet || product.mulankNumber) && (
-            <div className={styles.astroGrid}>
-              {product.zodiacSigns && (
-                <div className={styles.astroCard}>
-                  <span className={styles.astroLabel}>Zodiac Sign</span>
-                  <span className={styles.astroValue}>{product.zodiacSigns}</span>
-                </div>
-              )}
-              {product.rulingPlanet && (
-                <div className={styles.astroCard}>
-                  <span className={styles.astroLabel}>Planet</span>
-                  <span className={styles.astroValue}>{product.rulingPlanet}</span>
-                </div>
-              )}
-              {product.mulankNumber && (
-                <div className={styles.astroCard}>
-                  <span className={styles.astroLabel}>Mulank</span>
-                  <span className={styles.astroValue}>{product.mulankNumber}</span>
-                </div>
-              )}
-            </div>
-          )}
+          <ChainDivider />
 
           {/* 3-Tier Edition Selector (only if present in DB) */}
           {tiers.length > 0 && (
             <div>
-              <span className={styles.sectionLabel}>Select Energy Edition</span>
+              <span className={styles.sectionLabel}>Choose Your Edition</span>
               <div className={styles.tierGrid}>
                 {tiers.map((tier) => (
                   <button
@@ -481,7 +456,7 @@ export default function ProductDetailClient({
                     <span className={styles.tierName}>{tier.label}</span>
                     <span className={styles.tierPrice}>{formatINR(tier.price)}</span>
                     {tier.comparePrice > tier.price && (
-                      <span style={{ fontSize: '11px', color: '#9CA3AF', textDecoration: 'line-through' }}>
+                      <span className={styles.tierCompare}>
                         {formatINR(tier.comparePrice)}
                       </span>
                     )}
@@ -491,7 +466,7 @@ export default function ProductDetailClient({
             </div>
           )}
 
-          {/* Add Energy Activation Ritual (only if configured in DB) */}
+          {/* Optional add-on (only if configured in DB) */}
           {hasRitual && (
             <label className={`${styles.ritualCard} ${includeRitual ? styles.ritualCardActive : ''}`}>
               <input
@@ -503,8 +478,8 @@ export default function ProductDetailClient({
               <div style={{ flex: 1 }}>
                 <div className={styles.ritualHeader}>
                   <span className={styles.ritualTitle}>
-                    <Sparkles size={14} style={{ display: 'inline', marginRight: '4px' }} />
-                    Add Energy Activation Ritual
+                    <CrochetFlower size={18} />
+                    Add Special Add-on
                   </span>
                   <span className={styles.ritualPrice}>+ {formatINR(ritualPrice)}</span>
                 </div>
@@ -538,6 +513,7 @@ export default function ProductDetailClient({
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                aria-label="Decrease quantity"
                 className={styles.qtyBtn}
               >
                 -
@@ -546,6 +522,7 @@ export default function ProductDetailClient({
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.min(product.stockQuantity || 20, q + 1))}
+                aria-label="Increase quantity"
                 className={styles.qtyBtn}
               >
                 +
@@ -588,11 +565,16 @@ export default function ProductDetailClient({
             </button>
           </div>
 
-          {actionFeedback && <div className={styles.actionFeedback}>{actionFeedback}</div>}
+          {actionFeedback && (
+            <div className={styles.actionFeedback} role="status">
+              <CrochetFlower size={18} />
+              <span>{actionFeedback}</span>
+            </div>
+          )}
 
           {/* Free Delivery Banner (Configured by Admin Store Settings) */}
-          <div className={styles.pinBox} style={{ background: 'var(--primary-light)', borderColor: 'color-mix(in srgb, var(--primary) 18%, transparent)' }}>
-            <span style={{ fontSize: '0.85rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', color: 'var(--primary)' }}>
+          <div className={styles.deliveryBox}>
+            <span className={styles.deliveryText}>
               <Truck size={17} />
               {freeShippingThreshold > 0
                 ? `Free Delivery above ${formatINR(freeShippingThreshold)} across India`
@@ -609,17 +591,20 @@ export default function ProductDetailClient({
           <section className={styles.sectionCard}>
             {summaryText && (
               <>
-                <h2 className={styles.subHeading}>Product Summary</h2>
-                <p style={{ fontSize: '0.95rem', lineHeight: 1.7, color: 'var(--text-primary)', margin: 0 }}>
+                <h2 className={styles.subHeading}>
+                  <CrochetFlower />
+                  Product Summary
+                </h2>
+                <p className={styles.summaryText}>
                   {summaryText}
                 </p>
               </>
             )}
 
             {sc.bestFor && (
-              <div style={{ marginTop: summaryText ? '1.25rem' : 0, padding: '0.9rem 1rem', background: '#fdfbf8', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)' }}>
-                <strong style={{ color: 'var(--primary)', fontSize: '0.85rem' }}>Best For: </strong>
-                <span style={{ fontSize: '0.875rem', color: 'var(--text-primary)' }}>{sc.bestFor}</span>
+              <div className={styles.bestFor}>
+                <strong>Best For: </strong>
+                <span>{sc.bestFor}</span>
               </div>
             )}
 
@@ -627,7 +612,10 @@ export default function ProductDetailClient({
               <div className={styles.twoColContent}>
                 {keyFeatures.length > 0 && (
                   <div>
-                    <h3 className={styles.subHeading}>Key Features</h3>
+                    <h3 className={styles.subHeading}>
+                      <CrochetFlower />
+                      Key Features
+                    </h3>
                     <div className={styles.featureCardGrid}>
                       {keyFeatures.map((feat, i) => (
                         <div key={i} className={styles.featureCard}>
@@ -641,7 +629,10 @@ export default function ProductDetailClient({
 
                 {benefits.length > 0 && (
                   <div>
-                    <h3 className={styles.subHeading}>Benefits</h3>
+                    <h3 className={styles.subHeading}>
+                      <CrochetFlower />
+                      Benefits
+                    </h3>
                     <div className={styles.featureCardGrid}>
                       {benefits.map((b, i) => (
                         <div key={i} className={styles.featureCard}>
@@ -665,7 +656,10 @@ export default function ProductDetailClient({
                 <div>
                   {spiritualSignificance.length > 0 && (
                     <div>
-                      <h3 className={styles.subHeading}>Spiritual Significance</h3>
+                      <h3 className={styles.subHeading}>
+                        <CrochetFlower />
+                        The Story Behind It
+                      </h3>
                       <ul className={styles.bulletList}>
                         {spiritualSignificance.map((item, i) => (
                           <li key={i} className={styles.bulletItem}>
@@ -679,7 +673,10 @@ export default function ProductDetailClient({
 
                   {howToUse.length > 0 && (
                     <div style={{ marginTop: spiritualSignificance.length > 0 ? '1.5rem' : 0 }}>
-                      <h3 className={styles.subHeading}>How to Use (Step-by-Step Ritual)</h3>
+                      <h3 className={styles.subHeading}>
+                        <CrochetFlower />
+                        How to Use
+                      </h3>
                       <div className={styles.timelineList}>
                         {howToUse.map((item, i) => (
                           <div key={i} className={styles.timelineStep}>
@@ -695,7 +692,10 @@ export default function ProductDetailClient({
 
               {careInstructions.length > 0 && (
                 <div>
-                  <h3 className={styles.subHeading}>Care Instructions</h3>
+                  <h3 className={styles.subHeading}>
+                    <CrochetFlower />
+                    Care Instructions
+                  </h3>
                   <ul className={styles.bulletList}>
                     {careInstructions.map((item, i) => (
                       <li key={i} className={styles.bulletItem}>
@@ -713,7 +713,10 @@ export default function ProductDetailClient({
         {/* 3. Specifications (only rows present in DB) */}
         {specRows.length > 0 && (
           <section className={styles.sectionCard}>
-            <h2 className={styles.subHeading}>Specifications</h2>
+            <h2 className={styles.subHeading}>
+              <CrochetFlower />
+              Specifications
+            </h2>
             <table className={styles.specTable}>
               <tbody>
                 {specRows.map((row) => (
@@ -730,7 +733,10 @@ export default function ProductDetailClient({
         {/* 4. FAQ Accordion (only if FAQs exist in DB) */}
         {faqs.length > 0 && (
           <section className={styles.faqSection}>
-            <h2 className={styles.subHeading}>Frequently Asked Questions</h2>
+            <h2 className={styles.subHeading}>
+              <CrochetFlower />
+              Frequently Asked Questions
+            </h2>
             <div className={styles.faqList}>
               {faqs.map((faq, idx) => {
                 const isOpen = openFaqIdx === idx;
@@ -765,21 +771,12 @@ export default function ProductDetailClient({
 
         {/* 7. YOU MAY ALSO LIKE (Explore Other Premium Products In The Same Category) */}
         {relatedProducts && relatedProducts.length > 0 && (
-          <section style={{ marginTop: '48px', paddingTop: '32px', borderTop: '1px solid color-mix(in srgb, var(--primary) 10%, transparent)' }}>
-            <div style={{ marginBottom: '24px' }}>
-              <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', fontSize: '12px', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '1px', color: 'var(--secondary)' }}>
-                <Sparkles size={13} color="var(--secondary)" />
-                <span>Sacred Category Recommendations</span>
-              </div>
-              <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: '26px', fontWeight: 800, color: 'var(--primary)', margin: '4px 0 6px 0' }}>
-                You May Also Like
-              </h2>
-              <p style={{ fontSize: '14px', color: 'var(--text-secondary)', margin: 0 }}>
-                Explore other premium products in the same category, energised with ancient Vedic rituals.
-              </p>
-            </div>
+          <section className={styles.relatedSection}>
+            <ChainDivider links={20} />
+            <h2 className={styles.relatedTitle}>You May Also Like</h2>
+            <p className={styles.relatedText}>Explore more from the same category.</p>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '20px' }}>
+            <div className={styles.relatedGrid}>
               {relatedProducts.map((rel: any) => (
                 <ShopProductCard
                   key={rel.id}

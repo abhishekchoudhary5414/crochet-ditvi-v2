@@ -78,7 +78,7 @@
   position: absolute;
   top: 12px;
   right: 12px;
-  background: rgba(41, 35, 41, 0.72);
+  background: color-mix(in srgb, var(--text-primary) 75%, transparent);
   color: var(--surface);
   font-size: 0.725rem;
   font-weight: 700;
@@ -116,7 +116,7 @@
 .lightboxBackdrop {
   position: fixed;
   inset: 0;
-  background: rgba(20, 8, 24, 0.88);
+  background: color-mix(in srgb, var(--text-primary) 90%, transparent);
   backdrop-filter: blur(6px);
   z-index: 200;
   display: flex;
@@ -134,7 +134,7 @@
   background: var(--surface);
   border-radius: var(--radius-lg);
   overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 24px 60px color-mix(in srgb, var(--text-primary) 45%, transparent);
 }
 
 .lightboxClose {
@@ -163,7 +163,7 @@
 }
 
 .featureCard {
-  background: #fdfaff;
+  background: var(--background);
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
   padding: 0.85rem 1rem;
@@ -196,7 +196,7 @@
   gap: 0.85rem;
   padding: 0.85rem 1rem;
   border-radius: var(--radius-sm);
-  background: #fdfbf8;
+  background: var(--background);
   border: 1px solid var(--border);
 }
 
@@ -505,7 +505,7 @@
 }
 
 .ritualCardActive {
-  background: #f5e2bc;
+  background: color-mix(in srgb, var(--secondary) 35%, var(--surface));
   box-shadow: 0 4px 14px color-mix(in srgb, var(--secondary) 30%, transparent);
 }
 
@@ -699,8 +699,8 @@
   font-size: 0.825rem;
   font-weight: 600;
   color: var(--success);
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
+  background: color-mix(in srgb, var(--success) 10%, var(--surface));
+  border: 1px solid color-mix(in srgb, var(--success) 35%, var(--surface));
   padding: 0.55rem 0.85rem;
   border-radius: var(--radius-sm);
 }
@@ -843,7 +843,7 @@
 .faqQuestionBtn {
   width: 100%;
   padding: 1rem 1.15rem;
-  background: #fdfbf8;
+  background: var(--background);
   border: none;
   display: flex;
   align-items: center;
@@ -918,5 +918,338 @@
   .sectionCard,
   .faqSection {
     padding: 1.15rem;
+  }
+}
+
+/* ===== Crochet theme ===== */
+.galleryCol .cornerSquare {
+  position: absolute;
+  top: -22px;
+  right: -18px;
+  z-index: 6;
+}
+
+.grannySquare {
+  transition: transform 0.6s ease;
+}
+
+.grannySquare:hover {
+  transform: rotate(90deg) scale(1.08);
+}
+
+/* Stitched frames */
+.mainMediaWrap {
+  border: 6px solid var(--primary-light);
+  outline: 2px dashed var(--primary);
+  outline-offset: -12px;
+  border-radius: 28px;
+}
+
+.mainMedia {
+  transition: transform 0.5s ease;
+}
+
+.mainMediaWrap:hover .mainMedia {
+  transform: scale(1.04);
+}
+
+.thumbBtn {
+  border-style: dashed;
+  border-radius: 18px;
+}
+
+.thumbBtnActive {
+  border-style: solid;
+  transform: rotate(-4deg);
+}
+
+.detailsCol,
+.sectionCard,
+.faqSection {
+  position: relative;
+  border: 1px solid var(--border);
+  border-radius: 26px;
+}
+
+.detailsCol::after,
+.sectionCard::after,
+.faqSection::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border: 2px dashed color-mix(in srgb, var(--secondary) 65%, transparent);
+  border-radius: 20px;
+  pointer-events: none;
+}
+
+.detailsCol {
+  padding-top: 2.75rem;
+}
+
+.scallop {
+  position: absolute;
+  top: -1px;
+  left: 24px;
+  width: calc(100% - 48px);
+  height: 22px;
+}
+
+.titleBlock {
+  padding-right: 84px;
+  min-height: 80px;
+}
+
+.yarnCorner {
+  position: absolute;
+  top: 30px;
+  right: 14px;
+  z-index: 2;
+}
+
+.yarnButton {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  line-height: 0;
+}
+
+.yarnButton svg {
+  width: 84px;
+  height: 60px;
+  overflow: visible;
+}
+
+.yarnBody {
+  transform-origin: 55px 50px;
+  transition: transform 0.9s cubic-bezier(0.3, 1.3, 0.5, 1);
+}
+
+.yarnTail {
+  stroke-dasharray: 130;
+}
+
+.yarnButton:hover .yarnTail {
+  animation: unravel 1.1s ease;
+}
+
+@keyframes unravel {
+  from {
+    stroke-dashoffset: 130;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.chainDivider {
+  display: block;
+  max-width: 100%;
+  margin: 0 auto;
+  flex-shrink: 0;
+}
+
+.chainLink {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.chainDivider:hover .chainLink {
+  animation: stitch 0.5s ease both;
+}
+
+@keyframes stitch {
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.flower {
+  flex-shrink: 0;
+  transition: transform 0.5s ease;
+}
+
+.subHeading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.subHeading:hover .flower,
+.ritualCard:hover .flower {
+  transform: rotate(120deg);
+}
+
+.ritualTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.emotionalHook {
+  border-left: none;
+  border: 2px dashed var(--primary);
+  border-radius: var(--radius-md);
+}
+
+.saveBadge {
+  background: var(--danger);
+  color: var(--surface);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: 9999px;
+}
+
+.tierCard,
+.sizeBtn,
+.ritualCard {
+  border-style: dashed;
+  border-width: 2px;
+  border-radius: 16px;
+}
+
+.tierCard:hover,
+.sizeBtn:hover {
+  transform: translateY(-3px) rotate(-1deg);
+}
+
+.tierCardActive,
+.sizeBtnActive {
+  border-style: solid;
+}
+
+.tierCompare {
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-decoration: line-through;
+}
+
+.qtyStepper,
+.buyBtn,
+.cartBtn,
+.wishlistBtn {
+  border-radius: 9999px;
+}
+
+.buyBtn {
+  outline: 2px dashed color-mix(in srgb, var(--surface) 70%, transparent);
+  outline-offset: -6px;
+}
+
+.actionFeedback {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.deliveryBox {
+  background: var(--primary-light);
+  border: 2px dashed var(--primary);
+  border-radius: var(--radius-md);
+  padding: 0.9rem 1rem;
+}
+
+.deliveryText {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.summaryText {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--text-primary);
+}
+
+.bestFor {
+  margin-top: 1.25rem;
+  padding: 0.9rem 1rem;
+  background: var(--secondary-light);
+  border: 2px dashed var(--secondary);
+  border-radius: var(--radius-sm);
+  font-size: 0.875rem;
+}
+
+.bestFor strong {
+  color: var(--primary-dark);
+}
+
+.featureCard,
+.timelineStep,
+.faqItem {
+  border-style: dashed;
+  border-radius: 14px;
+}
+
+.stepNumber {
+  color: var(--surface);
+  outline: 2px dashed var(--secondary);
+  outline-offset: 2px;
+}
+
+.faqItem {
+  position: relative;
+  z-index: 1;
+}
+
+.relatedSection {
+  margin-top: 2rem;
+}
+
+.relatedTitle {
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
+  color: var(--primary);
+  text-align: center;
+  margin: 1rem 0 0.25rem;
+}
+
+.relatedText {
+  text-align: center;
+  color: var(--text-secondary);
+  margin: 0 0 1.5rem;
+}
+
+.relatedGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--info);
+  outline-offset: 2px;
+}
+
+@media (max-width: 576px) {
+  .detailsCol {
+    padding: 2.5rem 1.25rem 1.5rem;
+  }
+
+  .galleryCol .cornerSquare {
+    width: 46px;
+    height: 46px;
+    top: -14px;
+    right: -6px;
+  }
+
+  .secondaryActionsRow {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .pageMain *,
+  .pageMain *::before,
+  .pageMain *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }

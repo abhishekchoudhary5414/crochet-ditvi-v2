@@ -15,11 +15,9 @@ export async function POST(req: Request) {
       success: true,
       message: 'Password reset OTP has been sent to your email address.',
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Request OTP error:', error);
-    return NextResponse.json(
-      { error: error.message || 'Failed to process OTP request' },
-      { status: 400 }
-    );
+    const message = error instanceof Error ? error.message : 'Failed to process OTP request';
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }

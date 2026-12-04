@@ -59,7 +59,8 @@ export async function POST(req: Request) {
     });
 
     return response;
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || 'Sign in failed' }, { status: 500 });
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Sign in failed';
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }

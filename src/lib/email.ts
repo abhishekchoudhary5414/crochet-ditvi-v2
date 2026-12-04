@@ -10,7 +10,7 @@ function createTransporter() {
   const host = process.env.SMTP_HOST;
   const port = parseInt(process.env.SMTP_PORT || '587', 10);
   const user = process.env.SMTP_USER;
-  const pass = process.env.SMTP_PASSWORD;
+  const pass = process.env.SMTP_PASSWORD || process.env.SMTP_PASS;
 
   if (!host || !user || !pass || host.includes('example.com')) {
     return null;
@@ -28,7 +28,7 @@ function createTransporter() {
 }
 
 const BRAND_NAME = `${siteConfig.brand.name} ${siteConfig.brand.subName}`;
-const FROM_EMAIL = process.env.SMTP_FROM_EMAIL || siteConfig.contact.email;
+const FROM_EMAIL = process.env.SMTP_FROM_EMAIL || process.env.SMTP_FROM?.replace(/^.*<|>.*$/g, '') || siteConfig.contact.email;
 const PRIMARY_COLOR = '#560067';
 const GOLD_COLOR = '#D8B878';
 

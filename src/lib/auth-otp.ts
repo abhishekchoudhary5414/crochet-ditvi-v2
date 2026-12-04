@@ -62,15 +62,20 @@ export async function sendPasswordResetOTP(email: string) {
     },
   });
 
-  // Send branded email via SMTP with the plain 6-digit code
+  const host = process.env.SMTP_HOST || 'smtp.gmail.com';
+  const port = parseInt(process.env.SMTP_PORT || '465', 10);
+  const smtpUser = process.env.SMTP_USER;
+  const smtpPass = process.env.SMTP_PASSWORD || process.env.SMTP_PASS;
+
+  if (!smtpUser || !smtpPass) {
+    throw new Error('Email service is not configured. Please set SMTP_USER and SMTP_PASSWORD.');
+  }
+
   const transporter = nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
-    port: parseInt(process.env.SMTP_PORT || '465', 10),
-    secure: process.env.SMTP_PORT === '465',
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASSWORD,
-    },
+    host,
+    port,
+    secure: port === 465,
+    auth: { user: smtpUser, pass: smtpPass },
   });
 
   const html = `
@@ -98,7 +103,7 @@ export async function sendPasswordResetOTP(email: string) {
   `;
 
   await transporter.sendMail({
-    from: `"REHAS Security" <${process.env.SMTP_FROM_EMAIL || process.env.SMTP_USER}>`,
+    from: process.env.SMTP_FROM || `"REHAS Security" <${process.env.SMTP_FROM_EMAIL || process.env.SMTP_USER}>`,
     to: cleanEmail,
     subject: 'REHAS - Password Reset Verification Code',
     text: `Your REHAS password reset code is ${rawOtpCode}. It expires in 15 minutes.`,

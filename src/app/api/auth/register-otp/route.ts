@@ -17,10 +17,8 @@ export async function POST(req: Request) {
       message: `Verification code sent to ${result.email}. Please check your inbox or spam.`,
       email: result.email,
     });
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message || 'Failed to send registration OTP.' },
-      { status: 400 }
-    );
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : 'Failed to send registration OTP.';
+    return NextResponse.json({ error: message }, { status: 400 });
   }
 }

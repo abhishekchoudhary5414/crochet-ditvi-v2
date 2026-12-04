@@ -14,14 +14,20 @@ export function generateNumericOTP(length = 6): string {
 }
 
 function getMailTransporter() {
+  const host = process.env.SMTP_HOST || 'smtp.gmail.com';
+  const port = parseInt(process.env.SMTP_PORT || '465', 10);
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASSWORD || process.env.SMTP_PASS;
+
+  if (!user || !pass) {
+    throw new Error('Email service is not configured. Please set SMTP_USER and SMTP_PASSWORD.');
+  }
+
   return nodemailer.createTransport({
-    host: process.env.SMTP_HOST || 'smtp.gmail.com',
-    port: parseInt(process.env.SMTP_PORT || '465', 10),
-    secure: process.env.SMTP_PORT === '465',
-    auth: {
-      user: process.env.SMTP_USER,
-      pass: process.env.SMTP_PASSWORD,
-    },
+    host,
+    port,
+    secure: port === 465,
+    auth: { user, pass },
   });
 }
 
@@ -92,7 +98,7 @@ export async function sendRegistrationOTP(email: string, name?: string) {
   `;
 
   await transporter.sendMail({
-    from: `"REHAS Security" <${process.env.SMTP_FROM_EMAIL || process.env.SMTP_USER}>`,
+    from: process.env.SMTP_FROM || `"REHAS Security" <${process.env.SMTP_FROM_EMAIL || process.env.SMTP_USER}>`,
     to: cleanEmail,
     subject: `${rawOtpCode} is your REHAS Account Verification Code`,
     text: `Your REHAS registration code is ${rawOtpCode}. It expires in 15 minutes.`,
