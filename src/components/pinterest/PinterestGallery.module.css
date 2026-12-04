@@ -1,81 +1,61 @@
 /* Uses only the site's colour tokens from globals.css. No hardcoded colours.
-   Breakpoints: mobile <600 | tablet 600+ | laptop 1024+ | desktop 1280+ */
+   Breakpoints: mobile <600 (swipe row) | tablet 600+ (2 cols) | laptop/desktop 1024+ (4 cols) */
 
 .section {
     position: relative;
     overflow: hidden;
     padding: clamp(48px, 8vw, 110px) 0;
-    background: var(--surface);
+    background: var(--background);
     border-top: 1px solid var(--border);
     border-bottom: 1px solid var(--border);
 }
 
 .container {
+    --edge: clamp(16px, 4vw, 32px);
+    --gap: clamp(14px, 2vw, 26px);
+
     position: relative;
-    z-index: 1;
+    z-index: 2;
     max-width: var(--container-width);
     margin: 0 auto;
 }
 
-/* ---------- decorative layer ---------- */
+/* ---------- crochet background ---------- */
 
-.decor {
+.bg {
     position: absolute;
     inset: 0;
     z-index: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.4;
     pointer-events: none;
 }
 
-.deco {
+.tonePrimary {
+    color: var(--primary);
+}
+
+.toneSecondary {
+    color: var(--secondary);
+}
+
+/* soft glow behind the heading so text stays easy to read over the pattern */
+.bgFade {
     position: absolute;
-    display: block;
-    width: clamp(48px, 7vw, 120px);
-    opacity: 0.7;
-    animation: float 9s ease-in-out infinite;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse 60% 34% at 50% 14%, var(--background) 30%, transparent 100%),
+        linear-gradient(to bottom, var(--background), transparent 12%, transparent 88%, var(--background));
 }
 
-.deco svg {
-    display: block;
-    width: 100%;
-    height: auto;
-}
-
-.d1 {
-    top: 3%;
-    left: 2%;
-    color: var(--primary-light);
-    transform: rotate(-12deg);
-}
-
-.d2 {
-    top: 5%;
-    right: 3%;
-    color: var(--secondary-light);
-    transform: rotate(10deg);
-    animation-delay: -2s;
-}
-
-.d3 {
-    bottom: 6%;
-    left: 4%;
-    color: var(--secondary-light);
-    animation-delay: -4s;
-}
-
-.d4 {
-    bottom: 4%;
-    right: 5%;
-    color: var(--primary-light);
-    transform: rotate(8deg);
-    animation-delay: -1s;
-}
-
-/* keep phones calm: only two ornaments */
-@media (max-width: 599px) {
-
-    .d3,
-    .d4 {
-        display: none;
+@media (min-width: 1024px) {
+    .bgFade {
+        background:
+            radial-gradient(ellipse 46% 26% at 28% 12%, var(--background) 30%, transparent 100%),
+            linear-gradient(to bottom, var(--background), transparent 12%, transparent 88%, var(--background));
     }
 }
 
@@ -87,7 +67,7 @@
     align-items: center;
     gap: 22px;
     text-align: center;
-    padding: 0 clamp(16px, 4vw, 32px);
+    padding: 0 var(--edge);
     margin-bottom: clamp(28px, 4vw, 48px);
 }
 
@@ -140,7 +120,6 @@
     color: var(--text-secondary);
 }
 
-/* laptop+: title left, follow button right */
 @media (min-width: 1024px) {
     .header {
         flex-direction: row;
@@ -169,7 +148,7 @@
     font-weight: 700;
     text-decoration: none;
     color: var(--text-primary);
-    background: var(--background);
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: 999px;
     transition: border-color 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
@@ -197,72 +176,67 @@
     background: var(--primary-dark);
 }
 
-/* ---------- carousel track ---------- */
+/* ---------- pin layout: swipe row on phones, grid from tablet up ---------- */
 
-.track {
-    --gap: clamp(14px, 2vw, 24px);
-    --edge: clamp(16px, 4vw, 32px);
-
+.grid {
     display: flex;
     gap: var(--gap);
-    padding: 14px var(--edge) 28px;
+    padding: 16px var(--edge) 24px;
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scroll-snap-type: x mandatory;
     scroll-padding-inline: var(--edge);
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
-    outline: none;
 }
 
-.track::-webkit-scrollbar {
+.grid::-webkit-scrollbar {
     display: none;
 }
 
-.track:focus-visible {
-    outline: 2px solid var(--primary);
-    outline-offset: -2px;
-    border-radius: var(--radius-lg);
+.cell {
+    flex: 0 0 78%;
+    display: flex;
+    scroll-snap-align: start;
+}
+
+@media (min-width: 600px) {
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: visible;
+        scroll-snap-type: none;
+        padding-bottom: 8px;
+        row-gap: calc(var(--gap) + 8px);
+    }
+
+    .cell {
+        flex: none;
+    }
+}
+
+@media (min-width: 1024px) {
+    .grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
 }
 
 /* ---------- pin card ---------- */
 
 .card {
     position: relative;
-    flex: 0 0 78%;
     display: flex;
+    flex: 1;
     flex-direction: column;
-    scroll-snap-align: start;
-    background: var(--background);
+    min-width: 0;
+    background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
     transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 0.3s ease, border-color 0.3s ease;
 }
 
-/* tablet: two cards, a hint of the third */
-@media (min-width: 600px) {
-    .card {
-        flex-basis: calc((100% - var(--edge) * 2 - var(--gap)) / 2.15);
-    }
-}
-
-/* laptop: three */
-@media (min-width: 1024px) {
-    .card {
-        flex-basis: calc((100% - var(--edge) * 2 - var(--gap) * 2) / 3);
-    }
-}
-
-/* desktop: four, whole row fits so arrows hide */
-@media (min-width: 1280px) {
-    .card {
-        flex-basis: calc((100% - var(--edge) * 2 - var(--gap) * 3) / 4);
-    }
-}
-
-/* pinned-on-a-board tilt, only where hover exists */
-@media (hover: hover) and (min-width: 1024px) {
+@media (hover: hover) and (min-width: 600px) {
     .card[data-tilt='left'] {
         transform: rotate(-1.2deg);
     }
@@ -309,7 +283,7 @@
     position: relative;
     width: 100%;
     aspect-ratio: 3 / 4;
-    max-height: 460px;
+    max-height: 480px;
     background: var(--primary-light);
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     overflow: hidden;
@@ -344,7 +318,7 @@
     opacity: 1;
 }
 
-/* the shield sits above the iframe so swipes never get trapped */
+/* sits above the iframe so swipes never get trapped by it */
 .shield {
     position: absolute;
     inset: 0;
@@ -389,7 +363,7 @@
     }
 }
 
-/* touch devices: no overlay, tap anywhere opens the pin */
+/* touch: no overlay, tapping the pin opens it */
 @media (hover: none) {
     .hoverHint {
         display: none;
@@ -433,7 +407,6 @@
 }
 
 .saveBtn:focus-visible,
-.arrow:focus-visible,
 .followBtn:focus-visible,
 .openLink:focus-visible,
 .moreBtn:focus-visible {
@@ -483,51 +456,13 @@
     color: var(--primary-dark);
 }
 
-/* ---------- controls ---------- */
-
-.controls {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 16px;
-    padding: 0 var(--edge, 16px);
-}
-
-.controls[data-hidden='true'] {
-    display: none;
-}
-
-.arrow {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 46px;
-    height: 46px;
-    color: var(--primary);
-    background: var(--background);
-    border: 1px solid var(--border);
-    border-radius: 50%;
-    cursor: pointer;
-    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-}
-
-.arrow:hover:not(:disabled) {
-    color: var(--surface);
-    background: var(--primary);
-    border-color: var(--primary);
-    transform: scale(1.06);
-}
-
-.arrow:disabled {
-    color: var(--text-secondary);
-    opacity: 0.4;
-    cursor: not-allowed;
-}
+/* ---------- mobile swipe progress ---------- */
 
 .progress {
     position: relative;
-    width: clamp(100px, 24vw, 200px);
+    width: clamp(100px, 30vw, 160px);
     height: 6px;
+    margin: 0 auto;
     overflow: hidden;
     background: var(--border);
     border-radius: 999px;
@@ -542,7 +477,13 @@
     transition: transform 0.15s linear;
 }
 
-/* ---------- bottom CTA ---------- */
+@media (min-width: 600px) {
+    .progress {
+        display: none;
+    }
+}
+
+/* ---------- show more ---------- */
 
 .empty {
     text-align: center;
@@ -554,7 +495,7 @@
     display: flex;
     justify-content: center;
     margin-top: clamp(24px, 4vw, 40px);
-    padding: 0 16px;
+    padding: 0 var(--edge);
 }
 
 .moreBtn {
@@ -562,7 +503,7 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    padding: 14px 30px;
+    padding: 14px 32px;
     font-size: 15px;
     font-weight: 700;
     color: var(--surface);
@@ -587,18 +528,6 @@
 }
 
 /* ---------- motion ---------- */
-
-@keyframes float {
-
-    0%,
-    100% {
-        transform: translateY(0);
-    }
-
-    50% {
-        transform: translateY(-10px);
-    }
-}
 
 @keyframes stitch {
     to {
@@ -628,7 +557,6 @@
 
 @media (prefers-reduced-motion: reduce) {
 
-    .deco,
     .skeleton,
     .saveBtn[data-saved='true'] {
         animation: none;
@@ -640,9 +568,7 @@
     }
 
     .card,
-    .hoverHint,
-    .track {
+    .hoverHint {
         transition: none;
-        scroll-behavior: auto;
     }
 }

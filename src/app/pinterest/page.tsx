@@ -6,8 +6,8 @@ import Navbar from '@/components/navbar/Navbar';
 import Footer from '@/components/footer/Footer';
 import WhatsAppFloat from '@/components/whatsapp/WhatsAppFloat';
 import BreadcrumbNav from '@/components/common/BreadcrumbNav';
-import { PINTEREST_POSTS, PINTEREST_URL, PINTEREST_HANDLE } from '@/components/pinterest/PinterestPosts';
-import { PinterestPinCard } from '@/components/pinterest/PinterestGallery';
+import { PINTEREST_HANDLE, PINTEREST_URL } from '@/components/pinterest/PinterestPosts';
+import { PinterestPostGrid } from '@/components/pinterest/PinterestPostGrid';
 import styles from './PinterestPage.module.css';
 
 export const metadata: Metadata = {
@@ -53,24 +53,7 @@ export default function PinterestPage() {
             </a>
           </header>
 
-          {PINTEREST_POSTS.length > 0 ? (
-            <div className={styles.grid}>
-              {PINTEREST_POSTS.map((pin, i) => (
-                <PinterestPinCard
-                  key={`${pin.url}-${i}`}
-                  embedUrl={pin.embedUrl}
-                  url={pin.url}
-                  title={pin.title}
-                  index={i}
-                />
-              ))}
-            </div>
-          ) : (
-            <p className={styles.empty}>
-              No Pinterest pins added yet. Paste your pin URLs in{' '}
-              <code>src/components/pinterest/PinterestPosts.ts</code>.
-            </p>
-          )}
+          <PinterestPostGrid />
         </div>
       </main>
 

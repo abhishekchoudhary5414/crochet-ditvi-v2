@@ -159,8 +159,7 @@ export default async function HomePage() {
         {/* L2. Pinterest Gallery */}
         <PinterestGallery />
 
-        {/* L2. Pinterest Gallery */}
-        <PinterestGallery />
+
 
         {/* M. Blog Section */}
         <BlogSection blogs={blogs} />
