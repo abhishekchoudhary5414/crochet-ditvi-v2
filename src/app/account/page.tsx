@@ -3,7 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { clearLocalStoreOnLogout, getWishlist, syncStoreFromServer } from '@/lib/store-sync';
+import { clearLocalStoreOnLogout, getCart, getWishlist, syncStoreFromServer } from '@/lib/store-sync';
 import {
   User, Package, MapPin, Heart, LogOut, Plus, Trash2, ChevronRight, Pencil, Sparkles,
   CheckCircle2, Phone, Mail, AlertCircle, ShoppingBag, ArrowRight, Star, Send, X,
@@ -152,7 +152,23 @@ export default function AccountPage() {
   const [loading, setLoading] = useState(true);
   const [active, setActive] = useState<Tab>('overview');
   const [wishlistCount, setWishlistCount] = useState(0);
+  const [cartCount, setCartCount] = useState(0);
   const [toast, setToast] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+
+  useEffect(() => {
+    function syncCart() {
+      const items = getCart();
+      const total = items.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+      setCartCount(total);
+    }
+    syncCart();
+    window.addEventListener('storage', syncCart);
+    window.addEventListener('rehas_cart_updated', syncCart);
+    return () => {
+      window.removeEventListener('storage', syncCart);
+      window.removeEventListener('rehas_cart_updated', syncCart);
+    };
+  }, []);
 
   const [showAddressForm, setShowAddressForm] = useState(false);
   const [address, setAddress] = useState<Address>(EMPTY_ADDRESS);
@@ -393,6 +409,10 @@ export default function AccountPage() {
                     <Heart size={18} /> <span className={styles.tabLabel}>Wishlist</span>
                     <span className={styles.count}>{wishlistCount}</span>
                   </Link>
+                  <Link href="/cart" className={`${styles.tab} ${styles.wishLink}`}>
+                    <ShoppingBag size={18} /> <span className={styles.tabLabel}>Cart</span>
+                    <span className={styles.count}>{cartCount}</span>
+                  </Link>
                   <button type="button" onClick={logout} className={styles.signOut}>
                     <LogOut size={16} /> Sign out
                   </button>
@@ -430,6 +450,11 @@ export default function AccountPage() {
                         <span className={styles.tileIcon}><Heart size={22} /></span>
                         <strong>{wishlistCount}</strong>
                         <span className={styles.tileLabel}>Wishlist {wishlistCount === 1 ? 'item' : 'items'} <ChevronRight size={16} /></span>
+                      </Link>
+                      <Link href="/cart" className={styles.tile}>
+                        <span className={styles.tileIcon}><ShoppingBag size={22} /></span>
+                        <strong>{cartCount}</strong>
+                        <span className={styles.tileLabel}>Cart {cartCount === 1 ? 'item' : 'items'} <ChevronRight size={16} /></span>
                       </Link>
                     </div>
 
