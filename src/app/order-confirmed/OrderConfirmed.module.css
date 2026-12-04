@@ -1,16 +1,1099 @@
-.page { min-height: 100vh; background: var(--background); display:flex; flex-direction:column; }
-.main { flex:1; width:100%; max-width:1180px; margin:0 auto; padding:42px 24px 64px; }
-.confirmationGrid { display:grid; grid-template-columns:minmax(0,1.35fr) 340px; gap:22px; align-items:start; }
-.heroCard,.summaryCard,.timelineCard { background:var(--surface); border:1px solid var(--border); border-radius:18px; box-shadow:var(--shadow-sm); }
-.heroCard { text-align:center; padding:38px 48px 34px; overflow:hidden; }
-.iconRing { width:74px;height:74px;border-radius:50%;margin:0 auto 18px;background:linear-gradient(145deg,#edf8ef,#d8efdc);border:1px solid #b9dfc1;display:grid;place-items:center;color:var(--success); }
-.badge { display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:20px;background:var(--secondary-light);color:#7a5a1f;border:1px solid #ead4aa;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.08em; }
-.heroCard h1 { margin:12px 0 8px;font-family:var(--font-serif);font-size:34px;line-height:1.15;color:var(--primary); }.intro { max-width:610px;margin:0 auto;color:var(--text-secondary);font-size:14px;line-height:1.7; }.intro strong { color:var(--text-primary); }
-.orderMeta { margin:24px 0 0;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr; }.metaItem { min-height:72px;padding:14px 12px;display:flex;flex-direction:column;justify-content:center; }.metaItem:first-child { border-right:1px solid var(--border); }.metaItem span { color:var(--text-secondary);font-size:10px;text-transform:uppercase;letter-spacing:.08em; }.metaItem strong { margin-top:5px;font-size:14px;color:var(--text-primary); }
-.actions { display:flex;justify-content:center;gap:10px;margin-top:24px; }.primaryAction,.secondaryAction { min-height:46px;border-radius:10px;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:13px;font-weight:800; }.primaryAction { background:var(--primary);color:var(--surface);border:1px solid var(--primary); }.secondaryAction { background:var(--surface);color:var(--primary);border:1px solid var(--border); }
-.summaryCard { padding:20px; }.summaryTitle { display:flex;align-items:center;gap:9px;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border); }.summaryTitle h2 { margin:0;font-family:var(--font-serif);font-size:18px;color:var(--primary); }.summaryTitle svg { color:var(--secondary); }
-.statusBlock { padding:14px;background:var(--primary-light);border-radius:10px;margin-bottom:16px; }.statusLabel { color:var(--text-secondary);font-size:10px;text-transform:uppercase;letter-spacing:.08em; }.statusValue { display:flex;align-items:center;gap:7px;margin-top:5px;font-size:13px;font-weight:800;color:var(--primary); }.statusDot { width:8px;height:8px;border-radius:50%;background:var(--success);box-shadow:0 0 0 4px rgba(33,136,56,.10); }
-.summaryRows { display:grid;gap:10px; }.summaryRow { display:flex;justify-content:space-between;gap:12px;font-size:12px; }.summaryRow span { color:var(--text-secondary); }.summaryRow strong { text-align:right;color:var(--text-primary); }
-.timelineCard { grid-column:1/-1;margin-top:0;padding:22px 24px; }.timelineTitle { display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:14px; }.timelineTitle h2 { margin:0;font-family:var(--font-serif);font-size:18px;color:var(--primary); }.timelineTitle span { font-size:11px;color:var(--text-secondary); }.timeline { display:grid;grid-template-columns:repeat(4,1fr);padding-top:20px; }.step { position:relative;text-align:center;padding:0 8px; }.step::before { content:'';position:absolute;top:14px;left:50%;width:100%;height:2px;background:var(--border); }.step:last-child::before { display:none; }.stepIcon { position:relative;z-index:1;width:30px;height:30px;border-radius:50%;margin:0 auto 8px;background:var(--surface);border:2px solid var(--border);display:grid;place-items:center;color:var(--text-secondary); }.step:first-child .stepIcon { border-color:var(--success);background:var(--success);color:var(--surface); }.step strong { display:block;font-size:11px;color:var(--text-primary); }.step span { display:block;font-size:10px;color:var(--text-secondary);margin-top:3px; }
-@media(max-width:900px){.confirmationGrid{grid-template-columns:1fr}.summaryCard{grid-row:2}.timelineCard{grid-row:3}.heroCard{padding:32px 24px}.main{padding:28px 16px 48px}}
-@media(max-width:560px){.main{padding:14px 10px 36px}.heroCard{border-radius:14px;padding:26px 14px 20px}.iconRing{width:62px;height:62px}.heroCard h1{font-size:27px}.intro{font-size:13px}.orderMeta{grid-template-columns:1fr}.metaItem:first-child{border-right:0;border-bottom:1px solid var(--border)}.actions{flex-direction:column}.primaryAction,.secondaryAction{width:100%}.timelineCard{padding:18px 10px}.timelineTitle{align-items:flex-start}.timelineTitle span{display:none}.timeline{grid-template-columns:1fr 1fr;row-gap:18px}.step:nth-child(2)::before{display:none}.step strong{font-size:10px}.summaryCard{padding:16px}}
+/* ============================================================
+   Order confirmed page – uses ONLY colors from global.css variables
+   Animations use transform/opacity only (GPU friendly)
+   ============================================================ */
+
+.page {
+    position: relative;
+    isolation: isolate;
+    /* keeps the z-index:-1 background inside this page */
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: var(--background);
+}
+
+.main {
+    flex: 1;
+    width: 100%;
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 2.5rem 1.5rem 4rem;
+}
+
+/* ---------------- SVG background ---------------- */
+
+.bgLayer {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+    contain: layout paint style;
+}
+
+.bgPattern {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0.5;
+}
+
+.stitchA,
+.stitchB {
+    fill: none;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+}
+
+.stitchA {
+    stroke: var(--primary-light);
+}
+
+.stitchB {
+    stroke: var(--secondary-light);
+}
+
+.dotA {
+    fill: var(--secondary-light);
+}
+
+.dotB {
+    fill: var(--primary-light);
+}
+
+.threadTop {
+    position: absolute;
+    top: 5.5rem;
+    left: 0;
+    width: 100%;
+    height: clamp(100px, 15vw, 190px);
+    opacity: 0.7;
+}
+
+.threadPath {
+    fill: none;
+    stroke: var(--secondary);
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 3 12;
+    animation: threadMove 26s linear infinite;
+}
+
+.yarnTL,
+.grannyR,
+.hookL,
+.heartsBL,
+.chainBR {
+    position: absolute;
+}
+
+.yarnTL {
+    top: 5rem;
+    left: clamp(-30px, -1vw, 0px);
+    width: clamp(80px, 12vw, 170px);
+    color: var(--primary);
+    opacity: 0.22;
+    animation: floatA 10s ease-in-out infinite;
+}
+
+.yarnStroke {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.yarnFill {
+    fill: currentColor;
+    fill-opacity: 0.14;
+}
+
+.grannyR {
+    top: 40%;
+    right: clamp(-30px, -1vw, 0px);
+    width: clamp(80px, 11vw, 160px);
+    opacity: 0.4;
+    animation: spinSlow 60s linear infinite;
+}
+
+.grannyStroke {
+    fill: none;
+    stroke: var(--secondary);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.grannyFill {
+    fill: var(--secondary-light);
+}
+
+.hookL {
+    top: 52%;
+    left: -2%;
+    width: clamp(120px, 17vw, 260px);
+    opacity: 0.35;
+    transform: rotate(-18deg);
+}
+
+.hookStroke {
+    fill: none;
+    stroke: var(--secondary);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.hookGrip {
+    fill: var(--secondary-light);
+    stroke: var(--secondary);
+    stroke-width: 3;
+}
+
+.heartsBL {
+    bottom: 6%;
+    left: 3%;
+    width: clamp(90px, 12vw, 180px);
+    opacity: 0.45;
+    animation: floatB 11s ease-in-out infinite;
+}
+
+.heartA {
+    fill: var(--primary-light);
+    stroke: var(--primary);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+}
+
+.heartB {
+    fill: var(--secondary-light);
+    stroke: var(--secondary);
+    stroke-width: 2.5;
+    stroke-linejoin: round;
+}
+
+.chainBR {
+    bottom: 4%;
+    right: 2%;
+    width: clamp(130px, 18vw, 260px);
+    opacity: 0.4;
+}
+
+.chainStroke {
+    fill: none;
+    stroke: var(--secondary);
+    stroke-width: 3;
+}
+
+/* ---------------- Layout ---------------- */
+
+.confirmationGrid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 340px);
+    gap: 1.4rem;
+    align-items: start;
+}
+
+.heroCard,
+.summaryCard,
+.timelineCard,
+.careCard {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    animation: fadeUp 0.5s ease both;
+}
+
+.summaryCard {
+    animation-delay: 80ms;
+}
+
+.timelineCard {
+    animation-delay: 140ms;
+}
+
+.careCard {
+    animation-delay: 200ms;
+}
+
+/* ---------------- Hero ---------------- */
+
+.heroCard {
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: 2.4rem 3rem 2.2rem;
+    background: linear-gradient(180deg, var(--primary-light) 0%, var(--surface) 38%);
+}
+
+.celebration {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.piece {
+    position: absolute;
+    top: -1.5rem;
+    opacity: 0;
+    line-height: 1;
+    animation-name: fall;
+    animation-timing-function: ease-in;
+    animation-fill-mode: forwards;
+    animation-iteration-count: 1;
+}
+
+.bead {
+    width: 0.55em;
+    height: 0.55em;
+    background: currentColor;
+    border-radius: 50%;
+}
+
+.c0 {
+    color: var(--primary);
+}
+
+.c1 {
+    color: var(--secondary);
+}
+
+.c2 {
+    color: var(--success);
+}
+
+.c3 {
+    color: var(--info);
+}
+
+.iconRing {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 5.2rem;
+    height: 5.2rem;
+    margin: 0 auto 1.1rem;
+    background: color-mix(in srgb, var(--success) 12%, var(--surface));
+    border-radius: 50%;
+}
+
+.ringSvg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+}
+
+.ringCircle {
+    fill: none;
+    stroke: var(--success);
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-dasharray: 290;
+    stroke-dashoffset: 290;
+    animation: drawRing 0.9s ease 0.1s forwards;
+}
+
+.ringCheck {
+    font-size: 2.5rem !important;
+    color: var(--success);
+    animation: popIn 0.45s ease 0.6s both;
+}
+
+.badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.35rem 0.8rem;
+    background: var(--secondary-light);
+    color: var(--primary-dark);
+    border: 1px solid color-mix(in srgb, var(--secondary) 50%, var(--surface));
+    border-radius: 999px;
+    font-size: 0.7rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+}
+
+.badge svg {
+    font-size: 0.95rem;
+}
+
+.heroCard h1 {
+    margin: 0.8rem 0 0.6rem;
+    font-family: var(--font-serif);
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    line-height: 1.2;
+    color: var(--primary-dark);
+}
+
+.brand {
+    color: var(--primary);
+    white-space: nowrap;
+}
+
+.intro {
+    max-width: 38rem;
+    margin: 0 auto;
+    font-size: 0.92rem;
+    line-height: 1.7;
+    color: var(--text-secondary);
+}
+
+.orderMeta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    margin-top: 1.6rem;
+    border-top: 1px solid var(--border);
+}
+
+.metaItem {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 4.5rem;
+    padding: 0.85rem 0.75rem;
+}
+
+.metaItem:first-child {
+    border-right: 1px solid var(--border);
+}
+
+.metaItem>span {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+}
+
+.metaItem strong {
+    margin-top: 0.3rem;
+    font-size: 0.95rem;
+    color: var(--text-primary);
+    word-break: break-all;
+}
+
+.metaValueRow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 100%;
+}
+
+.metaValueRow strong {
+    margin-top: 0.3rem;
+}
+
+.copyBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 1.7rem;
+    height: 1.7rem;
+    margin-top: 0.3rem;
+    font-size: 0.95rem;
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, transform 0.15s;
+}
+
+.trackValue .copyBtn {
+    margin: 0 0 0 0.4rem;
+    vertical-align: middle;
+}
+
+.copyBtn:hover {
+    background: var(--primary);
+    color: var(--surface);
+}
+
+.copyBtn:active {
+    transform: scale(0.9);
+}
+
+.copied,
+.copied:hover {
+    background: var(--success);
+    color: var(--surface);
+    border-color: var(--success);
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    gap: 0.65rem;
+    margin-top: 1.5rem;
+}
+
+.primaryAction,
+.secondaryAction {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.9rem;
+    padding: 0 1.2rem;
+    border-radius: var(--radius-md);
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s, border-color 0.2s;
+}
+
+.primaryAction svg,
+.secondaryAction svg {
+    font-size: 1.1rem;
+}
+
+.primaryAction {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: var(--surface);
+    border: 1px solid var(--primary);
+    box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+.primaryAction:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+.secondaryAction {
+    background: var(--surface);
+    color: var(--primary);
+    border: 1px solid var(--border);
+}
+
+.secondaryAction:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    transform: translateY(-2px);
+}
+
+.secondaryAction:hover svg {
+    transform: translateX(3px);
+}
+
+.secondaryAction svg {
+    transition: transform 0.2s;
+}
+
+.primaryAction:focus-visible,
+.secondaryAction:focus-visible,
+.copyBtn:focus-visible {
+    outline: 3px solid var(--secondary);
+    outline-offset: 2px;
+}
+
+/* ---------------- Summary ---------------- */
+
+.summaryCard {
+    padding: 1.3rem;
+}
+
+.summaryTitle {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 1rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.summaryTitle h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    color: var(--primary);
+}
+
+.summaryTitle svg {
+    color: var(--secondary);
+}
+
+.statusBlock {
+    margin-bottom: 1rem;
+    padding: 0.85rem;
+    background: var(--primary-light);
+    border-radius: var(--radius-md);
+}
+
+.statusLabel {
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-secondary);
+}
+
+.statusValue {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.35rem;
+    font-size: 0.85rem;
+    font-weight: 800;
+    text-transform: capitalize;
+    color: var(--primary);
+}
+
+.statusDot {
+    position: relative;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--success);
+    border-radius: 50%;
+}
+
+.statusDot::after {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border: 2px solid var(--success);
+    border-radius: 50%;
+    opacity: 0;
+    animation: pulse 2s ease-out infinite;
+}
+
+.summaryRows {
+    display: grid;
+    gap: 0.7rem;
+}
+
+.summaryRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+}
+
+.summaryRow>span:first-child {
+    color: var(--text-secondary);
+}
+
+.summaryRow strong {
+    text-align: right;
+    color: var(--text-primary);
+    word-break: break-word;
+}
+
+.skel {
+    display: inline-block;
+    height: 0.85rem;
+    background: linear-gradient(90deg,
+            var(--primary-light) 25%,
+            var(--secondary-light) 50%,
+            var(--primary-light) 75%);
+    background-size: 200% 100%;
+    border-radius: 6px;
+    animation: shimmer 1.6s linear infinite;
+}
+
+.skelW1 {
+    width: 5.5rem;
+}
+
+.skelW2 {
+    width: 8rem;
+}
+
+/* ---------------- Timeline & care (shared title row) ---------------- */
+
+.timelineCard,
+.careCard {
+    grid-column: 1 / -1;
+    padding: 1.4rem 1.5rem;
+}
+
+.cardTitleRow {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.4rem 1rem;
+    padding-bottom: 0.9rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.cardTitleRow h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 1.15rem;
+    color: var(--primary);
+}
+
+.cardTitleRow span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.cardTitleRow span svg {
+    font-size: 1rem;
+    color: var(--secondary);
+}
+
+/* ---------------- Timeline ---------------- */
+
+.timeline {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: 0;
+    padding: 1.4rem 0 0;
+    list-style: none;
+}
+
+.step {
+    position: relative;
+    padding: 0 0.5rem;
+    text-align: center;
+}
+
+.step::before {
+    content: '';
+    position: absolute;
+    top: 1rem;
+    left: 50%;
+    width: 100%;
+    height: 2px;
+    background: var(--border);
+}
+
+.step:last-child::before {
+    display: none;
+}
+
+.stepIcon {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    margin: 0 auto 0.55rem;
+    font-size: 1rem;
+    background: var(--surface);
+    color: var(--text-secondary);
+    border: 2px solid var(--border);
+    border-radius: 50%;
+    transition: background 0.3s, border-color 0.3s, color 0.3s;
+}
+
+.stepText strong {
+    display: block;
+    font-size: 0.78rem;
+    color: var(--text-primary);
+}
+
+.stepText span {
+    display: block;
+    margin-top: 0.2rem;
+    font-size: 0.7rem;
+    color: var(--text-secondary);
+}
+
+.stepDone::before {
+    background: var(--success);
+}
+
+.stepDone .stepIcon {
+    background: var(--success);
+    border-color: var(--success);
+    color: var(--surface);
+}
+
+.stepCurrent .stepIcon {
+    background: var(--primary-light);
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.stepCurrent .stepIcon::after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border: 2px solid var(--primary);
+    border-radius: 50%;
+    opacity: 0;
+    animation: pulse 1.8s ease-out infinite;
+}
+
+.stepCurrent .stepText strong {
+    color: var(--primary);
+}
+
+/* ---------------- Care tips ---------------- */
+
+.careGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+    padding: 1.2rem 0 0;
+    list-style: none;
+}
+
+.careItem {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.9rem;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+}
+
+.careItem:hover {
+    transform: translateY(-3px);
+    border-color: var(--secondary);
+    box-shadow: var(--shadow-sm);
+}
+
+.careIcon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.3rem;
+    height: 2.3rem;
+    font-size: 1.25rem;
+    background: var(--secondary-light);
+    color: var(--primary);
+    border-radius: 50%;
+}
+
+.careItem strong {
+    display: block;
+    font-size: 0.85rem;
+    color: var(--text-primary);
+}
+
+.careItem p {
+    margin: 0.25rem 0 0;
+    font-size: 0.78rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+
+/* ---------------- Keyframes ---------------- */
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes popIn {
+    0% {
+        transform: scale(0.3);
+        opacity: 0;
+    }
+
+    70% {
+        transform: scale(1.15);
+        opacity: 1;
+    }
+
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+@keyframes drawRing {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+@keyframes fall {
+    0% {
+        opacity: 0;
+        transform: translateY(0) rotate(0deg);
+    }
+
+    12% {
+        opacity: 0.9;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(18rem) rotate(300deg);
+    }
+}
+
+@keyframes pulse {
+    0% {
+        transform: scale(0.8);
+        opacity: 0.7;
+    }
+
+    100% {
+        transform: scale(1.5);
+        opacity: 0;
+    }
+}
+
+@keyframes floatA {
+
+    0%,
+    100% {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(-12px) rotate(6deg);
+    }
+}
+
+@keyframes floatB {
+
+    0%,
+    100% {
+        transform: translateY(0) rotate(0deg);
+    }
+
+    50% {
+        transform: translateY(10px) rotate(-5deg);
+    }
+}
+
+@keyframes spinSlow {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes threadMove {
+    to {
+        stroke-dashoffset: -300;
+    }
+}
+
+@keyframes shimmer {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* ---------------- Responsive ---------------- */
+
+/* Large desktop */
+@media (min-width: 1400px) {
+    .main {
+        max-width: 1260px;
+    }
+
+    .confirmationGrid {
+        gap: 1.75rem;
+    }
+}
+
+/* Laptop / tablet landscape */
+@media (max-width: 1024px) {
+    .heroCard {
+        padding: 2.2rem 2rem 2rem;
+    }
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+    .main {
+        padding: 1.75rem 1rem 3rem;
+    }
+
+    .confirmationGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .heroCard {
+        padding: 2rem 1.5rem;
+    }
+
+    .careGrid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .hookL {
+        display: none;
+    }
+}
+
+/* Mobile */
+@media (max-width: 560px) {
+    .main {
+        padding: 0.9rem 0.65rem 2.5rem;
+    }
+
+    .confirmationGrid {
+        gap: 1rem;
+    }
+
+    .heroCard {
+        padding: 1.6rem 0.9rem 1.3rem;
+        border-radius: var(--radius-md);
+    }
+
+    .iconRing {
+        width: 4.4rem;
+        height: 4.4rem;
+    }
+
+    .ringCheck {
+        font-size: 2.1rem !important;
+    }
+
+    .intro {
+        font-size: 0.85rem;
+    }
+
+    .orderMeta {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .metaItem:first-child {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .actions {
+        flex-direction: column;
+    }
+
+    .primaryAction,
+    .secondaryAction {
+        width: 100%;
+    }
+
+    .summaryCard {
+        padding: 1.1rem;
+    }
+
+    .timelineCard,
+    .careCard {
+        padding: 1.1rem 0.9rem;
+    }
+
+    .cardTitleRow>span {
+        display: none;
+    }
+
+    /* Vertical timeline on phones */
+    .timeline {
+        grid-template-columns: minmax(0, 1fr);
+        padding-top: 1.1rem;
+    }
+
+    .step {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 0 0 1.1rem;
+        text-align: left;
+    }
+
+    .step:last-child {
+        padding-bottom: 0;
+    }
+
+    .step::before {
+        top: 2rem;
+        bottom: 0;
+        left: calc(1rem - 1px);
+        width: 2px;
+        height: auto;
+    }
+
+    .stepIcon {
+        flex-shrink: 0;
+        margin: 0;
+    }
+
+    /* Lighter background on small screens */
+    .bgPattern {
+        opacity: 0.3;
+    }
+
+    .heartsBL,
+    .chainBR {
+        opacity: 0.25;
+    }
+
+    .grannyR {
+        animation: none;
+    }
+
+    .yarnTL {
+        animation: none;
+    }
+}
+
+/* Touch devices: no hover lift */
+@media (hover: none) {
+
+    .careItem:hover,
+    .primaryAction:hover,
+    .secondaryAction:hover {
+        transform: none;
+    }
+}
+
+/* Respect reduced-motion preference */
+@media (prefers-reduced-motion: reduce) {
+
+    .heroCard,
+    .summaryCard,
+    .timelineCard,
+    .careCard,
+    .threadPath,
+    .yarnTL,
+    .grannyR,
+    .heartsBL,
+    .statusDot::after,
+    .stepCurrent .stepIcon::after,
+    .skel {
+        animation: none !important;
+    }
+
+    .celebration {
+        display: none;
+    }
+
+    .ringCircle {
+        animation: none;
+        stroke-dashoffset: 0;
+    }
+
+    .ringCheck {
+        animation: none;
+    }
+
+    .careItem,
+    .primaryAction,
+    .secondaryAction {
+        transition: none !important;
+    }
+}

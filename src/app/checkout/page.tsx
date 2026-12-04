@@ -1,18 +1,24 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { Suspense, memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ShieldOutlinedIcon from '@mui/icons-material/ShieldOutlined';
 import CheckCircleOutlinedIcon from '@mui/icons-material/CheckCircleOutlined';
+import CheckIcon from '@mui/icons-material/Check';
 import CreditCardIcon from '@mui/icons-material/CreditCard';
 import ErrorOutlinedIcon from '@mui/icons-material/ErrorOutlined';
+import CloseIcon from '@mui/icons-material/Close';
+import AddIcon from '@mui/icons-material/Add';
 import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import ShoppingBagIcon from '@mui/icons-material/ShoppingBag';
 import SaveOutlinedIcon from '@mui/icons-material/SaveOutlined';
+import PhoneIphoneIcon from '@mui/icons-material/PhoneIphone';
+import LocalOfferOutlinedIcon from '@mui/icons-material/LocalOfferOutlined';
+import LocalShippingOutlinedIcon from '@mui/icons-material/LocalShippingOutlined';
 import AnnouncementBar from '@/components/announcement-bar/AnnouncementBar';
 import Navbar from '@/components/navbar/Navbar';
 import Footer from '@/components/footer/Footer';
@@ -28,6 +34,7 @@ import {
 import { clearCart } from '@/lib/store-sync';
 import styles from './CheckoutPage.module.css';
 
+/* ---------- Types ---------- */
 interface CheckoutItem {
   productId?: string;
   id?: string;
@@ -43,6 +50,316 @@ interface CheckoutItem {
   ritual?: boolean;
 }
 
+interface UserInfo {
+  id?: string;
+  name?: string;
+  email?: string;
+  phone?: string;
+}
+
+interface Address {
+  id: string;
+  fullName?: string;
+  phone?: string;
+  flatBuilding?: string;
+  streetArea?: string;
+  landmark?: string;
+  city?: string;
+  state?: string;
+  pinCode?: string;
+  isDefault?: boolean;
+}
+
+interface FormState {
+  name: string;
+  email: string;
+  phone: string;
+  flatBuilding: string;
+  streetArea: string;
+  landmark: string;
+  city: string;
+  state: string;
+  pinCode: string;
+}
+
+type FieldKey = keyof FormState;
+
+/* ---------- Constants & pure helpers (created once, outside the component) ---------- */
+const DEFAULT_STATE: string = INDIAN_STATES_AND_UTS[8];
+const FALLBACK_IMAGE = '/images/rehas-logo.png';
+const DEFAULT_WRIST = 'Free Size (Elastic)';
+
+const EMPTY_ADDRESS = {
+  flatBuilding: '',
+  streetArea: '',
+  landmark: '',
+  city: '',
+  state: DEFAULT_STATE,
+  pinCode: '',
+};
+
+const INITIAL_FORM: FormState = { name: '', email: '', phone: '', ...EMPTY_ADDRESS };
+
+function getItemUnitPrice(it: CheckoutItem): number {
+  return Number(it.unitPrice ?? it.price ?? 0);
+}
+
+function getItemId(it: CheckoutItem): string {
+  return it.productId || it.id || '';
+}
+
+function getQty(it: CheckoutItem): number {
+  return Number(it.quantity) || 1;
+}
+
+type RazorpayCtor = new (options: Record<string, unknown>) => {
+  on: (event: string, cb: (payload: any) => void) => void;
+  open: () => void;
+};
+
+/* ---------- Static decorative background (renders once) ---------- */
+const BackgroundArt = memo(function BackgroundArt() {
+  return (
+    <div className={styles.bgLayer} aria-hidden="true">
+      <svg className={styles.bgPattern} xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <pattern id="co-stitch" width="48" height="48" patternUnits="userSpaceOnUse">
+            <path d="M10 10 l6 6 m0 -6 l-6 6" className={styles.stitchA} />
+            <path d="M32 32 l6 6 m0 -6 l-6 6" className={styles.stitchB} />
+            <circle cx="36" cy="12" r="1.5" className={styles.dotA} />
+            <circle cx="12" cy="36" r="1.5" className={styles.dotB} />
+          </pattern>
+        </defs>
+        <rect width="100%" height="100%" fill="url(#co-stitch)" />
+      </svg>
+
+      <svg
+        className={styles.threadTop}
+        viewBox="0 0 1440 200"
+        preserveAspectRatio="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          className={styles.threadPath}
+          d="M0 120 C 200 20, 360 190, 560 100 S 900 20, 1080 110 S 1320 190, 1440 90"
+        />
+      </svg>
+
+      {/* Yarn ball */}
+      <svg className={styles.yarnTL} viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <g className={styles.yarnStroke}>
+          <circle cx="58" cy="58" r="44" className={styles.yarnFill} />
+          <path d="M18 46 Q58 76 98 44" />
+          <path d="M16 62 Q58 92 100 60" />
+          <path d="M26 28 Q64 52 92 30" />
+          <path d="M34 90 Q54 62 80 92" />
+          <path d="M92 86 C112 98, 108 116, 82 112" />
+        </g>
+      </svg>
+
+      {/* Gift box (your order) */}
+      <svg className={styles.giftR} viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <g className={styles.giftStroke}>
+          <rect x="18" y="52" width="84" height="56" rx="6" className={styles.giftFill} />
+          <rect x="12" y="36" width="96" height="20" rx="5" className={styles.giftFill} />
+          <path d="M60 36 V108" />
+          <path d="M60 36 C40 36, 28 14, 44 12 C56 11, 60 28, 60 36 Z" />
+          <path d="M60 36 C80 36, 92 14, 76 12 C64 11, 60 28, 60 36 Z" />
+        </g>
+      </svg>
+
+      {/* Hearts */}
+      <svg className={styles.heartsBL} viewBox="0 0 160 130" xmlns="http://www.w3.org/2000/svg">
+        <path
+          className={styles.heartA}
+          d="M56 60 C56 42 28 40 28 62 C28 80 56 96 56 104 C56 96 84 80 84 62 C84 40 56 42 56 60 Z"
+        />
+        <path
+          className={styles.heartB}
+          d="M118 32 C118 22 100 21 100 34 C100 45 118 54 118 60 C118 54 136 45 136 34 C136 21 118 22 118 32 Z"
+        />
+      </svg>
+
+      {/* Chain stitches */}
+      <svg className={styles.chainBR} viewBox="0 0 240 70" xmlns="http://www.w3.org/2000/svg">
+        <g className={styles.chainStroke}>
+          <ellipse cx="34" cy="35" rx="26" ry="14" />
+          <ellipse cx="78" cy="35" rx="26" ry="14" />
+          <ellipse cx="122" cy="35" rx="26" ry="14" />
+          <ellipse cx="166" cy="35" rx="26" ry="14" />
+          <ellipse cx="210" cy="35" rx="26" ry="14" />
+        </g>
+      </svg>
+    </div>
+  );
+});
+
+/* ---------- Loading skeleton ---------- */
+const CheckoutSkeleton = memo(function CheckoutSkeleton() {
+  return (
+    <div className={styles.grid} aria-busy="true" aria-label="Loading checkout">
+      <div className={styles.leftCol}>
+        {[0, 1, 2].map((k) => (
+          <div key={k} className={styles.card}>
+            <div className={styles.skelRow}>
+              <div className={`${styles.skel} ${styles.skelCircle}`} />
+              <div className={`${styles.skel} ${styles.skelTitle}`} />
+            </div>
+            <div className={`${styles.skel} ${styles.skelInput}`} />
+            {k === 1 && <div className={`${styles.skel} ${styles.skelInput}`} />}
+          </div>
+        ))}
+      </div>
+      <aside className={styles.summaryCard}>
+        <div className={`${styles.skel} ${styles.skelTitle}`} />
+        <div className={styles.skelRow}>
+          <div className={`${styles.skel} ${styles.skelThumb}`} />
+          <div className={styles.skelCol}>
+            <div className={`${styles.skel} ${styles.skelLine}`} />
+            <div className={`${styles.skel} ${styles.skelLine} ${styles.skelShort}`} />
+          </div>
+        </div>
+        <div className={`${styles.skel} ${styles.skelLine}`} />
+        <div className={`${styles.skel} ${styles.skelLine}`} />
+        <div className={`${styles.skel} ${styles.skelInput}`} />
+      </aside>
+    </div>
+  );
+});
+
+/* ---------- Small memoized building blocks ---------- */
+function StepBadge({ n, done }: { n: number; done: boolean }) {
+  return (
+    <span className={`${styles.stepNum} ${done ? styles.stepDone : ''}`}>
+      {done ? <CheckIcon fontSize="inherit" /> : n}
+    </span>
+  );
+}
+
+interface FieldProps {
+  id: FieldKey;
+  label: string;
+  value: string;
+  onChange: (key: FieldKey, value: string) => void;
+  type?: string;
+  required?: boolean;
+  placeholder?: string;
+  maxLength?: number;
+  numeric?: boolean;
+  invalid?: boolean;
+  hint?: string;
+  autoComplete?: string;
+}
+
+const Field = memo(function Field({
+  id,
+  label,
+  value,
+  onChange,
+  type = 'text',
+  required,
+  placeholder,
+  maxLength,
+  numeric,
+  invalid,
+  hint,
+  autoComplete,
+}: FieldProps) {
+  return (
+    <div className={styles.field}>
+      <label htmlFor={`co-${id}`} className={styles.label}>
+        {label}
+      </label>
+      <input
+        id={`co-${id}`}
+        name={id}
+        type={type}
+        required={required}
+        placeholder={placeholder}
+        maxLength={maxLength}
+        inputMode={numeric ? 'numeric' : undefined}
+        autoComplete={autoComplete}
+        value={value}
+        onChange={(e) => onChange(id, numeric ? e.target.value.replace(/\D/g, '') : e.target.value)}
+        className={`${styles.input} ${invalid ? styles.inputInvalid : ''}`}
+        aria-invalid={invalid || undefined}
+      />
+      {invalid && hint && <span className={styles.fieldError}>{hint}</span>}
+    </div>
+  );
+});
+
+const AddressCard = memo(function AddressCard({
+  address,
+  selected,
+  onSelect,
+}: {
+  address: Address;
+  selected: boolean;
+  onSelect: (id: string) => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(address.id)}
+      className={`${styles.addrCard} ${selected ? styles.addrSelected : ''}`}
+      aria-pressed={selected}
+    >
+      <span className={styles.addrTop}>
+        <strong className={styles.addrName}>
+          {address.fullName}
+          {address.isDefault && <span className={styles.defaultTag}>Default</span>}
+        </strong>
+        {selected && (
+          <span className={styles.selectedChip}>
+            <CheckIcon fontSize="inherit" /> Selected
+          </span>
+        )}
+      </span>
+      <span className={styles.addrBody}>
+        {address.flatBuilding}, {address.streetArea}
+        {address.landmark ? `, Near ${address.landmark}` : ''}
+        <br />
+        {address.city}, {address.state} — <strong>{address.pinCode}</strong>
+      </span>
+      <span className={styles.addrPhone}>
+        <PhoneIphoneIcon fontSize="inherit" /> +91 {address.phone}
+      </span>
+    </button>
+  );
+});
+
+const OrderItemRow = memo(function OrderItemRow({ item }: { item: CheckoutItem }) {
+  return (
+    <div className={styles.summaryItem}>
+      <img
+        src={item.image || FALLBACK_IMAGE}
+        alt={item.name}
+        className={styles.itemImg}
+        width={60}
+        height={60}
+        loading="lazy"
+        decoding="async"
+        onError={(e) => {
+          const t = e.currentTarget;
+          if (!t.src.endsWith(FALLBACK_IMAGE)) t.src = FALLBACK_IMAGE;
+        }}
+      />
+      <div className={styles.itemMeta}>
+        <div className={styles.itemName}>{item.name}</div>
+        <div className={styles.itemDetails}>
+          Qty: {item.quantity || 1}
+          {item.wristSize ? ` · ${item.wristSize}` : ''}
+          {item.tier ? ` · ${item.tier.toUpperCase()}` : ''}
+          {item.ritual ? ' · Energized' : ''}
+        </div>
+      </div>
+      <div className={styles.itemPrice}>{formatINR(getItemUnitPrice(item) * getQty(item))}</div>
+    </div>
+  );
+});
+
+/* ---------- Main content ---------- */
 function CheckoutContent() {
   const router = useRouter();
 
@@ -50,8 +367,8 @@ function CheckoutContent() {
   const [source, setSource] = useState<'cart' | 'buy_now'>('buy_now');
   const [loaded, setLoaded] = useState(false);
 
-  // Auth & Discount Popup
-  const [user, setUser] = useState<any>(null);
+  // Auth & discount popup
+  const [user, setUser] = useState<UserInfo | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [couponOffer, setCouponOffer] = useState<{ code: string; discountPct: number } | null>(null);
 
@@ -70,19 +387,11 @@ function CheckoutContent() {
   const [appliedCode, setAppliedCode] = useState<string | null>(null);
   const [couponMsg, setCouponMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
-  // Address & Customer Info
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [phone, setPhone] = useState('');
-  const [flatBuilding, setFlatBuilding] = useState('');
-  const [streetArea, setStreetArea] = useState('');
-  const [landmark, setLandmark] = useState('');
-  const [city, setCity] = useState('');
-  const [state, setState] = useState<string>(INDIAN_STATES_AND_UTS[8]);
-  const [pinCode, setPinCode] = useState('');
+  // Customer + address (single object: one state, one update path)
+  const [form, setForm] = useState<FormState>(INITIAL_FORM);
 
   // Saved addresses
-  const [savedAddresses, setSavedAddresses] = useState<any[]>([]);
+  const [savedAddresses, setSavedAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string>('');
   const [isAddingNewAddress, setIsAddingNewAddress] = useState(false);
   const [saveToAccountProfile, setSaveToAccountProfile] = useState(true);
@@ -94,32 +403,73 @@ function CheckoutContent() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const bannerRef = useRef<HTMLDivElement>(null);
+  const savedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const setField = useCallback((key: FieldKey, value: string) => {
+    setForm((prev) => (prev[key] === value ? prev : { ...prev, [key]: value }));
+  }, []);
+
+  const patchForm = useCallback((patch: Partial<FormState>) => {
+    setForm((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const applyAddressToForm = useCallback(
+    (a: Address) => {
+      patchForm({
+        flatBuilding: a.flatBuilding || '',
+        streetArea: a.streetArea || '',
+        landmark: a.landmark || '',
+        city: a.city || '',
+        state: a.state || DEFAULT_STATE,
+        pinCode: a.pinCode || '',
+      });
+    },
+    [patchForm]
+  );
+
+  // Bring errors into view (the banner sits at the top, the pay button at the bottom)
   useEffect(() => {
+    if (errorMsg) bannerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [errorMsg]);
+
+  useEffect(() => {
+    return () => {
+      if (savedTimer.current) clearTimeout(savedTimer.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    const controller = new AbortController();
+    const { signal } = controller;
+
     async function initCheckout() {
       // 1. Clean legacy query URL if someone navigated with ?productId=...
-      if (typeof window !== 'undefined' && window.location.search) {
+      if (window.location.search) {
         const params = new URLSearchParams(window.location.search);
         const qProductId = params.get('productId');
         const qQty = parseInt(params.get('quantity') || '1', 10) || 1;
-        const qWrist = params.get('wristSize') || 'Free Size (Elastic)';
+        const qWrist = params.get('wristSize') || DEFAULT_WRIST;
         const qTier = params.get('tier') || 'root';
         const qRitual = params.get('ritual') === '1';
         const qPin = params.get('pinCode') || '';
 
-        if (qPin) setPinCode(qPin);
+        if (qPin) patchForm({ pinCode: qPin });
 
         if (qProductId) {
           try {
-            const res = await fetch(`/api/admin/products/${qProductId}`);
+            const res = await fetch(`/api/admin/products/${qProductId}`, { signal });
             const data = await res.json();
+            if (cancelled) return;
             if (data.product) {
               const p = data.product;
               const tierBase =
                 qTier === 'divine' && p.divinePrice
                   ? p.divinePrice
                   : qTier === 'aura' && p.auraPrice
-                  ? p.auraPrice
-                  : p.rootPrice || p.price;
+                    ? p.auraPrice
+                    : p.rootPrice || p.price;
               const ritualAdd = qRitual ? p.energyRitualPrice ?? 150 : 0;
               const legacyItem: CheckoutItem = {
                 productId: p.id,
@@ -154,7 +504,7 @@ function CheckoutContent() {
             if (Array.isArray(parsed.items) && parsed.items.length > 0) {
               setItems(parsed.items);
               setSource(parsed.source === 'cart' ? 'cart' : 'buy_now');
-              if (parsed.pinCode) setPinCode(parsed.pinCode);
+              if (parsed.pinCode) patchForm({ pinCode: parsed.pinCode });
             }
           } else {
             const cartRaw = JSON.parse(localStorage.getItem('rehas_cart') || '[]');
@@ -168,13 +518,14 @@ function CheckoutContent() {
         }
       }
 
+      if (cancelled) return;
       setLoaded(true);
 
-      // 2. Fetch shipping settings & active admin coupon offer
-      fetch('/api/admin/settings/shipping')
+      // 2. Shipping settings & active coupon offer (run in parallel with the auth check)
+      fetch('/api/admin/settings/shipping', { signal })
         .then((r) => r.json())
         .then((d) => {
-          if (d.config) {
+          if (!cancelled && d.config) {
             setShippingConfig({
               freeShippingThreshold: d.config.freeShippingThreshold ?? 999,
               flatRate: d.config.flatRate ?? 79,
@@ -183,41 +534,44 @@ function CheckoutContent() {
             });
           }
         })
-        .catch(() => {});
+        .catch(() => { });
 
-      fetch('/api/coupons/validate')
+      fetch('/api/coupons/validate', { signal })
         .then((r) => r.json())
         .then((d) => {
-          if (d.offer) setCouponOffer(d.offer);
+          if (!cancelled && d.offer) setCouponOffer(d.offer);
         })
-        .catch(() => {});
+        .catch(() => { });
 
       // 3. Check user login status
       try {
-        const meRes = await fetch('/api/auth/me');
+        const meRes = await fetch('/api/auth/me', { signal });
         const meData = await meRes.json();
+        if (cancelled) return;
+
         if (meData.user) {
           setUser(meData.user);
-          setName(meData.user.name || '');
-          setEmail(meData.user.email || '');
-          setPhone(meData.user.phone || '');
+          patchForm({
+            name: meData.user.name || '',
+            email: meData.user.email || '',
+            phone: meData.user.phone || '',
+          });
 
-          const accountRes = await fetch('/api/account');
+          const accountRes = await fetch('/api/account', { signal });
           const accountData = await accountRes.json();
+          if (cancelled) return;
+
           if (accountRes.ok && Array.isArray(accountData.user?.addresses)) {
-            const addresses = accountData.user.addresses;
+            const addresses: Address[] = accountData.user.addresses;
             setSavedAddresses(addresses);
-            const defaultAddress = addresses.find((item: any) => item.isDefault) || addresses[0];
+            const defaultAddress = addresses.find((item) => item.isDefault) || addresses[0];
             if (defaultAddress) {
               setSelectedAddressId(defaultAddress.id);
-              setName(defaultAddress.fullName || meData.user.name || '');
-              setPhone(defaultAddress.phone || meData.user.phone || '');
-              setFlatBuilding(defaultAddress.flatBuilding || '');
-              setStreetArea(defaultAddress.streetArea || '');
-              setLandmark(defaultAddress.landmark || '');
-              setCity(defaultAddress.city || '');
-              setState(defaultAddress.state || INDIAN_STATES_AND_UTS[8]);
-              setPinCode(defaultAddress.pinCode || '');
+              patchForm({
+                name: defaultAddress.fullName || meData.user.name || '',
+                phone: defaultAddress.phone || meData.user.phone || '',
+              });
+              applyAddressToForm(defaultAddress);
             }
           }
         } else {
@@ -226,25 +580,26 @@ function CheckoutContent() {
           return;
         }
       } catch {
-        router.push('/login?redirect=/checkout');
+        if (!cancelled) router.push('/login?redirect=/checkout');
         return;
       } finally {
-        setAuthChecked(true);
+        if (!cancelled) setAuthChecked(true);
       }
     }
 
-    initCheckout();
+    void initCheckout();
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function getItemUnitPrice(it: any): number {
-    return Number(it.unitPrice ?? it.price ?? 0);
-  }
-
-  function getItemId(it: any): string {
-    return it.productId || it.id || '';
-  }
-
-  const rawSubtotal = items.reduce((sum, it) => sum + getItemUnitPrice(it) * (Number(it.quantity) || 1), 0);
+  const rawSubtotal = useMemo(
+    () => items.reduce((sum, it) => sum + getItemUnitPrice(it) * getQty(it), 0),
+    [items]
+  );
 
   async function validateAndApplyCoupon(codeToApply: string) {
     const clean = codeToApply.trim().toUpperCase();
@@ -286,13 +641,30 @@ function CheckoutContent() {
   }, [loaded, rawSubtotal]);
 
   const subtotalAfterDiscount = Math.max(0, rawSubtotal - discount);
-  const calc = calculateShippingAndTax({
-    subtotal: subtotalAfterDiscount,
-    paymentMethod,
-    flatRate: shippingConfig.flatRate,
-    freeShippingThreshold: shippingConfig.freeShippingThreshold,
-    codFee: shippingConfig.codFee,
-  });
+  const calc = useMemo(
+    () =>
+      calculateShippingAndTax({
+        subtotal: subtotalAfterDiscount,
+        paymentMethod,
+        flatRate: shippingConfig.flatRate,
+        freeShippingThreshold: shippingConfig.freeShippingThreshold,
+        codFee: shippingConfig.codFee,
+      }),
+    [subtotalAfterDiscount, shippingConfig, paymentMethod]
+  );
+
+  // Live validity (drives the step checkmarks and inline hints)
+  const phoneInvalid = form.phone.length === 10 && !isValidIndianMobile(form.phone);
+  const pinInvalid = form.pinCode.length === 6 && !isValidIndianPinCode(form.pinCode);
+  const contactOk = Boolean(form.name && form.email && isValidIndianMobile(form.phone));
+  const addressOk = Boolean(
+    form.flatBuilding &&
+    form.streetArea &&
+    form.city &&
+    form.state &&
+    isValidIndianPinCode(form.pinCode)
+  );
+  const showAddressForm = !selectedAddressId || isAddingNewAddress || savedAddresses.length === 0;
 
   function clearAfterOrder() {
     try {
@@ -320,6 +692,8 @@ function CheckoutContent() {
       return;
     }
 
+    const { name, email, phone, flatBuilding, streetArea, landmark, city, state, pinCode } = form;
+
     if (!name || !email || !phone) {
       setErrorMsg('Please provide full name, email, and Indian mobile number.');
       return;
@@ -345,25 +719,21 @@ function CheckoutContent() {
     try {
       // If user opted to save this newly entered address to profile, save it in background
       if (user && saveToAccountProfile && (!selectedAddressId || isAddingNewAddress)) {
-        try {
-          fetch('/api/account/addresses', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              fullName: name,
-              phone,
-              flatBuilding,
-              streetArea,
-              landmark,
-              city,
-              state,
-              pinCode,
-              isDefault: savedAddresses.length === 0,
-            }),
-          }).catch(() => {});
-        } catch {
-          // Non-blocking
-        }
+        fetch('/api/account/addresses', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fullName: name,
+            phone,
+            flatBuilding,
+            streetArea,
+            landmark,
+            city,
+            state,
+            pinCode,
+            isDefault: savedAddresses.length === 0,
+          }),
+        }).catch(() => { });
       }
 
       const res = await fetch('/api/orders/create', {
@@ -383,8 +753,8 @@ function CheckoutContent() {
           couponCode: couponApplied ? appliedCode : null,
           items: items.map((it) => ({
             productId: getItemId(it),
-            quantity: Number(it.quantity) || 1,
-            wristSize: it.wristSize || 'Free Size (Elastic)',
+            quantity: getQty(it),
+            wristSize: it.wristSize || DEFAULT_WRIST,
             tier: it.tier || 'root',
             ritual: Boolean(it.ritual),
           })),
@@ -400,25 +770,30 @@ function CheckoutContent() {
 
       if (paymentMethod === 'RAZORPAY') {
         const razorpayKey = data.razorpay?.key || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+        const RazorpayCtorRef = (window as unknown as { Razorpay?: RazorpayCtor }).Razorpay;
 
         if (
-          typeof window !== 'undefined' &&
-          (window as any).Razorpay &&
+          RazorpayCtorRef &&
           razorpayKey &&
           data.razorpay?.orderId &&
           !data.razorpay.orderId.startsWith('order_sim_')
         ) {
+          // Razorpay needs a real color value (it cannot resolve CSS variables)
+          const themeColor =
+            getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() ||
+            '#A65D45';
+
           const options = {
             key: razorpayKey,
             amount: data.razorpay.amount,
             currency: 'INR',
             name: 'Ditvi Crochet',
             description: data.razorpay.description || 'Sacred Energy Bracelets',
-            image: '/images/rehas-logo.png',
+            image: FALLBACK_IMAGE,
             order_id: data.razorpay.orderId,
             prefill: { name, email, contact: phone },
             notes: { orderId: order.id, orderNumber: order.orderNumber },
-            theme: { color: 'var(--primary)' },
+            theme: { color: themeColor },
             handler: async function (response: any) {
               try {
                 const verifyRes = await fetch('/api/orders/verify-payment', {
@@ -459,7 +834,7 @@ function CheckoutContent() {
             },
           };
 
-          const rzpInstance = new (window as any).Razorpay(options);
+          const rzpInstance = new RazorpayCtorRef(options);
           rzpInstance.on('payment.failed', function (failResp: any) {
             setErrorMsg(failResp.error?.description || 'Payment failed. Please try again.');
             setIsSubmitting(false);
@@ -493,35 +868,31 @@ function CheckoutContent() {
     }
   }
 
-  function selectSavedAddress(addressId: string) {
-    const selected = savedAddresses.find((item) => item.id === addressId);
-    if (!selected) return;
-    setSelectedAddressId(addressId);
-    setIsAddingNewAddress(false);
-    setName(selected.fullName || name);
-    setPhone(selected.phone || phone);
-    setFlatBuilding(selected.flatBuilding || '');
-    setStreetArea(selected.streetArea || '');
-    setLandmark(selected.landmark || '');
-    setCity(selected.city || '');
-    setState(selected.state || INDIAN_STATES_AND_UTS[8]);
-    setPinCode(selected.pinCode || '');
-  }
+  // Stable so memoized AddressCards don't re-render while typing
+  const selectSavedAddress = useCallback(
+    (addressId: string) => {
+      const selected = savedAddresses.find((item) => item.id === addressId);
+      if (!selected) return;
+      setSelectedAddressId(addressId);
+      setIsAddingNewAddress(false);
+      if (selected.fullName) patchForm({ name: selected.fullName });
+      if (selected.phone) patchForm({ phone: selected.phone });
+      applyAddressToForm(selected);
+    },
+    [savedAddresses, patchForm, applyAddressToForm]
+  );
 
   function handleAddNewAddress() {
     setSelectedAddressId('');
     setIsAddingNewAddress(true);
     setAddressSavedSuccess(false);
-    setFlatBuilding('');
-    setStreetArea('');
-    setLandmark('');
-    setCity('');
-    setState(INDIAN_STATES_AND_UTS[8]);
-    setPinCode('');
+    patchForm(EMPTY_ADDRESS);
   }
 
   async function handleSaveAddressDirectly() {
     setErrorMsg(null);
+    const { name, phone, flatBuilding, streetArea, landmark, city, state, pinCode } = form;
+
     if (!name || !phone) {
       setErrorMsg('Please enter your full name and 10-digit mobile number.');
       return;
@@ -561,12 +932,13 @@ function CheckoutContent() {
         throw new Error(data.error || 'Failed to save address to profile');
       }
 
-      const newAddress = data.address;
+      const newAddress: Address = data.address;
       setSavedAddresses((prev) => [newAddress, ...prev.filter((a) => a.id !== newAddress.id)]);
       setSelectedAddressId(newAddress.id);
       setIsAddingNewAddress(false);
       setAddressSavedSuccess(true);
-      setTimeout(() => setAddressSavedSuccess(false), 4000);
+      if (savedTimer.current) clearTimeout(savedTimer.current);
+      savedTimer.current = setTimeout(() => setAddressSavedSuccess(false), 4000);
     } catch (err: any) {
       setErrorMsg(err.message || 'Could not save address to your account profile.');
     } finally {
@@ -574,104 +946,79 @@ function CheckoutContent() {
     }
   }
 
+  const ready = loaded && authChecked;
+
   return (
     <div className={styles.pageWrap}>
+      <BackgroundArt />
+
       <AnnouncementBar />
       <Navbar />
 
       <main className={styles.main}>
         <div className={styles.topBar}>
           <Link href="/cart" className={styles.backLink}>
-            <ArrowBackIcon style={{ fontSize: 18 }} />
+            <ArrowBackIcon fontSize="inherit" />
             <span>Back to Cart</span>
           </Link>
           <span className={styles.secureBadge}>
-            <ShieldOutlinedIcon style={{ fontSize: 16 }} />
+            <ShieldOutlinedIcon fontSize="inherit" />
             <span>100% Encrypted Checkout</span>
           </span>
         </div>
 
-        <h1 className={styles.pageTitle}>Sacred Express Checkout</h1>
-        <p className={styles.pageSub}>
-          Complete your order with Mantra-energized dispatch across India.
-        </p>
-
-        {!loaded || !authChecked ? (
-          <div className={styles.grid}>
-            {/* Left Column Skeleton */}
-            <div className={styles.leftCol}>
-              {/* Step 1 Skeleton */}
-              <div className={styles.card}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-                  <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ width: '28px', height: '28px', borderRadius: '999px' }} />
-                  <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ width: '180px', height: '22px' }} />
-                </div>
-                <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ width: '100%', height: '48px', borderRadius: '10px' }} />
-              </div>
-
-              {/* Step 2 Skeleton */}
-              <div className={styles.card}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '18px' }}>
-                  <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ width: '28px', height: '28px', borderRadius: '999px' }} />
-                  <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ width: '230px', height: '22px' }} />
-                </div>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '12px', marginBottom: '16px' }}>
-                  <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ height: '90px', borderRadius: '10px' }} />
-                  <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ height: '90px', borderRadius: '10px' }} />
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ width: '100%', height: '42px', borderRadius: '8px' }} />
-                  <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ width: '100%', height: '42px', borderRadius: '8px' }} />
-                </div>
-              </div>
-
-              {/* Step 3 Skeleton */}
-              <div className={styles.card}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '16px' }}>
-                  <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ width: '28px', height: '28px', borderRadius: '999px' }} />
-                  <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ width: '160px', height: '22px' }} />
-                </div>
-                <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ width: '100%', height: '56px', borderRadius: '10px' }} />
-              </div>
-            </div>
-
-            {/* Right Column Skeleton */}
-            <aside className={styles.summaryCard}>
-              <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ width: '140px', height: '22px', marginBottom: '18px' }} />
-              <div style={{ display: 'flex', gap: '12px', marginBottom: '20px' }}>
-                <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ width: '64px', height: '64px', borderRadius: '8px' }} />
-                <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                  <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ width: '80%', height: '16px' }} />
-                  <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ width: '40%', height: '14px' }} />
-                </div>
-              </div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', marginBottom: '20px' }}>
-                <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ width: '100%', height: '16px' }} />
-                <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ width: '100%', height: '16px' }} />
-                <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ width: '100%', height: '24px' }} />
-              </div>
-              <div className={`${styles.skeletonLine} ${styles.skeletonPulse}`} style={{ width: '100%', height: '48px', borderRadius: '12px' }} />
-            </aside>
+        <header className={styles.hero}>
+          <div className={styles.heroText}>
+            <h1 className={styles.pageTitle}>Sacred Express Checkout</h1>
+            <p className={styles.pageSub}>
+              Complete your order with Mantra-energized dispatch across India.
+            </p>
           </div>
+          <ol className={styles.steps} aria-label="Checkout progress">
+            <li className={`${styles.step} ${styles.stepPast}`}>
+              <span>
+                <CheckIcon fontSize="inherit" />
+              </span>
+              Cart
+            </li>
+            <li className={`${styles.step} ${styles.stepActive}`}>
+              <span>2</span>
+              Checkout
+            </li>
+            <li className={styles.step}>
+              <span>3</span>
+              Done
+            </li>
+          </ol>
+        </header>
+
+        {!ready ? (
+          <CheckoutSkeleton />
         ) : items.length === 0 ? (
           <div className={styles.emptyState}>
-            <ShoppingBagIcon style={{ fontSize: 48, color: 'var(--primary)', marginBottom: '12px' }} />
-            <h2 style={{ fontFamily: 'var(--font-serif)', margin: '0 0 8px' }}>
-              No Items Selected for Checkout
-            </h2>
-            <p style={{ color: 'var(--text-secondary)', fontSize: '0.9rem', marginBottom: '20px' }}>
+            <ShoppingBagIcon className={styles.emptyIcon} />
+            <h2 className={styles.emptyTitle}>No Items Selected for Checkout</h2>
+            <p className={styles.emptyText}>
               Explore our sacred crystal bracelets and add items to your cart to proceed.
             </p>
-            <Link href="/shop" className={styles.btnPrimary} style={{ textDecoration: 'none' }}>
+            <Link href="/shop" className={styles.btnPrimary}>
               Browse Sacred Collection
             </Link>
           </div>
         ) : (
           <>
             {errorMsg && (
-              <div className={styles.errorBanner}>
-                <ErrorOutlinedIcon style={{ fontSize: 20 }} />
-                <span>{errorMsg}</span>
+              <div ref={bannerRef} className={styles.errorBanner} role="alert">
+                <ErrorOutlinedIcon className={styles.errorIcon} />
+                <span className={styles.errorText}>{errorMsg}</span>
+                <button
+                  type="button"
+                  className={styles.errorClose}
+                  onClick={() => setErrorMsg(null)}
+                  aria-label="Dismiss message"
+                >
+                  <CloseIcon fontSize="inherit" />
+                </button>
               </div>
             )}
 
@@ -682,29 +1029,25 @@ function CheckoutContent() {
                 <section className={styles.card}>
                   <div className={styles.cardHeader}>
                     <h2 className={styles.stepTitle}>
-                      <span className={styles.stepNum}>1</span>
+                      <StepBadge n={1} done={Boolean(user)} />
                       <span>Account Verification</span>
                     </h2>
                     {user && (
-                      <span style={{ fontSize: '0.78rem', fontWeight: 700, color: 'var(--success)', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                        <VerifiedUserOutlinedIcon style={{ fontSize: 16 }} /> Verified
+                      <span className={styles.verifiedChip}>
+                        <VerifiedUserOutlinedIcon fontSize="inherit" /> Verified
                       </span>
                     )}
                   </div>
 
-                  {!authChecked ? (
-                    <p style={{ fontSize: '0.86rem', color: 'var(--text-secondary)' }}>
-                      Checking your REHAS account session...
-                    </p>
-                  ) : user ? (
+                  {user ? (
                     <div className={styles.signedInStrip}>
                       <div className={styles.signedInInfo}>
-                        <VerifiedUserOutlinedIcon style={{ fontSize: 18 }} />
+                        <VerifiedUserOutlinedIcon fontSize="inherit" />
                         <span>
                           Signed in as <strong>{user.name}</strong> ({user.email})
                         </span>
                       </div>
-                      <Link href="/login" style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--primary)', textDecoration: 'none' }}>
+                      <Link href="/login" className={styles.switchLink}>
                         Switch Account
                       </Link>
                     </div>
@@ -727,11 +1070,9 @@ function CheckoutContent() {
                             className={styles.btnPrimary}
                             onClick={() => router.push('/login?redirect=/checkout&tab=register')}
                           >
-                            <AutoAwesomeIcon style={{ fontSize: 16 }} />
+                            <AutoAwesomeIcon fontSize="inherit" />
                             <span>
-                              {couponOffer
-                                ? `Register (${couponOffer.discountPct}% Off)`
-                                : 'Create Account'}
+                              {couponOffer ? `Register (${couponOffer.discountPct}% Off)` : 'Create Account'}
                             </span>
                           </button>
                           <button
@@ -739,7 +1080,7 @@ function CheckoutContent() {
                             className={styles.btnOutline}
                             onClick={() => router.push('/login?redirect=/checkout')}
                           >
-                            <LockOutlinedIcon style={{ fontSize: 16 }} />
+                            <LockOutlinedIcon fontSize="inherit" />
                             <span>Sign In</span>
                           </button>
                         </div>
@@ -752,231 +1093,148 @@ function CheckoutContent() {
                 <section className={styles.card}>
                   <div className={styles.cardHeader}>
                     <h2 className={styles.stepTitle}>
-                      <span className={styles.stepNum}>2</span>
+                      <StepBadge n={2} done={contactOk && addressOk} />
                       <span>Contact &amp; Delivery Address</span>
                     </h2>
                     {savedAddresses.length > 0 && selectedAddressId && !isAddingNewAddress && (
-                      <button
-                        type="button"
-                        onClick={handleAddNewAddress}
-                        style={{
-                          background: 'none',
-                          border: '1px solid var(--border)',
-                          borderRadius: '8px',
-                          padding: '6px 12px',
-                          fontSize: '0.8rem',
-                          fontWeight: 700,
-                          color: 'var(--primary)',
-                          cursor: 'pointer',
-                        }}
-                      >
-                        + Add New Address
+                      <button type="button" onClick={handleAddNewAddress} className={styles.btnGhost}>
+                        <AddIcon fontSize="inherit" />
+                        <span>Add New Address</span>
                       </button>
                     )}
                   </div>
 
-                  {/* Contact Info (Always shown or verified) */}
-                  <div className={styles.formGrid2} style={{ marginBottom: '14px' }}>
-                    <div className={styles.field}>
-                      <label className={styles.label}>Full Name *</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="e.g. Priya Sharma"
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                        className={styles.input}
-                      />
-                    </div>
-                    <div className={styles.field}>
-                      <label className={styles.label}>Indian Mobile Number (+91) *</label>
-                      <input
-                        type="tel"
-                        required
-                        maxLength={10}
-                        placeholder="10-digit mobile"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value.replace(/\D/g, ''))}
-                        className={styles.input}
-                      />
-                    </div>
-                  </div>
-
-                  <div className={styles.field} style={{ marginBottom: '18px' }}>
-                    <label className={styles.label}>Email Address *</label>
-                    <input
-                      type="email"
+                  <div className={`${styles.formGrid2} ${styles.mb14}`}>
+                    <Field
+                      id="name"
+                      label="Full Name *"
+                      value={form.name}
+                      onChange={setField}
                       required
-                      placeholder="priya@example.com"
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      className={styles.input}
+                      placeholder="e.g. Priya Sharma"
+                      autoComplete="name"
+                    />
+                    <Field
+                      id="phone"
+                      label="Indian Mobile Number (+91) *"
+                      value={form.phone}
+                      onChange={setField}
+                      type="tel"
+                      required
+                      numeric
+                      maxLength={10}
+                      placeholder="10-digit mobile"
+                      autoComplete="tel-national"
+                      invalid={phoneInvalid}
+                      hint="Enter a valid Indian mobile number"
                     />
                   </div>
 
-                  {/* If user has saved addresses, display them */}
+                  <div className={styles.mb18}>
+                    <Field
+                      id="email"
+                      label="Email Address *"
+                      value={form.email}
+                      onChange={setField}
+                      type="email"
+                      required
+                      placeholder="priya@example.com"
+                      autoComplete="email"
+                    />
+                  </div>
+
+                  {/* Saved addresses */}
                   {savedAddresses.length > 0 && (
-                    <div style={{ marginBottom: '18px' }}>
-                      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '8px' }}>
-                        <label className={styles.label} style={{ margin: 0, fontWeight: 700 }}>
-                          Select Delivery Address
-                        </label>
-                        <Link href="/account" style={{ color: 'var(--primary)', fontSize: '0.78rem', fontWeight: 700, textDecoration: 'none' }}>
+                    <div className={styles.mb18}>
+                      <div className={styles.addrHeaderRow}>
+                        <span className={styles.addrHeading}>Select Delivery Address</span>
+                        <Link href="/account" className={styles.switchLink}>
                           Manage addresses
                         </Link>
                       </div>
 
-                      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '10px' }}>
-                        {savedAddresses.map((address) => {
-                          const isSelected = selectedAddressId === address.id && !isAddingNewAddress;
-                          return (
-                            <div
-                              key={address.id}
-                              onClick={() => selectSavedAddress(address.id)}
-                              style={{
-                                textAlign: 'left',
-                                cursor: 'pointer',
-                                borderRadius: '10px',
-                                padding: '14px',
-                                border: isSelected ? '2px solid var(--primary)' : '1px solid var(--border)',
-                                background: isSelected ? 'var(--primary-light)' : 'var(--surface)',
-                                color: 'var(--text-primary)',
-                                position: 'relative',
-                                transition: 'all 0.2s ease',
-                              }}
-                            >
-                              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '6px' }}>
-                                <strong style={{ fontSize: '0.88rem' }}>
-                                  {address.fullName}
-                                  {address.isDefault ? (
-                                    <span style={{ fontSize: '0.72rem', color: 'var(--primary)', marginLeft: '6px', fontWeight: 600 }}>
-                                      (Default)
-                                    </span>
-                                  ) : null}
-                                </strong>
-                                {isSelected && (
-                                  <span style={{
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: '3px',
-                                    fontSize: '0.72rem',
-                                    background: 'var(--primary)',
-                                    color: 'var(--surface)',
-                                    padding: '2px 8px',
-                                    borderRadius: '12px',
-                                    fontWeight: 700,
-                                  }}>
-                                    ✓ Selected
-                                  </span>
-                                )}
-                              </div>
-                              <span style={{ display: 'block', fontSize: '0.8rem', lineHeight: 1.5, color: 'var(--text-secondary)' }}>
-                                {address.flatBuilding}, {address.streetArea}
-                                {address.landmark ? `, Near ${address.landmark}` : ''}<br />
-                                {address.city}, {address.state} — <strong>{address.pinCode}</strong><br />
-                                📱 +91 {address.phone}
-                              </span>
-                            </div>
-                          );
-                        })}
+                      <div className={styles.addrGrid}>
+                        {savedAddresses.map((address) => (
+                          <AddressCard
+                            key={address.id}
+                            address={address}
+                            selected={selectedAddressId === address.id && !isAddingNewAddress}
+                            onSelect={selectSavedAddress}
+                          />
+                        ))}
                       </div>
 
-                      {/* Toggle to add a new address or cancel if currently adding */}
-                      {isAddingNewAddress ? (
-                        <div style={{ marginTop: '12px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                          <span style={{ fontSize: '0.82rem', fontWeight: 600, color: 'var(--text-primary)' }}>
-                            Entering New Delivery Address:
-                          </span>
+                      {isAddingNewAddress && (
+                        <div className={styles.addingRow}>
+                          <span className={styles.addingText}>Entering New Delivery Address:</span>
                           <button
                             type="button"
+                            className={styles.linkBtn}
                             onClick={() => {
-                              if (savedAddresses.length > 0) {
-                                selectSavedAddress(savedAddresses[0].id);
-                              }
-                            }}
-                            style={{
-                              background: 'none',
-                              border: 'none',
-                              color: 'var(--primary)',
-                              fontSize: '0.8rem',
-                              fontWeight: 700,
-                              cursor: 'pointer',
-                              textDecoration: 'underline',
+                              if (savedAddresses.length > 0) selectSavedAddress(savedAddresses[0].id);
                             }}
                           >
                             Use Saved Address Instead
                           </button>
                         </div>
-                      ) : null}
+                      )}
                     </div>
                   )}
 
-                  {/* Only show address input fields if user is adding a new address OR has no saved address */}
-                  {(!selectedAddressId || isAddingNewAddress || savedAddresses.length === 0) && (
-                    <div style={{
-                      background: savedAddresses.length > 0 ? '#faf7fc' : 'transparent',
-                      padding: savedAddresses.length > 0 ? '16px' : '0',
-                      borderRadius: '10px',
-                      border: savedAddresses.length > 0 ? '1px dashed var(--border)' : 'none',
-                    }}>
-                      {savedAddresses.length > 0 && (
-                        <p style={{ margin: '0 0 12px', fontSize: '0.84rem', fontWeight: 700, color: 'var(--primary)' }}>
-                          New Address Details
-                        </p>
-                      )}
-                      <div className={styles.formGrid2} style={{ marginBottom: '14px' }}>
-                        <div className={styles.field}>
-                          <label className={styles.label}>Flat / House No. / Building *</label>
-                          <input
-                            type="text"
-                            required
-                            placeholder="e.g. 402, Lotus Residency"
-                            value={flatBuilding}
-                            onChange={(e) => setFlatBuilding(e.target.value)}
-                            className={styles.input}
-                          />
-                        </div>
-                        <div className={styles.field}>
-                          <label className={styles.label}>Street / Area / Locality *</label>
-                          <input
-                            type="text"
-                            required
-                            placeholder="e.g. MG Road, Indiranagar"
-                            value={streetArea}
-                            onChange={(e) => setStreetArea(e.target.value)}
-                            className={styles.input}
-                          />
-                        </div>
+                  {/* Address inputs: only when adding new or none saved */}
+                  {showAddressForm && (
+                    <div className={savedAddresses.length > 0 ? styles.newAddrPanel : undefined}>
+                      {savedAddresses.length > 0 && <p className={styles.newAddrTitle}>New Address Details</p>}
+
+                      <div className={`${styles.formGrid2} ${styles.mb14}`}>
+                        <Field
+                          id="flatBuilding"
+                          label="Flat / House No. / Building *"
+                          value={form.flatBuilding}
+                          onChange={setField}
+                          required
+                          placeholder="e.g. 402, Lotus Residency"
+                          autoComplete="address-line1"
+                        />
+                        <Field
+                          id="streetArea"
+                          label="Street / Area / Locality *"
+                          value={form.streetArea}
+                          onChange={setField}
+                          required
+                          placeholder="e.g. MG Road, Indiranagar"
+                          autoComplete="address-line2"
+                        />
                       </div>
 
-                      <div className={styles.field} style={{ marginBottom: '14px' }}>
-                        <label className={styles.label}>Landmark (Optional)</label>
-                        <input
-                          type="text"
+                      <div className={styles.mb14}>
+                        <Field
+                          id="landmark"
+                          label="Landmark (Optional)"
+                          value={form.landmark}
+                          onChange={setField}
                           placeholder="Near Temple / Metro Station"
-                          value={landmark}
-                          onChange={(e) => setLandmark(e.target.value)}
-                          className={styles.input}
                         />
                       </div>
 
                       <div className={styles.formGrid3}>
+                        <Field
+                          id="city"
+                          label="City *"
+                          value={form.city}
+                          onChange={setField}
+                          required
+                          placeholder="e.g. Bengaluru"
+                          autoComplete="address-level2"
+                        />
                         <div className={styles.field}>
-                          <label className={styles.label}>City *</label>
-                          <input
-                            type="text"
-                            required
-                            placeholder="e.g. Bengaluru"
-                            value={city}
-                            onChange={(e) => setCity(e.target.value)}
-                            className={styles.input}
-                          />
-                        </div>
-                        <div className={styles.field}>
-                          <label className={styles.label}>State / UT *</label>
+                          <label htmlFor="co-state" className={styles.label}>
+                            State / UT *
+                          </label>
                           <select
-                            value={state}
-                            onChange={(e) => setState(e.target.value)}
+                            id="co-state"
+                            value={form.state}
+                            onChange={(e) => setField('state', e.target.value)}
                             className={styles.select}
                           >
                             {INDIAN_STATES_AND_UTS.map((st) => (
@@ -986,30 +1244,30 @@ function CheckoutContent() {
                             ))}
                           </select>
                         </div>
-                        <div className={styles.field}>
-                          <label className={styles.label}>PIN Code *</label>
-                          <input
-                            type="text"
-                            required
-                            maxLength={6}
-                            placeholder="6-digit PIN"
-                            value={pinCode}
-                            onChange={(e) => setPinCode(e.target.value.replace(/\D/g, ''))}
-                            className={styles.input}
-                          />
-                        </div>
+                        <Field
+                          id="pinCode"
+                          label="PIN Code *"
+                          value={form.pinCode}
+                          onChange={setField}
+                          required
+                          numeric
+                          maxLength={6}
+                          placeholder="6-digit PIN"
+                          autoComplete="postal-code"
+                          invalid={pinInvalid}
+                          hint="Enter a valid 6-digit PIN"
+                        />
                       </div>
 
-                      {/* Save Address to Profile Option */}
                       {user && (
-                        <div style={{ marginTop: '16px', paddingTop: '14px', borderTop: '1px solid var(--border)' }}>
-                          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
-                            <label style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontSize: '0.85rem', fontWeight: 600, color: 'var(--text-primary)' }}>
+                        <div className={styles.saveBox}>
+                          <div className={styles.saveRow}>
+                            <label className={styles.checkLabel}>
                               <input
                                 type="checkbox"
                                 checked={saveToAccountProfile}
                                 onChange={(e) => setSaveToAccountProfile(e.target.checked)}
-                                style={{ accentColor: 'var(--primary)', width: '16px', height: '16px', cursor: 'pointer' }}
+                                className={styles.checkbox}
                               />
                               <span>Save this address to my REHAS account profile</span>
                             </label>
@@ -1018,28 +1276,16 @@ function CheckoutContent() {
                               type="button"
                               onClick={handleSaveAddressDirectly}
                               disabled={savingAddress}
-                              style={{
-                                background: 'var(--primary-light)',
-                                color: 'var(--primary)',
-                                border: '1.5px solid var(--primary)',
-                                borderRadius: '8px',
-                                padding: '6px 14px',
-                                fontSize: '0.8rem',
-                                fontWeight: 700,
-                                cursor: savingAddress ? 'not-allowed' : 'pointer',
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                gap: '6px',
-                                transition: 'all 0.2s ease',
-                              }}
+                              className={styles.saveBtn}
                             >
-                              <SaveOutlinedIcon style={{ fontSize: 16 }} />
+                              <SaveOutlinedIcon fontSize="inherit" />
                               <span>{savingAddress ? 'Saving...' : 'Save Address Now'}</span>
                             </button>
                           </div>
                           {addressSavedSuccess && (
-                            <p style={{ margin: '8px 0 0', fontSize: '0.8rem', color: 'var(--success)', fontWeight: 600 }}>
-                              ✓ Address saved to your profile and selected for delivery!
+                            <p className={styles.savedMsg} role="status">
+                              <CheckCircleOutlinedIcon fontSize="inherit" />
+                              Address saved to your profile and selected for delivery!
                             </p>
                           )}
                         </div>
@@ -1052,31 +1298,24 @@ function CheckoutContent() {
                 <section className={styles.card}>
                   <div className={styles.cardHeader}>
                     <h2 className={styles.stepTitle}>
-                      <span className={styles.stepNum}>3</span>
+                      <StepBadge n={3} done={false} />
                       <span>Payment Method</span>
                     </h2>
                   </div>
 
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                    <label className={`${styles.payOption} ${styles.payOptionActive}`}>
-                      <div className={styles.payLeft}>
-                        <input
-                          type="radio"
-                          name="paymentMethod"
-                          checked={true}
-                          readOnly
-                        />
-                        <CreditCardIcon style={{ fontSize: 22, color: 'var(--primary)' }} />
-                        <div>
-                          <div className={styles.payTitle}>UPI, Cards, NetBanking (Razorpay Secured)</div>
-                          <div className={styles.paySub}>
-                            Instant confirmation via Google Pay, PhonePe, Paytm, Cards &amp; NetBanking
-                          </div>
+                  <label className={`${styles.payOption} ${styles.payOptionActive}`}>
+                    <div className={styles.payLeft}>
+                      <input type="radio" name="paymentMethod" checked readOnly className={styles.radio} />
+                      <CreditCardIcon className={styles.payIcon} />
+                      <div>
+                        <div className={styles.payTitle}>UPI, Cards, NetBanking (Razorpay Secured)</div>
+                        <div className={styles.paySub}>
+                          Instant confirmation via Google Pay, PhonePe, Paytm, Cards &amp; NetBanking
                         </div>
                       </div>
-                      <span className={styles.payTag}>Instant Dispatch</span>
-                    </label>
-                  </div>
+                    </div>
+                    <span className={styles.payTag}>Instant Dispatch</span>
+                  </label>
                 </section>
               </div>
 
@@ -1084,50 +1323,30 @@ function CheckoutContent() {
               <aside className={styles.summaryCard}>
                 <div className={styles.cardHeader}>
                   <h2 className={styles.stepTitle}>Order Summary</h2>
-                  <span style={{ fontSize: '0.8rem', fontWeight: 700, color: 'var(--text-secondary)' }}>
+                  <span className={styles.itemCount}>
                     {items.length} {items.length === 1 ? 'Item' : 'Items'}
                   </span>
                 </div>
 
                 <div className={styles.itemsList}>
                   {items.map((item, idx) => (
-                    <div key={`${item.productId}-${idx}`} className={styles.summaryItem}>
-                      <img
-                        src={
-                          item.image ||
-                          'https://images.unsplash.com/photo-1611591475847-f8eec4a022b7?auto=format&fit=crop&w=400&q=80'
-                        }
-                        alt={item.name}
-                        className={styles.itemImg}
-                      />
-                      <div className={styles.itemMeta}>
-                        <div className={styles.itemName}>{item.name}</div>
-                        <div className={styles.itemDetails}>
-                          Qty: {item.quantity || 1}
-                          {item.wristSize ? ` · ${item.wristSize}` : ''}
-                          {item.tier ? ` · ${item.tier.toUpperCase()}` : ''}
-                          {item.ritual ? ' · Energized' : ''}
-                        </div>
-                      </div>
-                      <div className={styles.itemPrice}>
-                        {formatINR(getItemUnitPrice(item) * (Number(item.quantity) || 1))}
-                      </div>
-                    </div>
+                    <OrderItemRow key={`${getItemId(item)}-${idx}`} item={item} />
                   ))}
                 </div>
 
                 {/* Promotional Coupon */}
                 <div className={styles.couponBox}>
-                  <label className={styles.label}>
-                    Promotional Coupon
+                  <label htmlFor="co-coupon" className={styles.label}>
+                    <LocalOfferOutlinedIcon fontSize="inherit" /> Promotional Coupon
                     {couponOffer && !couponApplied && (
-                      <span style={{ color: 'var(--primary)', fontWeight: 600, marginLeft: '6px' }}>
+                      <span className={styles.couponHint}>
                         (Try {couponOffer.code} for {couponOffer.discountPct}% Off)
                       </span>
                     )}
                   </label>
                   <div className={styles.couponRow}>
                     <input
+                      id="co-coupon"
                       type="text"
                       placeholder={couponOffer?.code || 'ENTER CODE'}
                       value={coupon}
@@ -1145,8 +1364,11 @@ function CheckoutContent() {
                     </button>
                   </div>
                   {couponMsg && (
-                    <div className={couponMsg.ok ? styles.couponMsgOk : styles.couponMsgErr}>
-                      {couponMsg.ok && <CheckCircleOutlinedIcon style={{ fontSize: 16 }} />}
+                    <div
+                      className={couponMsg.ok ? styles.couponMsgOk : styles.couponMsgErr}
+                      role="status"
+                    >
+                      {couponMsg.ok && <CheckCircleOutlinedIcon fontSize="inherit" />}
                       <span>{couponMsg.text}</span>
                     </div>
                   )}
@@ -1159,7 +1381,7 @@ function CheckoutContent() {
                   </div>
 
                   {discount > 0 && (
-                    <div className={styles.totalLine} style={{ color: 'var(--success)', fontWeight: 700 }}>
+                    <div className={`${styles.totalLine} ${styles.discountLine}`}>
                       <span>Coupon Discount ({appliedCode})</span>
                       <span>-{formatINR(discount)}</span>
                     </div>
@@ -1183,16 +1405,30 @@ function CheckoutContent() {
                 </div>
 
                 <button type="submit" disabled={isSubmitting} className={styles.placeOrderBtn}>
-                  {isSubmitting
-                    ? 'Processing Securely...'
-                    : !user
-                    ? 'Sign In / Register to Place Order'
-                    : `Pay Securely (${formatINR(calc.total)})`}
+                  {isSubmitting ? (
+                    <>
+                      <span className={styles.spinner} aria-hidden="true" />
+                      <span>Processing Securely...</span>
+                    </>
+                  ) : !user ? (
+                    <span>Sign In / Register to Place Order</span>
+                  ) : (
+                    <>
+                      <LockOutlinedIcon fontSize="inherit" />
+                      <span>Pay Securely ({formatINR(calc.total)})</span>
+                    </>
+                  )}
                 </button>
 
                 <div className={styles.trustFoot}>
-                  <div>256-bit SSL encrypted · Authentic Vedic Consecrated Crystals</div>
-                  <div>Estimated Delivery: 3 – 5 business days across India</div>
+                  <div>
+                    <LockOutlinedIcon fontSize="inherit" /> 256-bit SSL encrypted · Authentic Vedic
+                    Consecrated Crystals
+                  </div>
+                  <div>
+                    <LocalShippingOutlinedIcon fontSize="inherit" /> Estimated Delivery: 3 – 5 business
+                    days across India
+                  </div>
                 </div>
               </aside>
             </form>
@@ -1208,13 +1444,7 @@ function CheckoutContent() {
 
 export default function CheckoutPage() {
   return (
-    <Suspense
-      fallback={
-        <div style={{ minHeight: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'var(--background)' }}>
-          Loading checkout...
-        </div>
-      }
-    >
+    <Suspense fallback={<div className={styles.loadingFallback}>Loading checkout...</div>}>
       <CheckoutContent />
     </Suspense>
   );
