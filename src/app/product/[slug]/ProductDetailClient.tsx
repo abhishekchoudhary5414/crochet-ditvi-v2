@@ -134,15 +134,20 @@ export default function ProductDetailClient({
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
   const [lightboxOpen, setLightboxOpen] = useState(false);
 
+  // Stock availability calculation
+  const stockQuantity = Number(product.stockQuantity ?? 0);
+  const available = stockQuantity > 0 && product.status !== 'ARCHIVED';
+  const maxQuantity = available ? Math.max(1, stockQuantity) : 1;
+
   useEffect(() => {
     const syncWishlist = () => {
       setWishlisted(isInWishlist(product.id) || isInWishlist(product.slug));
     };
     syncWishlist();
-    window.addEventListener('rehas_wishlist_updated', syncWishlist);
+    window.addEventListener('ditvi-crochet_wishlist_updated', syncWishlist);
     window.addEventListener('storage', syncWishlist);
     return () => {
-      window.removeEventListener('rehas_wishlist_updated', syncWishlist);
+      window.removeEventListener('ditvi-crochet_wishlist_updated', syncWishlist);
       window.removeEventListener('storage', syncWishlist);
     };
   }, [product.id, product.slug]);
@@ -198,7 +203,7 @@ export default function ProductDetailClient({
         quantity,
       };
       localStorage.setItem(
-        'rehas_checkout_session',
+        'ditvi-crochet_checkout_session',
         JSON.stringify({ source: 'buy_now', items: [checkoutItem] })
       );
     } catch {
@@ -217,8 +222,13 @@ export default function ProductDetailClient({
   const careInstructions: string[] = Array.isArray(sc.careInstructions) ? sc.careInstructions : [];
   const faqs: { question: string; answer: string }[] = Array.isArray(sc.faqs) ? sc.faqs : [];
 
-  const summaryText = sc.productSummary || product.description;
-  const hookText = sc.emotionalHook || product.shortDescription;
+  const summaryText =
+    sc.productSummary ||
+    sc.summary ||
+    product.description ||
+    product.shortDescription ||
+    '';
+  const hookText = sc.emotionalHook || sc.hook || product.shortDescription || '';
 
   const specRows = [
     product.sku ? { label: 'SKU', value: product.sku, mono: true } : null,
@@ -521,7 +531,7 @@ export default function ProductDetailClient({
               <span className={styles.qtyValue}>{quantity}</span>
               <button
                 type="button"
-                onClick={() => setQuantity((q) => Math.min(product.stockQuantity || 20, q + 1))}
+                onClick={() => setQuantity((q) => Math.min(maxQuantity, q + 1))}
                 aria-label="Increase quantity"
                 className={styles.qtyBtn}
               >
@@ -532,7 +542,7 @@ export default function ProductDetailClient({
             <button
               type="button"
               onClick={handleBuyNow}
-              disabled={!product.inStock || product.stockQuantity <= 0}
+              disabled={!available}
               className={styles.buyBtn}
             >
               <ShoppingBag size={18} />
@@ -549,7 +559,7 @@ export default function ProductDetailClient({
             <button
               type="button"
               onClick={handleAddToCart}
-              disabled={!product.inStock || product.stockQuantity <= 0}
+              disabled={!available}
               className={styles.cartBtn}
             >
               <ShoppingCart size={17} />
@@ -788,9 +798,8 @@ export default function ProductDetailClient({
                   primaryImage={rel.primaryImage}
                   rating={rel.rating}
                   reviewCount={rel.reviewCount}
-                  primaryCrystal={rel.primaryCrystal}
-                  rulingPlanet={rel.rulingPlanet}
                   isBestSeller={rel.isBestSeller}
+                  material={rel.primaryCrystal || rel.material || null}
                 />
               ))}
             </div>

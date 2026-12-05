@@ -12,9 +12,12 @@ export async function GET() {
           id: true,
           name: true,
           sku: true,
-          primaryImage: true,
-          images: true,
-          createdAt: true,
+          primary_image_url: true,
+          product_media: {
+            orderBy: { position: 'asc' },
+            select: { url: true },
+          },
+          created_at: true,
         },
       }),
       prisma.category.findMany({
@@ -22,8 +25,7 @@ export async function GET() {
           id: true,
           name: true,
           slug: true,
-          imageUrl: true,
-          driveFileId: true,
+          image_file_id: true,
         },
       }),
     ]);
@@ -33,45 +35,44 @@ export async function GET() {
     let estimatedBytes = 0;
 
     products.forEach((p) => {
-      if (p.primaryImage) {
+      const primaryImage = p.primary_image_url || p.product_media?.[0]?.url || null;
+      if (primaryImage) {
         mediaFiles.push({
           id: `prod-pri-${p.id}`,
           name: `${p.name} - Primary Photo`,
           itemType: 'Product Image',
           productSku: p.sku,
-          url: p.primaryImage,
-          sizeKb: 285, // estimated avg compressed webp/jpg
-          uploadedAt: p.createdAt,
+          url: primaryImage,
+          sizeKb: 285,
+          uploadedAt: p.created_at,
         });
         estimatedBytes += 285 * 1024;
       }
-      if (Array.isArray(p.images)) {
-        p.images.forEach((imgItem: any, idx: number) => {
-          const imgUrl = typeof imgItem === 'string' ? imgItem : imgItem?.url;
-          if (imgUrl && imgUrl !== p.primaryImage) {
-            mediaFiles.push({
-              id: `prod-gal-${p.id}-${idx}`,
-              name: `${p.name} - Gallery Image ${idx + 1}`,
-              itemType: 'Gallery Image',
-              productSku: p.sku,
-              url: imgUrl,
-              sizeKb: 340,
-              uploadedAt: p.createdAt,
-            });
-            estimatedBytes += 340 * 1024;
-          }
-        });
-      }
+      (p.product_media || []).forEach((imgItem: any, idx: number) => {
+        const imgUrl = typeof imgItem === 'string' ? imgItem : imgItem?.url;
+        if (imgUrl && imgUrl !== primaryImage) {
+          mediaFiles.push({
+            id: `prod-gal-${p.id}-${idx}`,
+            name: `${p.name} - Gallery Image ${idx + 1}`,
+            itemType: 'Gallery Image',
+            productSku: p.sku,
+            url: imgUrl,
+            sizeKb: 340,
+            uploadedAt: p.created_at,
+          });
+          estimatedBytes += 340 * 1024;
+        }
+      });
     });
 
     categories.forEach((c) => {
-      if (c.imageUrl) {
+      if (c.image_file_id) {
         mediaFiles.push({
           id: `cat-${c.id}`,
           name: `${c.name} - Category Banner`,
           itemType: 'Category Asset',
           productSku: c.slug,
-          url: c.imageUrl,
+          url: c.image_file_id,
           sizeKb: 410,
           uploadedAt: new Date(),
         });

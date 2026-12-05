@@ -30,7 +30,7 @@ import {
 } from '@/lib/store-sync';
 import styles from './CartPage.module.css';
 
-const FALLBACK_IMAGE = '/images/rehas-logo.png';
+const FALLBACK_IMAGE = '/images/ditvi-crochet-logo.png';
 const DEFAULT_SHIPPING = { freeShippingThreshold: 999, flatRate: 79 };
 
 /* ---------- Pure helpers (outside component: no re-creation per render) ---------- */
@@ -289,7 +289,7 @@ export default function CartPage() {
     void initCart();
 
     const handleCartUpdated = () => applyItems(getCart());
-    window.addEventListener('rehas_cart_updated', handleCartUpdated);
+    window.addEventListener('ditvi-crochet_cart_updated', handleCartUpdated);
 
     // Independent requests run in parallel with the cart sync
     fetch('/api/admin/settings/shipping')
@@ -316,7 +316,7 @@ export default function CartPage() {
 
     return () => {
       cancelled = true;
-      window.removeEventListener('rehas_cart_updated', handleCartUpdated);
+      window.removeEventListener('ditvi-crochet_cart_updated', handleCartUpdated);
     };
   }, [applyItems]);
 
@@ -389,7 +389,7 @@ export default function CartPage() {
 
   function saveCheckoutAndNavigate() {
     try {
-      localStorage.setItem('rehas_checkout_session', JSON.stringify({ source: 'cart', items }));
+      localStorage.setItem('ditvi-crochet_checkout_session', JSON.stringify({ source: 'cart', items }));
     } catch {
       // Ignore
     }
@@ -414,7 +414,7 @@ export default function CartPage() {
     if (!currentUser) {
       // Save cart session then redirect to login with return URL
       try {
-        localStorage.setItem('rehas_checkout_session', JSON.stringify({ source: 'cart', items }));
+        localStorage.setItem('ditvi-crochet_checkout_session', JSON.stringify({ source: 'cart', items }));
       } catch {
         /* ignore */
       }
@@ -509,7 +509,7 @@ export default function CartPage() {
               <path className={styles.emptyLine} d="M122 118 C146 130, 140 152, 108 146" />
             </svg>
             <ShoppingBagIcon className={styles.emptyIcon} />
-            <h2 className={styles.emptyTitle}>Your REHAS Cart is Empty</h2>
+            <h2 className={styles.emptyTitle}>Your Ditvi Crochet Cart is Empty</h2>
             <p className={styles.emptyText}>
               Explore energized crystal bracelets, Rudraksha, and crochet items crafted for harmony.
             </p>

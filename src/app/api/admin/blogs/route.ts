@@ -36,7 +36,7 @@ export async function POST(req: Request) {
         summary,
         content: content || summary,
         imageUrl: imageUrl || 'https://images.unsplash.com/photo-1611591475847-f8eec4a022b7?auto=format&fit=crop&w=800&q=80',
-        author: author || 'Astro Acharya - REHAS',
+        author: author || 'Astro Acharya - Ditvi Crochet',
         tags: tags || 'Vedic Wisdom',
         published: published !== undefined ? Boolean(published) : true,
       },

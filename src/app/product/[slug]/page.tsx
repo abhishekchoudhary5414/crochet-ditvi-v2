@@ -39,9 +39,21 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
 
   if (!product) notFound();
 
+  const stockQuantity = Number(product.stockQuantity ?? 0);
   const enrichedProduct: any = {
     ...product,
+    stockQuantity,
+    inStock: stockQuantity > 0 && product.status !== 'ARCHIVED',
+    price: Number(product.price ?? 0),
+    compareAtPrice: product.compareAtPrice == null ? null : Number(product.compareAtPrice),
+    rating: Number(product.rating ?? 0),
+    reviewCount: Number(product.reviewCount ?? 0),
     primaryImage: product.primaryImageUrl || product.media?.[0]?.url || null,
+    productSummary:
+      (product.structuredContent as any)?.productSummary ||
+      product.description ||
+      product.shortDescription ||
+      '',
   };
 
   let freeShippingThreshold = 999;

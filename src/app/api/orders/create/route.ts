@@ -121,7 +121,7 @@ export async function POST(req: Request) {
       codFee,
     });
 
-    const orderNumber = `REHAS-IN-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;
+    const orderNumber = `Ditvi Crochet-IN-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;
     let razorpayOrderId: string | null = null;
     let paymentStatus = 'PENDING';
 

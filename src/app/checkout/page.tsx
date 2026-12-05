@@ -86,7 +86,7 @@ type FieldKey = keyof FormState;
 
 /* ---------- Constants & pure helpers (created once, outside the component) ---------- */
 const DEFAULT_STATE: string = INDIAN_STATES_AND_UTS[8];
-const FALLBACK_IMAGE = '/images/rehas-logo.png';
+const FALLBACK_IMAGE = '/images/ditvi-crochet-logo.png';
 const DEFAULT_WRIST = 'Free Size (Elastic)';
 
 const EMPTY_ADDRESS = {
@@ -484,7 +484,7 @@ function CheckoutContent() {
               setItems([legacyItem]);
               setSource('buy_now');
               localStorage.setItem(
-                'rehas_checkout_session',
+                'ditvi-crochet_checkout_session',
                 JSON.stringify({ source: 'buy_now', items: [legacyItem], pinCode: qPin })
               );
             }
@@ -494,9 +494,9 @@ function CheckoutContent() {
         }
         window.history.replaceState(null, '', '/checkout');
       } else {
-        // Load from rehas_checkout_session or fallback to rehas_cart
+        // Load from ditvi-crochet_checkout_session or fallback to ditvi-crochet_cart
         try {
-          const sessionRaw = localStorage.getItem('rehas_checkout_session');
+          const sessionRaw = localStorage.getItem('ditvi-crochet_checkout_session');
           if (sessionRaw) {
             const parsed = JSON.parse(sessionRaw);
             if (Array.isArray(parsed.items) && parsed.items.length > 0) {
@@ -505,7 +505,7 @@ function CheckoutContent() {
               if (parsed.pinCode) patchForm({ pinCode: parsed.pinCode });
             }
           } else {
-            const cartRaw = JSON.parse(localStorage.getItem('rehas_cart') || '[]');
+            const cartRaw = JSON.parse(localStorage.getItem('ditvi-crochet_cart') || '[]');
             if (Array.isArray(cartRaw) && cartRaw.length > 0) {
               setItems(cartRaw);
               setSource('cart');
@@ -629,9 +629,9 @@ function CheckoutContent() {
   // Auto-apply welcome coupon after registration
   useEffect(() => {
     if (!loaded || rawSubtotal <= 0) return;
-    const autoCode = sessionStorage.getItem('rehas_auto_coupon');
+    const autoCode = sessionStorage.getItem('ditvi-crochet_auto_coupon');
     if (autoCode && !couponApplied) {
-      sessionStorage.removeItem('rehas_auto_coupon');
+      sessionStorage.removeItem('ditvi-crochet_auto_coupon');
       validateAndApplyCoupon(autoCode);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -665,7 +665,7 @@ function CheckoutContent() {
 
   function clearAfterOrder() {
     try {
-      localStorage.removeItem('rehas_checkout_session');
+      localStorage.removeItem('ditvi-crochet_checkout_session');
       if (source === 'cart') {
         clearCart(true);
       }
@@ -1055,7 +1055,7 @@ function CheckoutContent() {
                           <p className={styles.authGateTitle}>
                             {couponOffer
                               ? `Create Your Account & Get ${couponOffer.discountPct}% Discount (${couponOffer.code})`
-                              : 'Sign In or Create Your REHAS Account'}
+                              : 'Sign In or Create Your Ditvi Crochet Account'}
                           </p>
                           <p className={styles.authGateDesc}>
                             Please sign in or register to track your order and unlock member discounts.
@@ -1266,7 +1266,7 @@ function CheckoutContent() {
                                 onChange={(e) => setSaveToAccountProfile(e.target.checked)}
                                 className={styles.checkbox}
                               />
-                              <span>Save this address to my REHAS account profile</span>
+                              <span>Save this address to my Ditvi Crochet account profile</span>
                             </label>
 
                             <button

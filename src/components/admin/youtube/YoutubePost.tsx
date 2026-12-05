@@ -67,12 +67,17 @@ function parseVideoId(input: string): string | null {
     return value.match(URL_PATTERN)?.[1] ?? null;
 }
 
-const thumbUrl = (id: string) => `https://i.ytimg.com/vi/${id}/hqdefault.jpg`;
+const thumbUrl = (id: string) => `/api/youtube-thumbnail/${encodeURIComponent(id)}`;
+const thumbFallbacks = (id: string) => [
+    `https://i.ytimg.com/vi/${id}/mqdefault.jpg`,
+    `https://i.ytimg.com/vi/${id}/sddefault.jpg`,
+    `https://i.ytimg.com/vi/${id}/default.jpg`,
+];
 const embedUrl = (id: string) => `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`;
 const watchUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
-    const res = await fetch(url, { ...init, headers: { 'Content-Type': 'application/json', ...init?.headers } });
+    const res = await fetch(url, { credentials: 'include', ...init, headers: { 'Content-Type': 'application/json', ...init?.headers } });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error((data as { error?: string }).error || 'Something went wrong. Please try again.');
     return data as T;
@@ -385,7 +390,17 @@ const VideoForm = memo(function VideoForm({
 
             <div className={styles.previewBox} aria-live="polite">
                 {videoId ? (
-                    <img className={styles.previewImg} src={thumbUrl(videoId)} alt="Thumbnail preview" decoding="async" />
+                    <>
+                        <img
+                            key={videoId}
+                            className={styles.previewImg}
+                            src={thumbUrl(videoId)}
+                            alt="Thumbnail preview"
+                            decoding="async"
+                            onError={(event) => applyThumbnailFallback(event, videoId)}
+                        />
+                        <span className={styles.previewPlay} aria-hidden="true"><Play size={24} fill="currentColor" /></span>
+                    </>
                 ) : (
                     <div className={styles.previewEmpty}>
                         <Clapperboard size={28} aria-hidden="true" />
@@ -463,7 +478,14 @@ const AdminRow = memo(function AdminRow(p: AdminRowProps) {
                         </span>
                         <span className={styles.rank}>{index + 1}</span>
                         <div className={styles.rowThumb}>
-                            <img src={thumbUrl(post.videoId)} alt="" loading="lazy" decoding="async" />
+                            <img
+                                key={post.videoId}
+                                src={thumbUrl(post.videoId)}
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                                onError={(event) => applyThumbnailFallback(event, post.videoId)}
+                            />
                         </div>
                         <div className={styles.rowInfo}>
                             <h4 className={styles.rowTitle}>{post.title}</h4>
@@ -787,4 +809,18 @@ function AdminView({ onActivity }: { onActivity?: YoutubePostProps['onActivity']
 
 export default function YoutubePost({ mode = 'public', initialPosts, limit, onActivity }: YoutubePostProps) {
     return mode === 'admin' ? <AdminView onActivity={onActivity} /> : <PublicView initialPosts={initialPosts} limit={limit} />;
+}
+
+/* ---------- thumbnail fallback ---------- */
+
+function applyThumbnailFallback(event: React.SyntheticEvent<HTMLImageElement>, videoId: string) {
+    const image = event.currentTarget;
+    const fallbacks = thumbFallbacks(videoId);
+    const current = image.dataset.fallbackIndex ? Number(image.dataset.fallbackIndex) : 0;
+    if (current < fallbacks.length) {
+        image.dataset.fallbackIndex = String(current + 1);
+        image.src = fallbacks[current];
+    } else {
+        image.style.display = 'none';
+    }
 }

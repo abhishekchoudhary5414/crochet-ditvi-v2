@@ -1,29 +1,40 @@
-.productCard {
-  background: var(--surface);
-  border-radius: 12px;
-  border: 1px solid #E5E7EB;
-  overflow: hidden;
+.card {
+  --media-height: 12rem;
+  --card-radius: 1rem;
+  position: relative;
   display: flex;
   flex-direction: column;
-  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
-  position: relative;
+  height: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--card-radius);
+  overflow: hidden;
+  container-type: inline-size;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
-.productCard:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 10px 25px color-mix(in srgb, var(--primary) 8%, transparent);
-  border-color: color-mix(in srgb, var(--primary) 30%, transparent);
+@media (hover: hover) {
+  .card:hover {
+    transform: translateY(-4px);
+    border-color: var(--secondary);
+    box-shadow: 0 0.75rem 1.5rem color-mix(in srgb, var(--primary-dark) 14%, transparent);
+  }
 }
 
-.cardTopImage {
+.card:focus-within {
+  border-color: var(--primary);
+}
+
+/* ---------- Media: 100% width, fixed height ---------- */
+.media {
   position: relative;
   width: 100%;
-  padding-top: 100%; /* 1:1 Aspect Ratio like Flipkart */
-  background: #F3F4F6;
+  height: var(--media-height);
+  background: var(--primary-light);
   overflow: hidden;
 }
 
-.imageLinkWrap {
+.imageLink {
   position: absolute;
   inset: 0;
   display: block;
@@ -31,314 +42,471 @@
   height: 100%;
 }
 
-.cardImg {
-  position: absolute;
-  top: 0;
-  left: 0;
+.image {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.35s ease;
+  transition: transform 0.5s ease;
 }
 
-.productCard:hover .cardImg {
-  transform: scale(1.05);
+@media (hover: hover) {
+  .card:hover .image {
+    transform: scale(1.06);
+  }
 }
 
-/* Floating Wishlist Button */
-.wishlistBtn {
+.placeholder {
   position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--surface) 90%, transparent);
-  backdrop-filter: blur(4px);
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
-  z-index: 5;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
-  transition: transform 0.2s, background 0.2s;
+  gap: 0.5rem;
+  color: var(--text-secondary);
+  background: linear-gradient(135deg, var(--primary-light), var(--secondary-light));
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
-.wishlistBtn:hover {
-  transform: scale(1.1);
-  background: var(--surface);
-}
-
-/* Badges */
-.badgeBestseller {
+/* ---------- Badges ---------- */
+.badges {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  background: var(--secondary);
-  color: var(--primary-dark);
-  font-size: 10.5px;
-  font-weight: 800;
-  text-transform: uppercase;
-  padding: 3px 8px;
-  border-radius: 4px;
-  letter-spacing: 0.5px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  top: 0.625rem;
+  left: 0.625rem;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  pointer-events: none;
+}
+
+.badge {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  z-index: 2;
+  gap: 0.25rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  text-transform: uppercase;
 }
 
-.badgeDiscount {
-  position: absolute;
-  top: 42px;
-  left: 10px;
-  background: #DC2626;
+.badgeBest {
+  background: var(--secondary);
+  color: var(--primary-dark);
+}
+
+.badgeSale {
+  background: var(--danger);
   color: var(--surface);
-  font-size: 10.5px;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
-  z-index: 2;
 }
 
-.mantraPill {
+/* ---------- Wishlist ---------- */
+.wishBtn {
   position: absolute;
-  bottom: 8px;
-  left: 8px;
-  right: 8px;
-  background: color-mix(in srgb, var(--primary) 88%, transparent);
-  backdrop-filter: blur(4px);
-  color: #FAF4E8;
-  font-size: 10px;
-  font-weight: 600;
-  padding: 3px 8px;
-  border-radius: 4px;
-  text-align: center;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  letter-spacing: 0.3px;
-  z-index: 2;
+  top: 0.625rem;
+  right: 0.625rem;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 92%, transparent);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: transform 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
 
-/* Card Body */
-.cardBody {
-  padding: 14px;
+.wishBtn:hover {
+  color: var(--danger);
+  transform: scale(1.1);
+}
+
+.wishBtn:active {
+  transform: scale(0.92);
+}
+
+.wishActive {
+  color: var(--danger);
+  background: var(--surface);
+  animation: heartPop 0.35s ease;
+}
+
+.wishActive svg {
+  fill: currentColor;
+}
+
+@keyframes heartPop {
+  0% {
+    transform: scale(1);
+  }
+
+  45% {
+    transform: scale(1.3);
+  }
+
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ---------- Stock ---------- */
+.stockChip {
+  position: absolute;
+  left: 0.625rem;
+  bottom: 0.625rem;
+  z-index: 2;
+  padding: 0.25rem 0.625rem;
+  border-radius: 999px;
+  background: var(--warning);
+  color: var(--text-primary);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  pointer-events: none;
+}
+
+.soldOutOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--surface) 65%, transparent);
+  pointer-events: none;
+}
+
+.soldOutOverlay span {
+  padding: 0.375rem 1rem;
+  border-radius: 999px;
+  background: var(--text-primary);
+  color: var(--surface);
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- Body ---------- */
+.body {
   display: flex;
   flex-direction: column;
   flex: 1;
+  gap: 0.5rem;
+  padding: 0.875rem;
 }
 
-.astrologyMeta {
+.meta {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-bottom: 8px;
   flex-wrap: wrap;
+  gap: 0.375rem;
 }
 
-.crystalPill {
+.pill {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 6%, transparent) 0%, color-mix(in srgb, var(--secondary) 12%, transparent) 100%);
-  color: var(--primary);
-  border: 1px solid color-mix(in srgb, var(--primary) 14%, transparent);
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.2px;
+  gap: 0.25rem;
   max-width: 100%;
-}
-
-.metaSparkle {
-  color: var(--secondary);
-  flex-shrink: 0;
-}
-
-.planetPill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: #FAF8FB;
-  color: #6B21A8;
-  border: 1px solid rgba(107, 33, 168, 0.15);
-  padding: 3px 8px;
-  border-radius: 6px;
-  font-size: 11px;
+  padding: 0.1875rem 0.5rem;
+  border-radius: 999px;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+  font-size: 0.6875rem;
   font-weight: 700;
-  letter-spacing: 0.2px;
 }
 
-.planetIcon {
-  font-size: 11px;
-  line-height: 1;
+.pillAlt {
+  background: var(--secondary-light);
+  color: var(--text-primary);
 }
 
 .pillText {
-  white-space: nowrap;
+  max-width: 8.75rem;
   overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
-  max-width: 140px;
 }
 
-.cardTitle {
-  font-size: 14.5px;
+/* ---------- Title: fixed to 1 line ---------- */
+.titleWrap {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+}
+
+.title {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--text-primary);
   font-weight: 700;
-  color: #111827;
-  line-height: 1.35;
-  margin: 0 0 6px 0;
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+/* Stretch the title link over the card so the whole card opens the product */
+.title::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.title:hover {
+  color: var(--primary);
+}
+
+.title:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---------- Description: fixed to 2 lines ---------- */
+.description {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  height: 38px;
-  text-decoration: none;
+  margin: 0;
+  min-height: 2.8em;
+  /* 2 lines x 1.4 line-height keeps all cards equal */
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+  line-height: 1.4;
 }
 
-.cardTitle:hover {
-  color: var(--primary);
-}
-
-/* Rating Row */
-.ratingSection {
+/* ---------- Rating ---------- */
+.rating {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 8px;
+  gap: 0.5rem;
+  min-height: 1.375rem;
 }
 
 .ratingPill {
-  background: #388E3C;
-  color: var(--surface);
-  font-size: 11px;
-  font-weight: 700;
-  padding: 2px 6px;
-  border-radius: 4px;
   display: inline-flex;
   align-items: center;
-  gap: 3px;
+  gap: 0.1875rem;
+  padding: 0.125rem 0.4375rem;
+  border-radius: 0.375rem;
+  background: var(--success);
+  color: var(--surface);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.ratingPill svg {
+  fill: currentColor;
 }
 
 .reviewCount {
-  font-size: 12px;
-  color: #6B7280;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
 }
 
-/* Pricing Layout */
-.priceSection {
+/* ---------- Price ---------- */
+.priceRow {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-top: auto;
-  margin-bottom: 12px;
   flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+  margin-top: auto;
 }
 
-.currentPrice {
-  font-size: 18px;
+.price {
+  color: var(--text-primary);
+  font-size: 1.1875rem;
   font-weight: 800;
-  color: #111827;
 }
 
-.mrpPrice {
-  font-size: 13px;
-  color: #9CA3AF;
+.mrp {
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
   text-decoration: line-through;
 }
 
-.saveDiscount {
-  font-size: 12.5px;
+.save {
+  color: var(--success);
+  font-size: 0.75rem;
   font-weight: 700;
-  color: #388E3C;
 }
 
-/* Action Row (Add to Cart + View Details) */
-.actionRow {
-  display: grid;
-  grid-template-columns: 1.3fr 1fr;
-  gap: 8px;
-  align-items: center;
+/* ---------- Actions: Get Now + Cart icon ---------- */
+.actions {
+  position: relative;
+  z-index: 2;
+  /* above the stretched title link */
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
 }
 
-.addToCartBtn {
-  background: #F3EAF6;
-  color: var(--primary);
-  border: 1.5px solid var(--primary);
-  padding: 8px 10px;
-  border-radius: 6px;
-  font-size: 12.5px;
-  font-weight: 700;
+.getNowBtn,
+.cartBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  outline: none;
+  min-height: 2.5rem;
+  border-radius: 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
   white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
 }
 
-.addToCartBtn:hover {
+.getNowBtn {
+  flex: 1;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  border: 1.5px solid var(--primary);
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color: var(--surface);
+}
+
+.getNowBtn:hover:not(:disabled) {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+}
+
+.cartBtn {
+  flex-shrink: 0;
+  width: 2.5rem;
+  border: 1.5px solid var(--primary);
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.cartBtn:hover:not(:disabled) {
   background: var(--primary);
   color: var(--surface);
 }
 
-.addedActive {
-  background: #059669 !important;
-  color: var(--surface) !important;
-  border-color: #059669 !important;
+.getNowBtn:active:not(:disabled),
+.cartBtn:active:not(:disabled) {
+  transform: scale(0.95);
 }
 
-.viewBtn {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+.getNowBtn:disabled,
+.cartBtn:disabled {
+  border-color: var(--border);
+  background: var(--border);
+  color: var(--text-secondary);
+  cursor: not-allowed;
+}
+
+.cartAdded,
+.cartAdded:hover:not(:disabled) {
+  border-color: var(--success);
+  background: var(--success);
   color: var(--surface);
-  padding: 8px 10px;
-  border-radius: 6px;
-  font-size: 12.5px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  text-decoration: none;
-  transition: opacity 0.2s;
-  white-space: nowrap;
 }
 
-.viewBtn:hover {
-  opacity: 0.9;
-  color: var(--secondary);
+.getNowBtn:focus-visible,
+.cartBtn:focus-visible,
+.wishBtn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
 }
 
-/* Responsive adjustments */
-@media (max-width: 640px) {
-  .cardBody {
-    padding: 10px 8px;
+/* ---------- Responsive (reacts to card width) ---------- */
+@container (max-width: 15rem) {
+  .body {
+    gap: 0.375rem;
+    padding: 0.625rem;
   }
-  .cardTitle {
-    font-size: 13px;
-    height: 34px;
+
+  .titleWrap {
+    font-size: 0.8125rem;
   }
-  .currentPrice {
-    font-size: 15.5px;
+
+  .description {
+    font-size: 0.75rem;
   }
-  .actionRow {
-    grid-template-columns: 1fr;
-    gap: 6px;
+
+  .price {
+    font-size: 1rem;
   }
-  .addToCartBtn, .viewBtn {
-    padding: 7px 6px;
-    font-size: 11.5px;
+
+  .getNowBtn {
+    padding: 0.5rem;
+    font-size: 0.75rem;
   }
-  .wishlistBtn {
-    width: 28px;
-    height: 28px;
-    top: 6px;
-    right: 6px;
+}
+
+@container (min-width: 20rem) {
+  .body {
+    gap: 0.625rem;
+    padding: 1.125rem;
+  }
+
+  .titleWrap {
+    font-size: 1.0625rem;
+  }
+
+  .description {
+    font-size: 0.875rem;
+  }
+
+  .price {
+    font-size: 1.375rem;
+  }
+}
+
+/* Fixed image height per screen size */
+@media (min-width: 40.0625rem) {
+  .card {
+    --media-height: 14rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .card {
+    --media-height: 15rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .card {
+    --media-height: 10.5rem;
+  }
+
+  .wishBtn {
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .badges {
+    top: 0.5rem;
+    left: 0.5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .card,
+  .image,
+  .wishBtn,
+  .getNowBtn,
+  .cartBtn {
+    transition: none;
+  }
+
+  .wishActive {
+    animation: none;
+  }
+
+  .card:hover,
+  .card:hover .image {
+    transform: none;
   }
 }

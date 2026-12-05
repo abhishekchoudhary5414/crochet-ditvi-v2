@@ -22,7 +22,11 @@ export function buildProductMetadata(product: any): Metadata {
   return {
     title: pageTitle,
     description: pageDescription,
-    keywords: product.seoKeywords ? product.seoKeywords.split(',').map((k: string) => k.trim()) : undefined,
+    keywords: Array.isArray(product.seoKeywords)
+      ? product.seoKeywords.map((k: unknown) => String(k).trim()).filter(Boolean)
+      : typeof product.seoKeywords === 'string'
+        ? product.seoKeywords.split(',').map((k: string) => k.trim()).filter(Boolean)
+        : undefined,
     alternates: {
       canonical: productUrl,
     },
@@ -125,7 +129,7 @@ export function generateOrganizationJsonLd() {
     name: SITE_NAME,
     url: SITE_URL,
     logo: `${SITE_URL}/logo.png`,
-    sameAs: ['https://www.instagram.com/rehas.in'],
+    sameAs: ['https://www.instagram.com/ditvi-crochet.in'],
     contactPoint: {
       '@type': 'ContactPoint',
       telephone: '+91-9517973153',

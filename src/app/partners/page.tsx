@@ -19,16 +19,16 @@ import styles from './Partners.module.css';
 
 export const metadata = {
   title: 'Official Partners & Backlinks Network | Ditvi Crochet',
-  description: 'Explore the authoritative digital ecosystem and certified technology partners of REHAS, Grace Technologies UK, and AnkSquare.',
+  description: 'Explore the authoritative digital ecosystem and certified technology partners of Ditvi Crochet, Grace Technologies UK, and AnkSquare.',
 };
 
 export default function PartnersPage() {
   const partners = [
     {
-      id: 'rehas',
-      name: 'REHAS Vedic Astrology Portal',
-      url: 'https://rehas.in',
-      displayUrl: 'rehas.in',
+      id: 'ditvi-crochet',
+      name: 'Ditvi Crochet Vedic Astrology Portal',
+      url: 'https://ditvi-crochet.in',
+      displayUrl: 'ditvi-crochet.in',
       tag: 'Primary Sanctum Portal',
       description: 'The master Vedic astrology sanctuary offering personalized Kundli readings, gemstone energization, and authentic astrological remedial sciences.',
       icon: <Sparkles size={26} />,
@@ -78,7 +78,7 @@ export default function PartnersPage() {
           </div>
           <h1 className={styles.title}>Strategic Partners &amp; Canonical Network</h1>
           <p className={styles.subtitle}>
-            REHAS collaborates with global technology innovators and authoritative platforms to deliver 
+            Ditvi Crochet collaborates with global technology innovators and authoritative platforms to deliver 
             uncompromising digital performance, verified security, and authentic Vedic spiritual crochet items.
           </p>
         </section>

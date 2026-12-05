@@ -94,7 +94,7 @@ export default function CheckoutAuthModal({
 
       const appliedCoupon = tab === 'REGISTER' && offer?.code ? offer.code : null;
       if (appliedCoupon && typeof window !== 'undefined') {
-        sessionStorage.setItem('rehas_auto_coupon', appliedCoupon);
+        sessionStorage.setItem('ditvi-crochet_auto_coupon', appliedCoupon);
       }
 
       await mergeLocalStoreWithServer();

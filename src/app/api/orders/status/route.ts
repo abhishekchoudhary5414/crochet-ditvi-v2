@@ -13,7 +13,7 @@ export async function GET(req: Request) {
   if (!token) return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
 
   try {
-    const secret = process.env.JWT_SECRET || 'rehas_admin_jwt_secret_token_2026';
+    const secret = process.env.JWT_SECRET || 'ditvi-crochet_admin_jwt_secret_token_2026';
     const decoded = jwt.verify(token, secret) as { userId?: string; email?: string };
     if (!decoded.userId) return NextResponse.json({ error: 'Invalid session' }, { status: 401 });
 

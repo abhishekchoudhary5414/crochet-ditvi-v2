@@ -11,7 +11,7 @@ export async function GET() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const secret = process.env.JWT_SECRET || 'rehas_admin_jwt_secret_token_2026';
+    const secret = process.env.JWT_SECRET || 'ditvi-crochet_admin_jwt_secret_token_2026';
     let decoded: any;
     try {
       decoded = jwt.verify(token, secret);
@@ -65,7 +65,7 @@ export async function DELETE(req: Request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const secret = process.env.JWT_SECRET || 'rehas_admin_jwt_secret_token_2026';
+    const secret = process.env.JWT_SECRET || 'ditvi-crochet_admin_jwt_secret_token_2026';
     let decoded: any;
     try {
       decoded = jwt.verify(token, secret);

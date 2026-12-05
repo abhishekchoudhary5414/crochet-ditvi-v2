@@ -22,14 +22,14 @@ import { generateOrganizationJsonLd, SITE_NAME, SITE_URL } from '@/lib/seo-helpe
 import HowWeWork from '@/components/home/HowWeWork';
 
 export const metadata: Metadata = {
-  title: 'REHAS | Vedic Astrology & Crystal Energy Bracelets',
+  title: 'Ditvi Crochet | Vedic Astrology & Crystal Energy Bracelets',
   description:
     'Consecrated natural crystal bracelets tuned to your Kundli & Mulank. Certified gemstones with pan-India delivery.',
   alternates: {
     canonical: SITE_URL,
   },
   openGraph: {
-    title: 'REHAS | Vedic Astrology & Crystal Energy Bracelets',
+    title: 'Ditvi Crochet | Vedic Astrology & Crystal Energy Bracelets',
     description:
       'Consecrated natural crystal bracelets tuned to your Kundli & Mulank. Certified gemstones with pan-India delivery.',
     url: SITE_URL,
@@ -43,13 +43,13 @@ export const metadata: Metadata = {
         width: 1200,
         height: 630,
         type: 'image/png',
-        alt: 'REHAS | Vedic Astrology & Crystal Energy Bracelets',
+        alt: 'Ditvi Crochet | Vedic Astrology & Crystal Energy Bracelets',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'REHAS | Vedic Astrology & Crystal Energy Bracelets',
+    title: 'Ditvi Crochet | Vedic Astrology & Crystal Energy Bracelets',
     description:
       'Consecrated natural crystal bracelets tuned to your Kundli & Mulank. Certified gemstones with pan-India delivery.',
     images: [`${SITE_URL}/og-image.png`],
@@ -64,75 +64,144 @@ export default async function HomePage() {
   let newArrivals: any[] = [];
   let blogs: any[] = [];
   let heroProducts: any[] = [];
+  let youtubePosts: any[] = [];
 
   const productSelect = {
     id: true,
     slug: true,
     name: true,
     price: true,
-    compareAtPrice: true,
-    primaryImage: true,
+    compare_at_price: true,
+    primary_image_url: true,
+    product_media: { orderBy: { position: 'asc' as const }, take: 1, select: { url: true } },
     rating: true,
-    reviewCount: true,
-    primaryCrystal: true,
-    rulingPlanet: true,
-    inStock: true,
+    review_count: true,
+    material: true,
+    status: true,
+    stock_quantity: true,
   };
 
   try {
     const [cats, bests, news, blogPosts] = await Promise.all([
-      prisma.category.findMany({
+      prisma.categories.findMany({
         select: {
           id: true,
           name: true,
           slug: true,
-          imageUrl: true,
-          driveFileId: true,
+          image_url: true,
+          image_file_id: true,
           description: true,
           products: {
-            where: { inStock: true },
+            where: { status: 'ACTIVE', stock_quantity: { gt: 0 } },
             select: {
               id: true,
               name: true,
               slug: true,
-              shortDescription: true,
+              short_description: true,
               price: true,
-              rootPrice: true,
-              primaryImage: true,
-              createdAt: true,
+              primary_image_url: true,
+              product_media: { orderBy: { position: 'asc' as const }, take: 1, select: { url: true } },
+              created_at: true,
             },
-            orderBy: { createdAt: 'desc' },
+            orderBy: { created_at: 'desc' },
             take: 1,
           },
         },
         take: 8,
       }).catch(() => []),
-      prisma.product.findMany({
-        where: { inStock: true, isBestSeller: true },
+      prisma.products.findMany({
+        where: {
+          status: 'ACTIVE',
+          stock_quantity: { gt: 0 },
+          OR: [{ is_best_seller: true }, { is_featured: true }],
+        },
         select: productSelect,
+        orderBy: [{ is_best_seller: 'desc' }, { created_at: 'desc' }],
         take: 4,
       }).catch(() => []),
-      prisma.product.findMany({
-        where: { inStock: true },
+      prisma.products.findMany({
+        where: { status: 'ACTIVE', stock_quantity: { gt: 0 } },
         select: productSelect,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { created_at: 'desc' },
         take: 4,
       }).catch(() => []),
-      prisma.blog.findMany({
-        where: { published: true },
-        select: { id: true, title: true, slug: true, summary: true, imageUrl: true, createdAt: true },
+      prisma.blogs.findMany({
+        where: { status: 'ACTIVE', OR: [{ published_at: { not: null } }] },
+        select: { id: true, title: true, slug: true, excerpt: true, featured_image_url: true, created_at: true },
         take: 2,
       }).catch(() => []),
     ]);
-    categories = cats;
-    heroProducts = cats.slice(0, 6).map((cat: any) => ({
-      category: cat,
-      product: Array.isArray(cat.products) && cat.products.length > 0
-        ? cat.products[0]
-        : null,
+    categories = cats.map((cat: any) => ({
+      id: String(cat.id),
+      name: String(cat.name),
+      slug: String(cat.slug),
+      imageUrl: cat.image_url ?? null,
+      driveFileId: cat.image_file_id ?? null,
+      description: cat.description ?? null,
     }));
-    bestSellers = bests;
-    newArrivals = news;
+    const normalizeProduct = (product: any) => ({
+      id: product.id,
+      slug: product.slug,
+      name: product.name,
+      price: Number(product.price ?? 0),
+      compareAtPrice: product.compare_at_price == null ? null : Number(product.compare_at_price),
+      primaryImage:
+        product.primary_image_url ||
+        product.product_media?.[0]?.url ||
+        product.media?.[0]?.url ||
+        '/images/ditvi-crochet-logo.png',
+      primaryImageUrl: product.primary_image_url ?? null,
+      media: (product.product_media || product.media || []).map((item: any) => ({ url: item.url ?? null })),
+      rating: Number(product.rating ?? 0),
+      reviewCount: Number(product.review_count ?? 0),
+      primaryCrystal: product.material || null,
+      rulingPlanet: null,
+      inStock: Number(product.stock_quantity ?? 0) > 0,
+      stockQuantity: Number(product.stock_quantity ?? 0),
+      isBestSeller: Boolean(product.is_best_seller),
+    });
+
+    heroProducts = cats.slice(0, 6).map((cat: any) => {
+      const rawProduct = Array.isArray(cat.products) && cat.products.length > 0
+        ? cat.products[0]
+        : null;
+
+      const product = rawProduct
+        ? {
+            id: String(rawProduct.id),
+            name: String(rawProduct.name),
+            slug: String(rawProduct.slug),
+            shortDescription: String(rawProduct.short_description ?? ''),
+            price: Number(rawProduct.price ?? 0),
+            primaryImage:
+              rawProduct.primary_image_url ||
+              rawProduct.product_media?.[0]?.url ||
+              null,
+            primaryImageUrl:
+              rawProduct.primary_image_url ||
+              rawProduct.product_media?.[0]?.url ||
+              null,
+            media: Array.isArray(rawProduct.product_media)
+              ? rawProduct.product_media.map((item: any) => ({ url: String(item.url ?? '') }))
+              : [],
+          }
+        : null;
+
+      return {
+        category: {
+          id: String(cat.id),
+          name: String(cat.name),
+          slug: String(cat.slug),
+          description: cat.description == null ? null : String(cat.description),
+          imageUrl: cat.image_url ?? null,
+          driveFileId: cat.image_file_id ?? null,
+        },
+        product,
+      };
+    });
+
+    bestSellers = (bests.length > 0 ? bests : news).map(normalizeProduct);
+    newArrivals = news.map(normalizeProduct);
     blogs = blogPosts;
   } catch (err) {
     console.error('Database fetch error on HomePage:', err);

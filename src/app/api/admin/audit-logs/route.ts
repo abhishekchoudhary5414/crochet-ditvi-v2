@@ -24,14 +24,14 @@ export async function GET() {
           purpose: true,
           isUsed: true,
           createdAt: true,
-          usedAt: true,
+          used_at: true,
         },
       }),
       prisma.authSession.findMany({
         take: 15,
         orderBy: { createdAt: 'desc' },
         include: {
-          user: {
+          users: {
             select: { name: true, email: true, role: true },
           },
         },
@@ -59,7 +59,7 @@ export async function GET() {
       events.push({
         id: `user-reg-${u.id}`,
         title: 'New Patron Registered',
-        description: `${u.name} (${u.email}) created a new account on REHAS.`,
+        description: `${u.name} (${u.email}) created a new account on Ditvi Crochet.`,
         type: 'user',
         category: 'Registration',
         timestamp: u.createdAt,
@@ -72,12 +72,12 @@ export async function GET() {
     recentSessions.forEach((s) => {
       events.push({
         id: `user-login-${s.id}`,
-        title: s.user.role === 'ADMIN' ? 'Admin Signed In' : 'User Patron Logged In',
-        description: `${s.user.name} (${s.user.email}) authenticated and created an active web session.`,
+        title: s.users.role === 'ADMIN' ? 'Admin Signed In' : 'User Patron Logged In',
+        description: `${s.users.name} (${s.users.email}) authenticated and created an active web session.`,
         type: 'security',
         category: 'Login',
         timestamp: s.createdAt,
-        email: s.user.email,
+        email: s.users.email,
         unread: false,
       });
     });
@@ -93,7 +93,7 @@ export async function GET() {
             : `Patron (${o.email}) initiated forgot password and requested a verification OTP.`,
           type: 'security',
           category: o.isUsed ? 'Password Reset' : 'Forgot Password',
-          timestamp: o.isUsed && o.usedAt ? o.usedAt : o.createdAt,
+          timestamp: o.isUsed && o.used_at ? o.used_at : o.createdAt,
           email: o.email,
           unread: !o.isUsed,
         });

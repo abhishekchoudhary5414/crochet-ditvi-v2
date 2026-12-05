@@ -1,14 +1,16 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
-import { 
-  SlidersHorizontal, 
-  X, 
-  Check, 
-  Sparkles, 
+import {
+  SlidersHorizontal,
+  X,
+  Check,
   RotateCcw,
-  ArrowRight
+  ArrowRight,
+  Tag,
+  IndianRupee,
+  Heart,
 } from 'lucide-react';
 import styles from './ShopMobileFilter.module.css';
 
@@ -22,80 +24,132 @@ interface ShopMobileFilterProps {
   categories: CategoryItem[];
   totalCount: number;
   currentCategory?: string;
-  currentMulank?: string;
   currentPriceRange?: string;
   currentSort?: string;
   currentSearch?: string;
+}
+
+interface UrlParams {
+  category?: string;
+  priceRange?: string;
+  sort?: string;
+  search?: string;
+}
+
+// Defined once, outside the component (no re-creation on every render)
+const PRICE_OPTIONS: ReadonlyArray<{ label: string; value: string | null }> = [
+  { label: 'Any Price', value: null },
+  { label: 'Under ₹1,000', value: 'under-1000' },
+  { label: '₹1,000 - ₹1,500', value: '1000-1500' },
+  { label: '₹1,500 - ₹2,000', value: '1500-2000' },
+  { label: 'Over ₹2,000', value: 'above-2000' },
+];
+
+function buildUrl(params: UrlParams, overrides: Record<string, string | null>) {
+  const q = new URLSearchParams();
+  if (params.category) q.set('category', params.category);
+  if (params.search) q.set('search', params.search);
+  if (params.sort && params.sort !== 'popular') q.set('sort', params.sort);
+  if (params.priceRange) q.set('priceRange', params.priceRange);
+
+  for (const key in overrides) {
+    const val = overrides[key];
+    if (val === null) q.delete(key);
+    else q.set(key, val);
+  }
+
+  const qs = q.toString();
+  return qs ? `/shop?${qs}` : '/shop';
 }
 
 export default function ShopMobileFilter({
   categories,
   totalCount,
   currentCategory,
-  currentMulank,
   currentPriceRange,
   currentSort,
   currentSearch,
 }: ShopMobileFilterProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
 
-  // Prevent background scrolling when drawer is open
+  const open = useCallback(() => setIsOpen(true), []);
+  const close = useCallback(() => setIsOpen(false), []);
+
+  // Scroll lock, Escape to close, focus the drawer, return focus on close
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
-    }
+    if (!isOpen) return;
+    const trigger = triggerRef.current;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsOpen(false);
+    };
+    document.body.style.overflow = 'hidden';
+    document.addEventListener('keydown', onKey);
+    closeRef.current?.focus();
     return () => {
       document.body.style.overflow = '';
+      document.removeEventListener('keydown', onKey);
+      trigger?.focus();
     };
   }, [isOpen]);
 
-  const activeFiltersCount = [
-    currentCategory,
-    currentMulank,
-    currentPriceRange,
-  ].filter(Boolean).length;
+  const params: UrlParams = {
+    category: currentCategory,
+    priceRange: currentPriceRange,
+    sort: currentSort,
+    search: currentSearch,
+  };
 
-  function buildUrl(overrides: Record<string, string | null>) {
-    const q = new URLSearchParams();
-    if (currentCategory) q.set('category', currentCategory);
-    if (currentMulank) q.set('mulank', currentMulank);
-    if (currentSearch) q.set('search', currentSearch);
-    if (currentSort && currentSort !== 'popular') q.set('sort', currentSort);
-    if (currentPriceRange) q.set('priceRange', currentPriceRange);
+  // Applied filter chips (each one removes itself when tapped)
+  const activeFilters = useMemo(() => {
+    const list: { key: string; label: string; href: string }[] = [];
+    const p: UrlParams = {
+      category: currentCategory,
+      priceRange: currentPriceRange,
+      sort: currentSort,
+      search: currentSearch,
+    };
+    if (currentCategory) {
+      const cat = categories.find((c) => c.slug === currentCategory);
+      list.push({
+        key: 'category',
+        label: cat ? cat.name : currentCategory,
+        href: buildUrl(p, { category: null, page: '1' }),
+      });
+    }
+    if (currentPriceRange) {
+      const price = PRICE_OPTIONS.find((o) => o.value === currentPriceRange);
+      list.push({
+        key: 'price',
+        label: price ? price.label : currentPriceRange,
+        href: buildUrl(p, { priceRange: null, page: '1' }),
+      });
+    }
+    return list;
+  }, [categories, currentCategory, currentPriceRange, currentSort, currentSearch]);
 
-    Object.entries(overrides).forEach(([key, val]) => {
-      if (val === null) {
-        q.delete(key);
-      } else {
-        q.set(key, val);
-      }
-    });
-
-    const qs = q.toString();
-    return qs ? `/shop?${qs}` : '/shop';
-  }
+  const activeCount = activeFilters.length;
 
   return (
     <>
-      {/* Floating Bottom Bar for Mobile View Only */}
-      <div className={styles.mobileBottomBar}>
+      {/* Floating bar (mobile + tablet) */}
+      <div className={styles.bottomBar}>
         <button
+          ref={triggerRef}
           type="button"
-          onClick={() => setIsOpen(true)}
-          className={styles.filterTriggerBtn}
-          aria-label="Open Filters"
+          onClick={open}
+          className={styles.triggerBtn}
+          aria-haspopup="dialog"
+          aria-expanded={isOpen}
         >
           <SlidersHorizontal size={17} />
           <span>Filters</span>
-          {activeFiltersCount > 0 && (
-            <span className={styles.activeCountBadge}>{activeFiltersCount}</span>
-          )}
+          {activeCount > 0 && <span className={styles.countBadge}>{activeCount}</span>}
         </button>
 
-        {activeFiltersCount > 0 && (
-          <Link href="/shop" className={styles.quickResetBtn}>
+        {activeCount > 0 && (
+          <Link href="/shop" className={styles.quickReset}>
             <RotateCcw size={14} />
             <span>Reset</span>
           </Link>
@@ -103,124 +157,143 @@ export default function ShopMobileFilter({
       </div>
 
       {/* Backdrop */}
-      <div 
-        className={isOpen ? styles.backdropActive : styles.backdrop}
-        onClick={() => setIsOpen(false)}
+      <div
+        className={`${styles.backdrop} ${isOpen ? styles.backdropOpen : ''}`}
+        onClick={close}
         aria-hidden="true"
       />
 
-      {/* Sliding Drawer from RIGHT SIDE (as requested) */}
-      <aside 
-        className={isOpen ? styles.drawerOpen : styles.drawerClosed}
-        aria-label="Filter Options"
+      {/* Drawer from the right */}
+      <aside
+        className={`${styles.drawer} ${isOpen ? styles.drawerOpen : ''}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Filter crochet products"
+        aria-hidden={!isOpen}
       >
-        {/* Drawer Header */}
-        <div className={styles.drawerHeader}>
-          <div className={styles.headerTitleWrap}>
-            <SlidersHorizontal size={18} color="var(--primary)" />
-            <h2 className={styles.drawerTitle}>Filter Bracelets</h2>
+        <header className={styles.header}>
+          <div className={styles.headerTitle}>
+            <SlidersHorizontal size={18} className={styles.headerIcon} />
+            <h2 className={styles.title}>Filter Products</h2>
             <span className={styles.itemCount}>({totalCount})</span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {activeFiltersCount > 0 && (
-              <Link 
-                href="/shop" 
-                onClick={() => setIsOpen(false)} 
-                className={styles.headerResetLink}
-              >
-                Clear All
+          <div className={styles.headerActions}>
+            {activeCount > 0 && (
+              <Link href="/shop" onClick={close} className={styles.clearLink}>
+                Clear all
               </Link>
             )}
             <button
+              ref={closeRef}
               type="button"
-              onClick={() => setIsOpen(false)}
-              className={styles.drawerCloseBtn}
-              aria-label="Close Filters"
+              onClick={close}
+              className={styles.closeBtn}
+              aria-label="Close filters"
             >
               <X size={20} />
             </button>
           </div>
-        </div>
+        </header>
 
-        {/* Drawer Scrollable Body */}
-        <div className={styles.drawerBody}>
+        <div className={styles.body}>
+          {/* Applied filters */}
+          {activeCount > 0 && (
+            <section className={styles.section}>
+              <h3 className={styles.sectionTitle}>Applied</h3>
+              <div className={styles.chipRow}>
+                {activeFilters.map((f) => (
+                  <Link
+                    key={f.key}
+                    href={f.href}
+                    onClick={close}
+                    className={styles.appliedChip}
+                    aria-label={`Remove filter ${f.label}`}
+                  >
+                    <span>{f.label}</span>
+                    <X size={13} />
+                  </Link>
+                ))}
+              </div>
+            </section>
+          )}
+
           {/* Categories */}
-          <div className={styles.filterSection}>
-            <h3 className={styles.sectionTitle}>Sacred Intention &amp; Category</h3>
-            <div className={styles.categoryList}>
+          <section className={styles.section}>
+            <h3 className={styles.sectionTitle}>
+              <Tag size={15} />
+              <span>Category</span>
+            </h3>
+            <div className={styles.chipRow}>
               <Link
-                href={buildUrl({ category: null, page: '1' })}
-                onClick={() => setIsOpen(false)}
-                className={`${styles.categoryPill} ${!currentCategory ? styles.categoryPillActive : ''}`}
+                href={buildUrl(params, { category: null, page: '1' })}
+                onClick={close}
+                className={`${styles.chip} ${!currentCategory ? styles.chipActive : ''}`}
               >
-                <span>All Intentions</span>
+                <span>All Products</span>
                 {!currentCategory && <Check size={14} />}
               </Link>
-              {categories.map((c) => (
-                <Link
-                  key={c.id}
-                  href={buildUrl({ category: c.slug, page: '1' })}
-                  onClick={() => setIsOpen(false)}
-                  className={`${styles.categoryPill} ${currentCategory === c.slug ? styles.categoryPillActive : ''}`}
-                >
-                  <span>{c.name}</span>
-                  {currentCategory === c.slug && <Check size={14} />}
-                </Link>
-              ))}
-            </div>
-          </div>
-
-          {/* Price Range Filter */}
-          <div className={styles.filterSection}>
-            <h3 className={styles.sectionTitle}>Price (₹ INR)</h3>
-            <div className={styles.priceList}>
-              {[
-                { label: 'Any Price', val: null },
-                { label: 'Under ₹1,000', val: 'under-1000' },
-                { label: '₹1,000 - ₹1,500', val: '1000-1500' },
-                { label: '₹1,500 - ₹2,000', val: '1500-2000' },
-                { label: 'Over ₹2,000', val: 'above-2000' },
-              ].map((p, idx) => {
-                const isActive = p.val === currentPriceRange || (!p.val && !currentPriceRange);
+              {categories.map((c) => {
+                const active = currentCategory === c.slug;
                 return (
                   <Link
-                    key={idx}
-                    href={buildUrl({ priceRange: p.val, page: '1' })}
-                    onClick={() => setIsOpen(false)}
-                    className={`${styles.priceOption} ${isActive ? styles.priceOptionActive : ''}`}
+                    key={c.id}
+                    href={buildUrl(params, { category: c.slug, page: '1' })}
+                    onClick={close}
+                    className={`${styles.chip} ${active ? styles.chipActive : ''}`}
                   >
-                    <span>{p.label}</span>
-                    {isActive && <Check size={14} />}
+                    <span>{c.name}</span>
+                    {active && <Check size={14} />}
                   </Link>
                 );
               })}
             </div>
-          </div>
+          </section>
 
-          {/* Sanctum note */}
-          <div className={styles.sanctumNote}>
-            <div className={styles.sanctumHeader}>
-              <Sparkles size={14} color="var(--secondary)" />
-              <span>Patna Consecration Sanctum</span>
+          {/* Price */}
+          <section className={styles.section}>
+            <h3 className={styles.sectionTitle}>
+              <IndianRupee size={15} />
+              <span>Price</span>
+            </h3>
+            <div className={styles.priceGrid}>
+              {PRICE_OPTIONS.map((p) => {
+                const active = p.value === (currentPriceRange ?? null);
+                return (
+                  <Link
+                    key={p.label}
+                    href={buildUrl(params, { priceRange: p.value, page: '1' })}
+                    onClick={close}
+                    className={`${styles.priceOption} ${active ? styles.chipActive : ''}`}
+                  >
+                    <span>{p.label}</span>
+                    {active && <Check size={14} />}
+                  </Link>
+                );
+              })}
             </div>
-            <p className={styles.sanctumText}>
-              All items are energized with Vedic Beej Mantras and certified for sacred spiritual usage.
+          </section>
+
+          {/* Brand note */}
+          <div className={styles.note}>
+            <div className={styles.noteHeader}>
+              <Heart size={14} />
+              <span>Handmade by Ditvi Crochet</span>
+            </div>
+            <p className={styles.noteText}>
+              Every piece is hand-crocheted with soft, quality yarn and made with love, just for you.
             </p>
           </div>
         </div>
 
-        {/* Drawer Footer CTA */}
-        <div className={styles.drawerFooter}>
-          <button
-            type="button"
-            onClick={() => setIsOpen(false)}
-            className={styles.applyBtn}
-          >
-            <span>Apply Filters ({totalCount} items)</span>
+        <footer className={styles.footer}>
+          <button type="button" onClick={close} className={styles.applyBtn}>
+            <span>
+              Show {totalCount} {totalCount === 1 ? 'product' : 'products'}
+            </span>
             <ArrowRight size={16} />
           </button>
-        </div>
+        </footer>
       </aside>
     </>
   );

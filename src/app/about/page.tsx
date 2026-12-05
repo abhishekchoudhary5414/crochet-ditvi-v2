@@ -28,15 +28,15 @@ import styles from './About.module.css';
 export const metadata: Metadata = {
   title: 'About Ditvi Crochet | Consecrated Vedic Crystals & Astro Jyotish',
   description:
-    'Discover the spiritual genesis of REHAS. Hand-selected, 100% natural astrological crystal bracelets and Rudrakshas energized with authentic Vedic Prana Pratishtha rites in Patna, Bihar.',
+    'Discover the spiritual genesis of Ditvi Crochet. Hand-selected, 100% natural astrological crystal bracelets and Rudrakshas energized with authentic Vedic Prana Pratishtha rites in Patna, Bihar.',
   alternates: {
-    canonical: 'https://rehas.in/about',
+    canonical: 'https://ditvi-crochet.in/about',
   },
   openGraph: {
     title: 'About Ditvi Crochet | Authentic Vedic Consecration',
     description:
       'Bridging ancient Hindu temple wisdom with contemporary metaphysical life. Naturally mined gemstones, energized with Beej Mantras & holy Ganga Jal.',
-    url: 'https://rehas.in/about',
+    url: 'https://ditvi-crochet.in/about',
     siteName: 'Ditvi Crochet',
     type: 'website',
   },
@@ -129,7 +129,7 @@ export default async function AboutPage() {
           <BreadcrumbNav
             items={[
               { label: 'Home', href: '/' },
-              { label: 'About REHAS', href: '/about' },
+              { label: 'About Ditvi Crochet', href: '/about' },
             ]}
           />
         </div>
@@ -165,9 +165,9 @@ export default async function AboutPage() {
           <div className={styles.storyGrid}>
             <div className={styles.storyCard}>
               <span className={styles.storyTag}>The Spiritual Genesis</span>
-              <h2 className={styles.sectionHeading}>The Purpose Behind REHAS</h2>
+              <h2 className={styles.sectionHeading}>The Purpose Behind Ditvi Crochet</h2>
               <p className={styles.storyText}>
-                In an era where synthetic beads and factory glass are mass-marketed as &ldquo;healing jewelry,&rdquo; <strong>REHAS</strong> was conceived to preserve the sanctity of authentic Vedic remedial science.
+                In an era where synthetic beads and factory glass are mass-marketed as &ldquo;healing jewelry,&rdquo; <strong>Ditvi Crochet</strong> was conceived to preserve the sanctity of authentic Vedic remedial science.
               </p>
               <p className={styles.storyText}>
                 According to the <em>Brihat Samhita</em> and classical <em>Jyotish Shastras</em>, a mineral operates as an antenna for celestial planetary cosmic rays (<em>Kirana</em>). An untreated natural crystal interacts directly with your aura&apos;s meridian points.
@@ -214,7 +214,7 @@ export default async function AboutPage() {
         <section className={styles.pillarsSection}>
           <div className={styles.sectionHeaderCenter}>
             <span className={styles.sectionEyebrow}>Our Spiritual Pledges</span>
-            <h2 className={styles.sectionHeadingCenter}>The Four Pillars of REHAS Sanctity</h2>
+            <h2 className={styles.sectionHeadingCenter}>The Four Pillars of Ditvi Crochet Sanctity</h2>
             <p className={styles.sectionSubCenter}>
               What separates our consecrated talismans from ordinary fashion accessories.
             </p>
@@ -323,7 +323,7 @@ export default async function AboutPage() {
                 Have a specific astrological dosha, Shani Sade Sati transit, Rahu Mahadasha, or business obstacle? Our Acharyas can infuse your bracelet with customized Sankalpa using your birth date, time, and Gotra.
               </p>
               <Link
-                href="https://wa.me/919517973153?text=Pranam%20REHAS%20Sanctum!%20I%20would%20like%20personalized%20astrological%20energization%20guidance."
+                href="https://wa.me/919517973153?text=Pranam%20Ditvi Crochet%20Sanctum!%20I%20would%20like%20personalized%20astrological%20energization%20guidance."
                 target="_blank"
                 className={styles.calloutBtn}
               >

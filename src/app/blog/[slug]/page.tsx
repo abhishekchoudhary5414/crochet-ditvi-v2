@@ -46,13 +46,13 @@ export async function generateMetadata({ params }: PageProps) {
 
   if (!blog) {
     return {
-      title: 'Article Not Found | REHAS',
+      title: 'Article Not Found | Ditvi Crochet',
       description: 'The requested Vedic wisdom article could not be located.',
     };
   }
 
   return {
-    title: `${blog.title} | REHAS Vedic Wisdom`,
+    title: `${blog.title} | Ditvi Crochet Vedic Wisdom`,
     description: blog.summary,
     openGraph: {
       title: blog.title,
@@ -237,7 +237,7 @@ export default async function BlogDetailPage({ params }: PageProps) {
               <div>
                 <h4 className={styles.calloutTitle}>Vedic Sanctification Guarantee</h4>
                 <p className={styles.calloutText}>
-                  Every gemstone and Rudraksha bracelet created by REHAS is consecrated in our Patna Vedic sanctum
+                  Every gemstone and Rudraksha bracelet created by Ditvi Crochet is consecrated in our Patna Vedic sanctum
                   with sacred Ganga jal, Panchamrit, and 108 Beej Mantra recitations. Wear your sacred jewel with reverent
                   intentions to manifest peace, protection, and planetary alignment.
                 </p>

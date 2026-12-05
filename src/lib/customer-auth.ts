@@ -2,7 +2,7 @@ import { cookies } from 'next/headers';
 import jwt from 'jsonwebtoken';
 
 const CUSTOMER_TOKEN_COOKIE = 'customer_token';
-const JWT_SECRET = process.env.JWT_SECRET || 'rehas_admin_jwt_secret_token_2026';
+const JWT_SECRET = process.env.JWT_SECRET || 'ditvi-crochet_admin_jwt_secret_token_2026';
 
 export interface CustomerTokenPayload {
   userId: string;

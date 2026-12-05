@@ -2,8 +2,8 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { cookies } from 'next/headers';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'rehas_sacred_astrology_super_jwt_secret_2026';
-const TOKEN_NAME = 'rehas_auth_token';
+const JWT_SECRET = process.env.JWT_SECRET || 'ditvi-crochet_sacred_astrology_super_jwt_secret_2026';
+const TOKEN_NAME = 'ditvi-crochet_auth_token';
 
 export interface TokenPayload {
   userId: string;

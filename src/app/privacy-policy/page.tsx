@@ -164,7 +164,7 @@ export default function PrivacyPolicyPage() {
                 For any data inquiries, erasure requests, or privacy questions, please contact our designated Patron Grievance Officer:
               </p>
               <div className={styles.calloutBox}>
-                <p><strong>Grievance Officer:</strong> REHAS Compliance Desk</p>
+                <p><strong>Grievance Officer:</strong> Ditvi Crochet Compliance Desk</p>
                 <p><strong>Physical Sanctum:</strong> {siteConfig.contact.address.fullAddress}</p>
                 <p>
                   <strong>Official Email:</strong>{' '}

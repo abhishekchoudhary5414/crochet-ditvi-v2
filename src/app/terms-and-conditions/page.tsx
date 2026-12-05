@@ -99,7 +99,7 @@ export default function TermsAndConditionsPage() {
               </div>
               <p className={styles.paragraph}>
                 By visiting, browsing, or purchasing handcrafted crochet items from{' '}
-                <strong>{siteConfig.brand.name} {siteConfig.brand.subName}</strong> (hereinafter referred to as &ldquo;REHAS&rdquo;, &ldquo;we&rdquo;, or &ldquo;our&rdquo;), you agree to be bound by these Terms and Conditions, our{' '}
+                <strong>{siteConfig.brand.name} {siteConfig.brand.subName}</strong> (hereinafter referred to as &ldquo;Ditvi Crochet&rdquo;, &ldquo;we&rdquo;, or &ldquo;our&rdquo;), you agree to be bound by these Terms and Conditions, our{' '}
                 <Link href="/privacy-policy">Privacy Policy</Link>, and our 7-Day Doorstep Replacement Guidelines.
               </p>
             </section>

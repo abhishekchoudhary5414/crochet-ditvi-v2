@@ -28,7 +28,7 @@ import styles from './WishlistPage.module.css';
 
 type SortKey = 'saved' | 'low' | 'high' | 'name';
 
-const FALLBACK_IMAGE = '/images/rehas-logo.png';
+const FALLBACK_IMAGE = '/images/ditvi-crochet-logo.png';
 const FALLBACK_PRICE = 499;
 const EXIT_MS = 300;
 
@@ -139,13 +139,13 @@ export default function WishlistPage() {
     const handleUpdate = () => {
       setItems(getWishlist());
     };
-    window.addEventListener('rehas_wishlist_updated', handleUpdate);
+    window.addEventListener('ditvi-crochet_wishlist_updated', handleUpdate);
     window.addEventListener('storage', handleUpdate);
 
     const pending = timers.current;
     return () => {
       cancelled = true;
-      window.removeEventListener('rehas_wishlist_updated', handleUpdate);
+      window.removeEventListener('ditvi-crochet_wishlist_updated', handleUpdate);
       window.removeEventListener('storage', handleUpdate);
       pending.forEach(clearTimeout);
       if (toastTimer.current) clearTimeout(toastTimer.current);

@@ -28,7 +28,7 @@ type AccountData = {
 };
 type ReviewTarget = { productId: string; productName: string; productImage?: string; orderNumber: string };
 
-const CACHE_KEY = 'rehas_account_cache';
+const CACHE_KEY = 'ditvi-crochet_account_cache';
 const EMPTY_ADDRESS: Address = {
   id: '', fullName: '', phone: '', flatBuilding: '', streetArea: '',
   landmark: '', city: '', state: '', pinCode: '', isDefault: false,
@@ -164,10 +164,10 @@ export default function AccountPage() {
     }
     syncCart();
     window.addEventListener('storage', syncCart);
-    window.addEventListener('rehas_cart_updated', syncCart);
+    window.addEventListener('ditvi-crochet_cart_updated', syncCart);
     return () => {
       window.removeEventListener('storage', syncCart);
-      window.removeEventListener('rehas_cart_updated', syncCart);
+      window.removeEventListener('ditvi-crochet_cart_updated', syncCart);
     };
   }, []);
 
@@ -224,8 +224,8 @@ export default function AccountPage() {
     const syncCount = () => setWishlistCount(getWishlist().length);
     syncCount();
     void syncStoreFromServer().then(syncCount);
-    window.addEventListener('rehas_wishlist_updated', syncCount);
-    return () => window.removeEventListener('rehas_wishlist_updated', syncCount);
+    window.addEventListener('ditvi-crochet_wishlist_updated', syncCount);
+    return () => window.removeEventListener('ditvi-crochet_wishlist_updated', syncCount);
   }, [loadAccount]);
 
   useEffect(() => {
@@ -558,7 +558,7 @@ export default function AccountPage() {
                                 return (
                                   <div className={styles.item} key={item.id}>
                                     <div className={styles.thumb}>
-                                      <img src={item.product?.primaryImage || '/images/rehas-logo.png'} alt={item.product?.name || 'Bracelet'} loading="lazy" />
+                                      <img src={item.product?.primaryImage || '/images/ditvi-crochet-logo.png'} alt={item.product?.name || 'Bracelet'} loading="lazy" />
                                     </div>
                                     <div>
                                       <Link className={styles.itemName} href={`/product/${item.product?.slug || ''}`}>
@@ -570,7 +570,7 @@ export default function AccountPage() {
                                       <Link
                                         className={`${styles.btn} ${styles.btnGhost} ${styles.smallBtn}`}
                                         href="/track-order"
-                                        onClick={() => sessionStorage.setItem('rehas_track_order_num', order.orderNumber)}
+                                        onClick={() => sessionStorage.setItem('ditvi-crochet_track_order_num', order.orderNumber)}
                                       >
                                         Track order <ArrowRight size={14} />
                                       </Link>

@@ -188,12 +188,12 @@ export default function Navbar({ cartCount = 0 }: NavbarProps) {
     };
     sync();
     window.addEventListener('storage', sync);
-    window.addEventListener('rehas_cart_updated', sync);
-    window.addEventListener('rehas_wishlist_updated', sync);
+    window.addEventListener('ditvi-crochet_cart_updated', sync);
+    window.addEventListener('ditvi-crochet_wishlist_updated', sync);
     return () => {
       window.removeEventListener('storage', sync);
-      window.removeEventListener('rehas_cart_updated', sync);
-      window.removeEventListener('rehas_wishlist_updated', sync);
+      window.removeEventListener('ditvi-crochet_cart_updated', sync);
+      window.removeEventListener('ditvi-crochet_wishlist_updated', sync);
     };
   }, [cartCount]);
 

@@ -416,8 +416,8 @@ function Showcase({ items }: { items: ShowcaseItem[] }) {
     };
 
     syncWishes();
-    window.addEventListener('rehas_wishlist_updated', syncWishes);
-    return () => window.removeEventListener('rehas_wishlist_updated', syncWishes);
+    window.addEventListener('ditvi-crochet_wishlist_updated', syncWishes);
+    return () => window.removeEventListener('ditvi-crochet_wishlist_updated', syncWishes);
   }, [items]);
 
   const toggleWish = (item: ShowcaseItem) => {
@@ -779,8 +779,9 @@ interface HeroProduct {
     slug: string;
     shortDescription: string;
     price: number;
-    rootPrice: number | null;
-    primaryImage: string;
+    primaryImage: string | null;
+    primaryImageUrl?: string | null;
+    media?: Array<{ url?: string }>;
   } | null;
 }
 
@@ -794,6 +795,9 @@ function toHeroItems(heroProducts: HeroProduct[]): ShowcaseItem[] {
       ? `https://drive.google.com/thumbnail?id=${category.driveFileId}&sz=w800`
       : '';
 
+    const categoryImage = category.imageUrl || driveImage || '';
+    const productImage = product?.primaryImage || product?.primaryImageUrl || product?.media?.[0]?.url || '';
+
     return {
       id: category.id,
       productId: product?.id ?? null,
@@ -801,12 +805,12 @@ function toHeroItems(heroProducts: HeroProduct[]): ShowcaseItem[] {
       label: category.name,
       title: product?.name || category.name,
       note: category.description || product?.shortDescription || `Explore ${category.name}`,
-      price: product?.rootPrice ?? product?.price
-        ? `Starting at ₹${Math.round(product?.rootPrice ?? product?.price ?? 0).toLocaleString('en-IN')}`
+      price: product
+        ? `Starting at ₹${Math.round(Number(product.price) || 0).toLocaleString('en-IN')}`
         : 'Explore this category',
       href: `/shop?category=${encodeURIComponent(category.slug)}&page=1`,
-      image: product?.primaryImage || '/images/crochet/amigurumi.jpg',
-      categoryImage: category.imageUrl || driveImage || '/images/crochet/amigurumi.jpg',
+      image: productImage || categoryImage || '/images/crochet/amigurumi.jpg',
+      categoryImage: categoryImage || productImage || '/images/crochet/amigurumi.jpg',
       alt: `${product?.name || category.name} - ${category.name}`,
     };
   });

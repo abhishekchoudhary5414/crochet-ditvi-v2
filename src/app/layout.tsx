@@ -4,7 +4,7 @@ import StoreSync from '@/components/common/StoreSync';
 import { SITE_NAME, SITE_URL } from '@/lib/seo-helpers';
 import './globals.css';
 
-const SITE_TITLE = 'REHAS | Vedic Astrology & Crystal Energy Bracelets';
+const SITE_TITLE = 'Ditvi Crochet | Vedic Astrology & Crystal Energy Bracelets';
 const SITE_DESCRIPTION =
   'Consecrated natural crystal bracelets tuned to your Kundli & Mulank. Certified gemstones with pan-India delivery.';
 

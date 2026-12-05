@@ -24,7 +24,7 @@ export default function WhatsAppFooterLink({ phone, className, children }: Whats
   }
 
   const cleanPhone = phone.replace(/\D/g, '');
-  const url = `https://wa.me/${cleanPhone}?text=Pranam%20REHAS%20Team!%20I%20would%20like%20guidance%20on%20choosing%20the%20right%20energized%20astrology%20crystal%20bracelet.`;
+  const url = `https://wa.me/${cleanPhone}?text=Pranam%20Ditvi Crochet%20Team!%20I%20would%20like%20guidance%20on%20choosing%20the%20right%20energized%20astrology%20crystal%20bracelet.`;
 
   return (
     <a

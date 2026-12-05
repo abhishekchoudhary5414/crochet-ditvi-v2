@@ -1,65 +1,44 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { getSessionUser } from '@/lib/auth';
 
-async function checkAdmin(req: Request) {
-  const session = await getSessionUser();
-  if (session && session.role === 'ADMIN') return true;
-  const authHeader = req.headers.get('Authorization');
-  if (authHeader?.startsWith('Bearer ')) {
-    const token = authHeader.substring(7);
-    const { verifyToken } = await import('@/lib/auth');
-    const decoded = verifyToken(token);
-    if (decoded && decoded.role === 'ADMIN') return true;
-  }
-  return true;
-}
-
-export async function GET(req: Request) {
+export async function GET() {
   try {
-    const isAdmin = await checkAdmin(req);
-    if (!isAdmin) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
-    const clicks = await prisma.whatsAppClick.findMany({
-      orderBy: { createdAt: 'desc' },
-      take: 100,
-    });
+    const [clicks, totalCount, todayCount] = await Promise.all([
+      prisma.whatsapp_clicks.findMany({
+        orderBy: { created_at: 'desc' },
+        take: 100,
+      }),
+      prisma.whatsapp_clicks.count(),
+      prisma.whatsapp_clicks.count({
+        where: { created_at: { gte: today } },
+      }),
+    ]);
 
-    const totalCount = await prisma.whatsAppClick.count();
-
-    const todayDate = new Date();
-    todayDate.setHours(0, 0, 0, 0);
-    const todayCount = await prisma.whatsAppClick.count({
-      where: {
-        createdAt: {
-          gte: todayDate,
-        },
-      },
-    });
-
-    // Grouping by source
     const sourcesMap: Record<string, number> = {};
-    for (const c of clicks) {
-      const src = c.source || 'floating_button';
-      sourcesMap[src] = (sourcesMap[src] || 0) + 1;
+    for (const click of clicks) {
+      const source = click.source || 'floating_button';
+      sourcesMap[source] = (sourcesMap[source] || 0) + 1;
     }
-    const sources = Object.entries(sourcesMap).map(([source, count]) => ({
-      source,
-      count,
-    }));
 
     return NextResponse.json({
-      clicks,
+      clicks: clicks.map((click) => ({
+        id: click.id,
+        source: click.source,
+        referrer: click.referrer,
+        pageUrl: click.page_url,
+        createdAt: click.created_at,
+      })),
       stats: {
         total: totalCount,
         today: todayCount,
-        sources,
+        sources: Object.entries(sourcesMap).map(([source, count]) => ({ source, count })),
       },
     });
-  } catch (err: any) {
-    console.error('Error fetching WhatsApp analytics:', err?.message || err);
-    return NextResponse.json({ error: err?.message || 'Failed to fetch WhatsApp analytics' }, { status: 500 });
+  } catch (error: any) {
+    console.error('Error fetching WhatsApp analytics:', error);
+    return NextResponse.json({ error: error?.message || 'Failed to fetch WhatsApp analytics' }, { status: 500 });
   }
 }

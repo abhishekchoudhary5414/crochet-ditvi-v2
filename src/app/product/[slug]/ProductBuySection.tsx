@@ -70,7 +70,7 @@ export default function ProductBuySection({ product }: ProductBuySectionProps) {
         pinCode: pinCode.trim(),
       };
       localStorage.setItem(
-        'rehas_checkout_session',
+        'ditvi-crochet_checkout_session',
         JSON.stringify({ source: 'buy_now', items: [checkoutItem], pinCode: pinCode.trim() })
       );
     } catch {

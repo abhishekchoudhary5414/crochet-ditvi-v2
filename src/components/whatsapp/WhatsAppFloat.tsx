@@ -12,7 +12,7 @@ interface WhatsAppFloatProps {
 
 export default function WhatsAppFloat({
   phoneNumber = siteConfig.contact.whatsappNumber,
-  prefilledMessage = 'Pranam REHAS Team! I would like guidance on choosing the right energized astrology crystal bracelet.',
+  prefilledMessage = 'Pranam Ditvi Crochet Team! I would like guidance on choosing the right energized astrology crystal bracelet.',
 }: WhatsAppFloatProps) {
   const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(prefilledMessage)}`;
 

@@ -22,10 +22,10 @@ export interface WishlistItem {
   image: string;
 }
 
-const CART_KEY = 'rehas_cart';
-const WISHLIST_KEY = 'rehas_wishlist';
-const CART_EVENT = 'rehas_cart_updated';
-const WISHLIST_EVENT = 'rehas_wishlist_updated';
+const CART_KEY = 'ditvi-crochet_cart';
+const WISHLIST_KEY = 'ditvi-crochet_wishlist';
+const CART_EVENT = 'ditvi-crochet_cart_updated';
+const WISHLIST_EVENT = 'ditvi-crochet_wishlist_updated';
 
 let activeSyncPromise: Promise<void> | null = null;
 

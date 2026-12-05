@@ -3,7 +3,7 @@ import { prisma } from '@/lib/prisma';
 import { cookies } from 'next/headers';
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'rehas_admin_jwt_secret_token_2026';
+const JWT_SECRET = process.env.JWT_SECRET || 'ditvi-crochet_admin_jwt_secret_token_2026';
 
 export async function GET(req: Request) {
   try {
@@ -22,10 +22,10 @@ export async function GET(req: Request) {
     }
 
     const reviews = await prisma.review.findMany({
-      where: { productId: targetProductId },
-      orderBy: { createdAt: 'desc' },
+      where: { product_id: targetProductId },
+      orderBy: { created_at: 'desc' },
       include: {
-        user: { select: { name: true } },
+        users: { select: { name: true } },
       },
     });
 

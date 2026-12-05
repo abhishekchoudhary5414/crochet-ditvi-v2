@@ -11,7 +11,7 @@ async function getUserId() {
   if (!token) return null;
 
   try {
-    const secret = process.env.JWT_SECRET || 'rehas_admin_jwt_secret_token_2026';
+    const secret = process.env.JWT_SECRET || 'ditvi-crochet_admin_jwt_secret_token_2026';
     const decoded = jwt.verify(token, secret) as { userId?: string };
     return decoded.userId || null;
   } catch {

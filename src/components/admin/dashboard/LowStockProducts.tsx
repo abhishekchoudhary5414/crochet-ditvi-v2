@@ -40,7 +40,7 @@ export default function LowStockProducts({ items, onUpdateStock }: LowStockProdu
             <div key={item.id} className={styles.row}>
               <div className={styles.left}>
                 <img
-                  src={item.primaryImage || '/images/rehas-logo.png'}
+                  src={item.primaryImage || '/images/ditvi-crochet-logo.png'}
                   alt={item.name}
                   className={styles.thumb}
                 />

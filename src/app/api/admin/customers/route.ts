@@ -3,106 +3,68 @@ import { prisma } from '@/lib/prisma';
 
 export async function GET() {
   try {
-    // 1. Fetch all orders with customer details
-    const allOrders = await prisma.order.findMany({
-      select: {
-        id: true,
-        orderNumber: true,
-        userId: true,
-        customerName: true,
-        customerEmail: true,
-        customerPhone: true,
-        city: true,
-        state: true,
-        pinCode: true,
-        totalAmount: true,
-        paymentStatus: true,
-        shippingStatus: true,
-        createdAt: true,
-      },
-      orderBy: { createdAt: 'desc' },
-    });
-
-    // 2. Fetch all registered CUSTOMER users
-    const users = await prisma.user.findMany({
-      where: { role: 'CUSTOMER' },
-      select: {
-        id: true,
-        name: true,
-        email: true,
-        phone: true,
-        createdAt: true,
-        addresses: {
-          select: {
-            id: true,
-            fullName: true,
-            phone: true,
-            flatBuilding: true,
-            streetArea: true,
-            landmark: true,
-            city: true,
-            state: true,
-            pinCode: true,
-            isDefault: true,
+    const [orders, users] = await Promise.all([
+      prisma.orders.findMany({
+        select: {
+          id: true,
+          order_number: true,
+          user_id: true,
+          customer_name: true,
+          customer_email: true,
+          customer_phone: true,
+          shipping_address: true,
+          total_amount: true,
+          payment_status: true,
+          status: true,
+          created_at: true,
+        },
+        orderBy: { created_at: 'desc' },
+      }),
+      prisma.users.findMany({
+        where: { role: 'CUSTOMER' },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          phone: true,
+          created_at: true,
+          addresses: {
+            select: {
+              id: true,
+              full_name: true,
+              phone: true,
+              address_line1: true,
+              address_line2: true,
+              landmark: true,
+              city: true,
+              state: true,
+              pincode: true,
+              is_default: true,
+            },
           },
         },
-      },
-      orderBy: { createdAt: 'desc' },
-    });
+        orderBy: { created_at: 'desc' },
+      }),
+    ]);
 
-    // Build lookup map of registered users by email and ID
-    const userByEmail = new Map<string, any>();
-    const userById = new Map<string, any>();
+    const customerMap = new Map<string, any>();
 
-    for (const u of users) {
-      userByEmail.set(u.email.toLowerCase().trim(), u);
-      userById.set(u.id, u);
-    }
-
-    // Structure customer aggregation
-    interface CustomerAgg {
-      id: string;
-      userId: string | null;
-      name: string;
-      email: string;
-      phone: string;
-      type: 'Registered Patron' | 'Guest Shopper';
-      joinedAt: Date | string;
-      city: string;
-      state: string;
-      defaultAddress: string;
-      totalOrders: number;
-      totalSpent: number;
-      paidAmount: number;
-      pendingAmount: number;
-      cancelledAmount: number;
-      paidCount: number;
-      pendingCount: number;
-      cancelledCount: number;
-      orders: any[];
-    }
-
-    const customerMap = new Map<string, CustomerAgg>();
-
-    // First populate registered users
-    for (const u of users) {
-      const emailKey = u.email.toLowerCase().trim();
-      const defaultAddr = u.addresses.find((a) => a.isDefault) || u.addresses[0];
-      const addressString = defaultAddr
-        ? `${defaultAddr.flatBuilding}, ${defaultAddr.streetArea}, ${defaultAddr.city}, ${defaultAddr.state} - ${defaultAddr.pinCode}`
-        : 'Location Pending';
-
+    for (const user of users) {
+      const emailKey = user.email.toLowerCase().trim();
+      const defaultAddress = user.addresses.find((address: any) => address.is_default) || user.addresses[0];
       customerMap.set(emailKey, {
-        id: u.id,
-        userId: u.id,
-        name: u.name,
-        email: u.email,
-        phone: u.phone || defaultAddr?.phone || 'N/A',
+        id: user.id,
+        userId: user.id,
+        name: user.name,
+        email: user.email,
+        phone: user.phone || defaultAddress?.phone || 'N/A',
         type: 'Registered Patron',
-        joinedAt: u.createdAt,
-        city: defaultAddr?.city || 'Location Pending',
-        state: defaultAddr?.state || '',
-        defaultAddress: addressString,
+        joinedAt: user.created_at,
+        city: defaultAddress?.city || 'Location Pending',
+        state: defaultAddress?.state || '',
+        defaultAddress: defaultAddress
+          ? `${defaultAddress.address_line1 || ''}${defaultAddress.address_line2 ? ', ' + defaultAddress.address_line2 : ''}, ${defaultAddress.city}, ${defaultAddress.state} - ${defaultAddress.pincode}`
+          : 'Location Pending',
         totalOrders: 0,
         totalSpent: 0,
         paidAmount: 0,
@@ -115,107 +77,82 @@ export async function GET() {
       });
     }
 
-    // Now aggregate each order into its customer (matching by userId or customerEmail)
-    for (const ord of allOrders) {
-      const emailKey = ord.customerEmail ? ord.customerEmail.toLowerCase().trim() : '';
-      let targetCust = ord.userId ? userById.get(ord.userId) : null;
-      let aggKey = '';
+    for (const order of orders) {
+      const emailKey = String(order.customer_email || '').toLowerCase().trim();
+      if (!emailKey) continue;
 
-      if (targetCust) {
-        aggKey = targetCust.email.toLowerCase().trim();
-      } else if (emailKey && customerMap.has(emailKey)) {
-        aggKey = emailKey;
-      } else if (emailKey) {
-        // Create new guest customer entry if not already present
-        aggKey = emailKey;
-        if (!customerMap.has(aggKey)) {
-          customerMap.set(aggKey, {
-            id: `guest-${ord.id}`,
-            userId: null,
-            name: ord.customerName || 'Valued Guest',
-            email: ord.customerEmail,
-            phone: ord.customerPhone || 'N/A',
-            type: 'Guest Shopper',
-            joinedAt: ord.createdAt,
-            city: ord.city || 'Location Pending',
-            state: ord.state || '',
-            defaultAddress: ord.city ? `${ord.city}, ${ord.state} - ${ord.pinCode}` : 'Location Pending',
-            totalOrders: 0,
-            totalSpent: 0,
-            paidAmount: 0,
-            pendingAmount: 0,
-            cancelledAmount: 0,
-            paidCount: 0,
-            pendingCount: 0,
-            cancelledCount: 0,
-            orders: [],
-          });
-        }
-      }
-
-      if (aggKey && customerMap.has(aggKey)) {
-        const cust = customerMap.get(aggKey)!;
-        const amount = ord.totalAmount || 0;
-        const pStatus = (ord.paymentStatus || 'PENDING').toUpperCase();
-        const sStatus = (ord.shippingStatus || '').toUpperCase();
-
-        cust.totalOrders += 1;
-        cust.totalSpent += amount;
-
-        const isCancelled = pStatus === 'CANCELLED' || pStatus === 'REFUNDED' || sStatus === 'CANCELLED' || sStatus === 'REFUNDED';
-        const isPaid = pStatus === 'PAID';
-
-        if (isCancelled) {
-          cust.cancelledAmount += amount;
-          cust.cancelledCount += 1;
-        } else if (isPaid) {
-          cust.paidAmount += amount;
-          cust.paidCount += 1;
-        } else {
-          // PENDING, UNPAID, or FAILED
-          cust.pendingAmount += amount;
-          cust.pendingCount += 1;
-        }
-
-        // If phone or city was missing in registered profile, backfill from order
-        if ((cust.phone === 'N/A' || !cust.phone) && ord.customerPhone) {
-          cust.phone = ord.customerPhone;
-        }
-        if ((cust.city === 'Location Pending' || !cust.city) && ord.city) {
-          cust.city = ord.city;
-          cust.state = ord.state;
-          cust.defaultAddress = `${ord.city}, ${ord.state} - ${ord.pinCode}`;
-        }
-
-        cust.orders.push({
-          id: ord.id,
-          orderNumber: ord.orderNumber,
-          totalAmount: amount,
-          paymentStatus: ord.paymentStatus,
-          shippingStatus: ord.shippingStatus,
-          createdAt: ord.createdAt,
+      if (!customerMap.has(emailKey)) {
+        const address = order.shipping_address as any;
+        customerMap.set(emailKey, {
+          id: `guest-${order.id}`,
+          userId: null,
+          name: order.customer_name || 'Valued Guest',
+          email: order.customer_email,
+          phone: order.customer_phone || 'N/A',
+          type: 'Guest Shopper',
+          joinedAt: order.created_at,
+          city: address?.city || 'Location Pending',
+          state: address?.state || '',
+          defaultAddress: address?.city
+            ? `${address.city}, ${address.state || ''} - ${address.pinCode || address.pincode || ''}`
+            : 'Location Pending',
+          totalOrders: 0,
+          totalSpent: 0,
+          paidAmount: 0,
+          pendingAmount: 0,
+          cancelledAmount: 0,
+          paidCount: 0,
+          pendingCount: 0,
+          cancelledCount: 0,
+          orders: [],
         });
       }
+
+      const customer = customerMap.get(emailKey);
+      const amount = Number(order.total_amount ?? 0);
+      const paymentStatus = String(order.payment_status || 'PENDING').toUpperCase();
+      const orderStatus = String(order.status || '').toUpperCase();
+
+      customer.totalOrders += 1;
+      customer.totalSpent += amount;
+
+      const cancelled = paymentStatus === 'CANCELLED' || paymentStatus === 'REFUNDED' || orderStatus === 'CANCELLED' || orderStatus === 'RETURNED';
+      const paid = paymentStatus === 'PAID';
+
+      if (cancelled) {
+        customer.cancelledAmount += amount;
+        customer.cancelledCount += 1;
+      } else if (paid) {
+        customer.paidAmount += amount;
+        customer.paidCount += 1;
+      } else {
+        customer.pendingAmount += amount;
+        customer.pendingCount += 1;
+      }
+
+      customer.orders.push({
+        id: order.id,
+        orderNumber: order.order_number,
+        totalAmount: amount,
+        paymentStatus: order.payment_status,
+        shippingStatus: order.status,
+        createdAt: order.created_at,
+      });
     }
 
     const customers = Array.from(customerMap.values());
-
-    // Summary metrics across all patrons
     const overview = {
       totalCustomers: customers.length,
-      registeredCount: customers.filter((c) => c.type === 'Registered Patron').length,
-      guestCount: customers.filter((c) => c.type === 'Guest Shopper').length,
-      totalOrders: customers.reduce((sum, c) => sum + c.totalOrders, 0),
-      totalLifetimeSpend: customers.reduce((sum, c) => sum + c.totalSpent, 0),
-      totalPaidAmount: customers.reduce((sum, c) => sum + c.paidAmount, 0),
-      totalPendingAmount: customers.reduce((sum, c) => sum + c.pendingAmount, 0),
-      totalCancelledAmount: customers.reduce((sum, c) => sum + c.cancelledAmount, 0),
+      registeredCount: customers.filter((customer) => customer.type === 'Registered Patron').length,
+      guestCount: customers.filter((customer) => customer.type === 'Guest Shopper').length,
+      totalOrders: customers.reduce((sum, customer) => sum + customer.totalOrders, 0),
+      totalLifetimeSpend: customers.reduce((sum, customer) => sum + customer.totalSpent, 0),
+      totalPaidAmount: customers.reduce((sum, customer) => sum + customer.paidAmount, 0),
+      totalPendingAmount: customers.reduce((sum, customer) => sum + customer.pendingAmount, 0),
+      totalCancelledAmount: customers.reduce((sum, customer) => sum + customer.cancelledAmount, 0),
     };
 
-    return NextResponse.json({
-      customers,
-      overview,
-    });
+    return NextResponse.json({ customers, overview });
   } catch (error: any) {
     console.error('Error in /api/admin/customers:', error);
     return NextResponse.json({ error: error.message || 'Could not fetch customers' }, { status: 500 });

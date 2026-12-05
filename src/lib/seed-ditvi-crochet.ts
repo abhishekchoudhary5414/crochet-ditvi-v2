@@ -3,9 +3,9 @@ import bcrypt from 'bcryptjs';
 
 /**
  * Seed 12+ Authentic Astrology & Crystal Energy Bracelets (Ditvi Crochet)
- * Inspired by rehas.in sacred astrology tools & crystal healing
+ * Inspired by ditvi-crochet.in sacred astrology tools & crystal healing
  */
-export async function seedRehasAstrologyStore() {
+export async function seedDitviCrochetStore() {
   const prodCount = await prisma.product.count();
   if (prodCount >= 12) return;
 
@@ -35,10 +35,10 @@ export async function seedRehasAstrologyStore() {
       name: 'Money Magnet Supreme Crystal Bracelet',
       slug: 'money-magnet-supreme-crystal-bracelet',
       shortDescription: 'Synergistic combination of Pyrite, Green Aventurine, Tiger Eye, and Citrine for wealth attraction.',
-      description: 'The iconic REHAS Money Magnet bracelet combines natural certified Pyrite for opportunity, Green Aventurine for luck, Golden Citrine for merchant wealth, and Tiger Eye for bold financial execution. Handcrafted on durable Korean stretch cord and blessed with Lakshmi Kubera mantras.',
+      description: 'The iconic Ditvi Crochet Money Magnet bracelet combines natural certified Pyrite for opportunity, Green Aventurine for luck, Golden Citrine for merchant wealth, and Tiger Eye for bold financial execution. Handcrafted on durable Korean stretch cord and blessed with Lakshmi Kubera mantras.',
       price: 1499,
       compareAtPrice: 2299,
-      sku: 'REHAS-MM-01',
+      sku: 'Ditvi Crochet-MM-01',
       barcode: '890801234001',
       mpn: 'RHS-MM-8MM',
       categoryId: catMap['wealth-abundance'],
@@ -62,7 +62,7 @@ export async function seedRehasAstrologyStore() {
       description: 'Pyrite is celebrated in Vedic astrology as an energetic shield against financial drain and low self-worth. Known as the Stone of Ambition, it attracts unexpected windfalls and protects your enterprise.',
       price: 1299,
       compareAtPrice: 1899,
-      sku: 'REHAS-PYR-02',
+      sku: 'Ditvi Crochet-PYR-02',
       barcode: '890801234002',
       mpn: 'RHS-PYR-8MM',
       categoryId: catMap['wealth-abundance'],
@@ -85,7 +85,7 @@ export async function seedRehasAstrologyStore() {
       description: 'Engineered specifically for individuals ruled by Mars (Aries, Scorpio, and Birth dates 9, 18, 27). Hematite absorbs negative mental chatter, dissipates nervous anxiety, and grounds astral overstimulation into steadfast physical energy.',
       price: 999,
       compareAtPrice: 1499,
-      sku: 'REHAS-HEM-03',
+      sku: 'Ditvi Crochet-HEM-03',
       barcode: '890801234003',
       mpn: 'RHS-HEM-8MM',
       categoryId: catMap['numerology-mulank'],
@@ -108,7 +108,7 @@ export async function seedRehasAstrologyStore() {
       description: 'In Indian astrological traditions, Sulemani Hakik is renowned as the primary remedy for Rahu-Ketu doshas, unprovoked misfortune, jealousy, and evil eye. Creates an impenetrable auric shield.',
       price: 1199,
       compareAtPrice: 1699,
-      sku: 'REHAS-HAK-04',
+      sku: 'Ditvi Crochet-HAK-04',
       barcode: '890801234004',
       mpn: 'RHS-HAK-8MM',
       categoryId: catMap['evil-eye-nazar-suraksha'],
@@ -131,7 +131,7 @@ export async function seedRehasAstrologyStore() {
       description: 'Infused with the gentle resonance of Shukra (Venus). Rose quartz dissolves past relationship heartbreak, encourages affectionate self-care, and invites warm romantic bonds and family peace.',
       price: 1099,
       compareAtPrice: 1599,
-      sku: 'REHAS-RQ-05',
+      sku: 'Ditvi Crochet-RQ-05',
       barcode: '890801234005',
       mpn: 'RHS-RQ-8MM',
       categoryId: catMap['love-harmony-venus'],
@@ -154,7 +154,7 @@ export async function seedRehasAstrologyStore() {
       description: 'Ruled by Budh (Mercury), Green Aventurine reinforces rapid intelligence, winning luck in commercial negotiations, and heartfelt optimism during high-stakes financial decisions.',
       price: 999,
       compareAtPrice: 1499,
-      sku: 'REHAS-GA-06',
+      sku: 'Ditvi Crochet-GA-06',
       barcode: '890801234006',
       mpn: 'RHS-GA-8MM',
       categoryId: catMap['wealth-abundance'],
@@ -176,7 +176,7 @@ export async function seedRehasAstrologyStore() {
       description: 'The trinity of Tiger Eye, Hematite, and volcanic Black Obsidian forms a psychic armor against toxic office politics, spiteful competition, and psychic drain.',
       price: 1399,
       compareAtPrice: 1999,
-      sku: 'REHAS-TP-07',
+      sku: 'Ditvi Crochet-TP-07',
       barcode: '890801234007',
       mpn: 'RHS-TP-8MM',
       categoryId: catMap['evil-eye-nazar-suraksha'],
@@ -199,7 +199,7 @@ export async function seedRehasAstrologyStore() {
       description: 'Features Amethyst, Lapis Lazuli, Turquoise, Green Aventurine, Tiger Eye, Carnelian, and Red Jasper. Restores prana flow through all energetic centers of the spine.',
       price: 1199,
       compareAtPrice: 1799,
-      sku: 'REHAS-7C-08',
+      sku: 'Ditvi Crochet-7C-08',
       barcode: '890801234008',
       mpn: 'RHS-7C-8MM',
       categoryId: catMap['chakra-awakening'],
@@ -222,7 +222,7 @@ export async function seedRehasAstrologyStore() {
       description: 'Red Jasper delivers quiet strength during turbulent life passages. Reconnects your bodily foundation to Mother Earth, eliminating lethargy and chronic hesitation.',
       price: 999,
       compareAtPrice: 1399,
-      sku: 'REHAS-RJ-09',
+      sku: 'Ditvi Crochet-RJ-09',
       barcode: '890801234009',
       mpn: 'RHS-RJ-8MM',
       categoryId: catMap['chakra-awakening'],
@@ -244,7 +244,7 @@ export async function seedRehasAstrologyStore() {
       description: 'Revered as the Stone of the Sun King. Sharpens intuition during executive leadership, interviews, and public speeches while nullifying self-doubt.',
       price: 1199,
       compareAtPrice: 1699,
-      sku: 'REHAS-TE-10',
+      sku: 'Ditvi Crochet-TE-10',
       barcode: '890801234010',
       mpn: 'RHS-TE-8MM',
       categoryId: catMap['wealth-abundance'],
@@ -267,7 +267,7 @@ export async function seedRehasAstrologyStore() {
       description: 'Ruled by Saturn and Jupiter. Deepens connection with inner divinity, cures insomnia and stress, and guards your psychic aura during sleep and astral travel.',
       price: 1399,
       compareAtPrice: 1999,
-      sku: 'REHAS-AM-11',
+      sku: 'Ditvi Crochet-AM-11',
       barcode: '890801234011',
       mpn: 'RHS-AM-8MM',
       categoryId: catMap['planetary-navgrah'],
@@ -290,7 +290,7 @@ export async function seedRehasAstrologyStore() {
       description: 'Crafted according to the Brihat Parashara Hora Shastra, featuring nine sacred stones balancing Surya, Chandra, Mangal, Budh, Guru, Shukra, Shani, Rahu, and Ketu. Pre-energized with Navgrah Stotram recitations.',
       price: 1899,
       compareAtPrice: 2699,
-      sku: 'REHAS-NAV-12',
+      sku: 'Ditvi Crochet-NAV-12',
       barcode: '890801234012',
       mpn: 'RHS-NAV-8MM',
       categoryId: catMap['planetary-navgrah'],
@@ -313,48 +313,70 @@ export async function seedRehasAstrologyStore() {
       where: { slug: item.slug },
       update: {},
       create: {
-        ...item,
+        name: item.name,
+        slug: item.slug,
+        sku: item.sku,
+        barcode: item.barcode,
+        mpn: item.mpn,
+        shortDescription: item.shortDescription,
+        description: item.description,
+        price: item.price,
+        compareAtPrice: item.compareAtPrice,
+        categoryId: item.categoryId,
+        primaryImageUrl: item.primaryImage,
+        stockQuantity: item.stockQuantity,
+        isFeatured: item.isFeatured,
+        isBestSeller: item.isBestSeller,
+        isNewArrival: item.isNewArrival,
+        material: item.primaryCrystal,
+        colors: [],
         seoTitle: `${item.name} | Ditvi Crochet`,
         seoDescription: item.shortDescription,
-        seoKeywords: `${item.name.toLowerCase()}, astrology bracelet, ${item.primaryCrystal?.toLowerCase()}, rehas crochet items, vedic healing bracelet`,
+        seoKeywords: [
+          item.name.toLowerCase(),
+          'crochet',
+          item.primaryCrystal?.toLowerCase() || '',
+        ].filter(Boolean),
         canonicalUrl: `https://crochet.ditvi.org/product/${item.slug}`,
-        ogTitle: `${item.name} – Handcrafted & Energized`,
+        ogTitle: `${item.name} – Handmade Crochet`,
         ogDescription: item.shortDescription,
-        ogImage: item.primaryImage,
+        ogImageUrl: item.primaryImage,
         twitterTitle: item.name,
         twitterDescription: item.shortDescription,
-        twitterImage: item.primaryImage,
+        twitterImageUrl: item.primaryImage,
+        rating: item.rating,
+        reviewCount: item.reviewCount,
+        structuredContent: {
+          specifications: {
+            material: item.primaryCrystal,
+            yarnType: 'Soft Milk Cotton',
+            makingTime: '3-5 days',
+          },
+        },
       },
     });
 
-    // Create 3 standard wrist size variants
-    await prisma.productVariant.createMany({
-      data: [
-        { productId: prod.id, wristSize: 'Small (6.5 inches / 16.5 cm)', beadSize: '8mm', priceAdjust: 0, stock: 15 },
-        { productId: prod.id, wristSize: 'Medium (7.0 inches / 17.8 cm)', beadSize: '8mm', priceAdjust: 0, stock: 20 },
-        { productId: prod.id, wristSize: 'Large (7.5 inches / 19.0 cm)', beadSize: '8mm', priceAdjust: 50, stock: 10 },
-      ],
-    });
-
-    // Add primary image to ProductImage
-    await prisma.productImage.create({
-      data: {
+    await prisma.productMedia.createMany({
+      data: [{
         productId: prod.id,
+        type: 'IMAGE',
         url: item.primaryImage,
         altText: item.name,
-        isPrimary: true,
-      },
+        name: item.name,
+        position: 1,
+      }],
+      skipDuplicates: true,
     });
   }
 
   // 3. Create Admin & Demo Customer User
-  const adminPassword = await bcrypt.hash('Admin@REHAS2026', 10);
+  const adminPassword = await bcrypt.hash('Admin@Ditvi Crochet2026', 10);
   await prisma.user.upsert({
-    where: { email: 'admin@rehas.in' },
+    where: { email: 'admin@ditvi-crochet.in' },
     update: {},
     create: {
       name: 'Rudra Aabhi Singh (Admin)',
-      email: 'admin@rehas.in',
+      email: 'admin@ditvi-crochet.in',
       passwordHash: adminPassword,
       role: 'ADMIN',
       phone: '+919876543210',
@@ -362,45 +384,47 @@ export async function seedRehasAstrologyStore() {
   });
 
   // 4. Create Coupons
-  await prisma.coupon.upsert({
-    where: { code: 'REHAS10' },
+  await prisma.coupons.upsert({
+    where: { code: 'Ditvi Crochet10' },
     update: {},
     create: {
-      code: 'REHAS10',
-      discountPct: 10,
-      minOrderValue: 499,
-      isActive: true,
+      code: 'Ditvi Crochet10',
+      description: 'Welcome discount',
+      discount_type: 'PERCENTAGE',
+      discount_value: 10,
+      minimum_order_amount: 499,
+      is_active: true,
     },
   });
 
   // 5. Seed Blogs
-  await prisma.blog.upsert({
+  await prisma.blogs.upsert({
     where: { slug: 'how-to-cleanse-and-energize-your-crystal-bracelet' },
     update: {},
     create: {
       title: 'How to Cleanse & Energize Your Crystal Bracelet on Purnima (Full Moon)',
       slug: 'how-to-cleanse-and-energize-your-crystal-bracelet',
-      summary: 'Learn the sacred Vedic steps to recharge natural crystal bracelets with moonlight, raw sea salt, and Gayatri mantras.',
+      excerpt: 'Learn the sacred Vedic steps to recharge natural crystal bracelets with moonlight, raw sea salt, and Gayatri mantras.',
       content: 'Crystals absorb psychic static and ambient environmental vibration during daily wear. Every Full Moon (Purnima) or Amavasya, cleanse your Pyrite and Tiger Eye bracelets by placing them under natural moonlight or alongside sacred Gomti Chakra and Selenite slabs...',
-      imageUrl: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=1000&q=80',
-      author: 'Acharya Rudra - REHAS Vedic Astrologer',
-      tags: 'Crystal Cleansing, Full Moon Ritual, Pyrite Care',
+      featured_image_url: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=1000&q=80',
+      author: 'Acharya Rudra - Ditvi Crochet Vedic Astrologer',
+      status: 'ACTIVE',
     },
   });
 
-  await prisma.blog.upsert({
+  await prisma.blogs.upsert({
     where: { slug: 'choosing-the-right-bracelet-as-per-your-mulank-and-zodiac' },
     update: {},
     create: {
       title: 'Choosing the Right Sacred Bracelet as per Your Mulank & Rashi',
       slug: 'choosing-the-right-bracelet-as-per-your-mulank-and-zodiac',
-      summary: 'A comprehensive guide matching birth root numbers (1 to 9) with planetary gemstones for accelerated success.',
+      excerpt: 'A comprehensive guide matching birth root numbers (1 to 9) with planetary gemstones for accelerated success.',
       content: 'In Vedic Numerology, your date of birth reduces to a single Mulank. Mulank 1 (governed by Sun) thrives with Ruby and Golden Tiger Eye, while Mulank 9 (governed by Mars) needs the protective grounding of Hematite...',
-      imageUrl: 'https://images.unsplash.com/photo-1611591475847-f8eec4a022b7?auto=format&fit=crop&w=1000&q=80',
-      author: 'Vedic Research Council - REHAS',
-      tags: 'Numerology, Mulank, Zodiac Stones',
+      featured_image_url: 'https://images.unsplash.com/photo-1611591475847-f8eec4a022b7?auto=format&fit=crop&w=1000&q=80',
+      author: 'Vedic Research Council - Ditvi Crochet',
+      status: 'ACTIVE',
     },
   });
 
-  console.log('REHAS Astrology Store seeded with 12+ sacred products, categories, coupons and blogs.');
+  console.log('Ditvi Crochet Astrology Store seeded with 12+ sacred products, categories, coupons and blogs.');
 }

@@ -6,11 +6,16 @@ export async function POST(req: Request) {
     const body = await req.json().catch(() => ({}));
     const { source = 'floating_button', referrer, pageUrl } = body;
 
-    const track = await prisma.whatsAppClick.create({
+    // Validate input
+    if (typeof source !== 'string' || (referrer && typeof referrer !== 'string') || (pageUrl && typeof pageUrl !== 'string')) {
+      return NextResponse.json({ error: 'Invalid input' }, { status: 400 });
+    }
+
+    const track = await prisma.whatsapp_clicks.create({
       data: {
-        source: String(source || 'floating_button'),
+        source: String(source),
         referrer: referrer ? String(referrer) : null,
-        pageUrl: pageUrl ? String(pageUrl) : null,
+        page_url: pageUrl ? String(pageUrl) : null,
       },
     });
 

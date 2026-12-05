@@ -6,15 +6,15 @@ export async function GET() {
     const now = new Date();
     const activeCoupons = await prisma.coupon.findMany({
       where: {
-        isActive: true,
-        OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
+        is_active: true,
+        OR: [{ expires_at: null }, { expires_at: { gt: now } }],
       },
-      orderBy: { discountPct: 'desc' },
+      orderBy: { discount_value: 'desc' },
     });
 
     const preferred =
       activeCoupons.find((c) => c.code === 'WELCOME10') ||
-      activeCoupons.find((c) => c.code === 'REHAS10') ||
+      activeCoupons.find((c) => c.code === 'Ditvi Crochet10') ||
       activeCoupons[0] ||
       null;
 
@@ -22,9 +22,9 @@ export async function GET() {
       offer: preferred
         ? {
             code: preferred.code,
-            discountPct: preferred.discountPct,
-            minOrderValue: preferred.minOrderValue,
-            maxDiscount: preferred.maxDiscount,
+            discountPct: Number(preferred.discount_value),
+            minOrderValue: Number(preferred.minimum_order_amount || 0),
+            maxDiscount: preferred.maximum_discount == null ? null : Number(preferred.maximum_discount),
           }
         : null,
     });
@@ -44,33 +44,43 @@ export async function POST(req: Request) {
     }
 
     const coupon = await prisma.coupon.findUnique({ where: { code } });
-    if (!coupon || !coupon.isActive) {
+    const isActive = coupon?.is_active ?? coupon?.isActive;
+    if (!coupon || isActive !== true) {
       return NextResponse.json({ error: 'Invalid or inactive coupon code' }, { status: 404 });
     }
 
-    if (coupon.expiresAt && coupon.expiresAt < new Date()) {
+    const expiresAt = coupon.expires_at ?? coupon.expiresAt;
+    if (expiresAt && expiresAt < new Date()) {
       return NextResponse.json({ error: 'This coupon has expired' }, { status: 400 });
     }
 
-    if (subtotal < coupon.minOrderValue) {
+    const discountPct = coupon.discount_type === 'FIXED'
+      ? Number(coupon.discount_value)
+      : Number(coupon.discount_value);
+    const minOrderValue = Number(coupon.minimum_order_amount || 0);
+    const maxDiscount = coupon.maximum_discount == null ? null : Number(coupon.maximum_discount);
+
+    if (subtotal < minOrderValue) {
       return NextResponse.json(
-        { error: `Minimum order value of ₹${coupon.minOrderValue} required for ${coupon.code}` },
+        { error: `Minimum order value of ₹${minOrderValue} required for ${coupon.code}` },
         { status: 400 }
       );
     }
 
-    let discountAmount = Math.round((subtotal * coupon.discountPct) / 100);
-    if (coupon.maxDiscount && discountAmount > coupon.maxDiscount) {
-      discountAmount = Math.round(coupon.maxDiscount);
+    let discountAmount = coupon.discount_type === 'FIXED'
+      ? discountPct
+      : Math.round((subtotal * discountPct) / 100);
+    if (maxDiscount !== null && discountAmount > maxDiscount) {
+      discountAmount = Math.round(maxDiscount);
     }
 
     return NextResponse.json({
       valid: true,
       coupon: {
         code: coupon.code,
-        discountPct: coupon.discountPct,
-        minOrderValue: coupon.minOrderValue,
-        maxDiscount: coupon.maxDiscount,
+        discountPct,
+        minOrderValue,
+        maxDiscount,
       },
       discountAmount,
     });

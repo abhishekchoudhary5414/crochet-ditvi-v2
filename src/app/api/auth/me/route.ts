@@ -11,7 +11,7 @@ export async function GET() {
       return NextResponse.json({ user: null });
     }
 
-    const jwtSecret = process.env.JWT_SECRET || 'rehas_admin_jwt_secret_token_2026';
+    const jwtSecret = process.env.JWT_SECRET || 'ditvi-crochet_admin_jwt_secret_token_2026';
     const decoded: any = jwt.verify(token, jwtSecret);
     const user = await prisma.user.findUnique({
       where: { id: decoded.userId },

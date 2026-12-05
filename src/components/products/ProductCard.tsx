@@ -20,13 +20,14 @@ export interface ProductCardProps {
   /** @deprecated Not used any more. Kept so existing callers still compile. */
   rulingPlanet?: string | null;
   categoryName?: string;
-  inStock: boolean;
+  inStock?: boolean;
+  stockQuantity?: number;
 }
 
 /* Put your crochet logo here. */
 const FALLBACK_IMAGE = '/images/ditvi-crochet-logo.png';
 /* Must match the event name dispatched in @/lib/store-sync. */
-const WISHLIST_EVENT = 'rehas_wishlist_updated';
+const WISHLIST_EVENT = 'ditvi-crochet_wishlist_updated';
 
 const INR = new Intl.NumberFormat('en-IN');
 const STARS = [0, 1, 2, 3, 4];
@@ -55,7 +56,11 @@ function subscribe(listener: () => void) {
 
 const getServerSnapshot = () => false;
 
-function ProductCard({ id, slug, name, price, compareAtPrice, primaryImage, rating, reviewCount, primaryCrystal, categoryName, inStock }: ProductCardProps) {
+function ProductCard({ id, slug, name, price, compareAtPrice, primaryImage, rating, reviewCount, primaryCrystal, categoryName, inStock, stockQuantity }: ProductCardProps) {
+  const available = stockQuantity !== undefined
+    ? stockQuantity > 0
+    : inStock !== false;
+
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const getSnapshot = useCallback(() => isInWishlist(id) || isInWishlist(slug), [id, slug]);
   const isWishlisted = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
@@ -95,7 +100,7 @@ function ProductCard({ id, slug, name, price, compareAtPrice, primaryImage, rati
           <Heart size={18} aria-hidden="true" />
         </button>
 
-        {!inStock && <span className={styles.soldOut}>Sold out</span>}
+        {!available && <span className={styles.soldOut}>Sold out</span>}
       </div>
 
       <div className={styles.details}>
@@ -135,7 +140,7 @@ function ProductCard({ id, slug, name, price, compareAtPrice, primaryImage, rati
 
         <span className={styles.cta} aria-hidden="true">
           <ShoppingBag size={16} />
-          {inStock ? 'Shop now' : 'View details'}
+          {available ? 'Shop now' : 'View details'}
         </span>
       </div>
     </article>

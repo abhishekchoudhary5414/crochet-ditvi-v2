@@ -29,7 +29,7 @@ export default function WelcomeSection({ onAddProduct }: WelcomeSectionProps) {
       <div className={styles.titleArea}>
         <h2 className={styles.heading}>Welcome back, Admin!</h2>
         <p className={styles.subheading}>
-          Here is what is happening with your REHAS crochet items store today.
+          Here is what is happening with your Ditvi Crochet crochet items store today.
         </p>
       </div>
 

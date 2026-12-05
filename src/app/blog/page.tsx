@@ -13,7 +13,7 @@ export const revalidate = 60; // Revalidate every minute
 
 export const metadata = {
   title: 'Vedic Astrology & Energy Articles | Ditvi Crochet',
-  description: 'Explore ancient Vedic wisdom, gemstone energy secrets, consecration rituals, and planetary alignments curated by Astro Acharyas at REHAS.',
+  description: 'Explore ancient Vedic wisdom, gemstone energy secrets, consecration rituals, and planetary alignments curated by Astro Acharyas at Ditvi Crochet.',
 };
 
 const DEFAULT_BLOGS: any[] = [];

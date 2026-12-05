@@ -93,10 +93,10 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
   let totalCount = 0;
 
   try {
-    const where: any = { inStock: true };
+    const where: any = { status: 'ACTIVE', stock_quantity: { gt: 0 } };
 
     if (category) {
-      const cat = await prisma.category.findFirst({
+      const cat = await prisma.categories.findFirst({
         where: {
           OR: [
             { slug: category },
@@ -105,26 +105,31 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         },
       });
       if (cat) {
-        where.categoryId = cat.id;
+        where.category_id = cat.id;
       } else {
-        // Fallback filter by keyword in product name or description
         const keyword = category.replace(/-/g, ' ');
         where.OR = [
           { name: { contains: keyword, mode: 'insensitive' } },
-          { primaryCrystal: { contains: keyword, mode: 'insensitive' } },
+          { material: { contains: keyword, mode: 'insensitive' } },
           { description: { contains: keyword, mode: 'insensitive' } },
-          { shortDescription: { contains: keyword, mode: 'insensitive' } },
+          { short_description: { contains: keyword, mode: 'insensitive' } },
         ];
       }
     }
     if (mulank) {
-      where.mulankNumber = { contains: mulank };
+      // Mulank is a legacy astrology filter and has no 2.sql column.
+      // Preserve the UI filter by searching visible crochet text fields.
+      where.OR = [
+        ...(where.OR || []),
+        { name: { contains: mulank, mode: 'insensitive' } },
+        { description: { contains: mulank, mode: 'insensitive' } },
+      ];
     }
     if (search) {
       where.OR = [
-        { name: { contains: search } },
-        { primaryCrystal: { contains: search } },
-        { description: { contains: search } },
+        { name: { contains: search, mode: 'insensitive' } },
+        { material: { contains: search, mode: 'insensitive' } },
+        { description: { contains: search, mode: 'insensitive' } },
       ];
     }
     if (priceRange) {
@@ -134,38 +139,67 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       else if (priceRange === 'above-2000') where.price = { gte: 2000 };
     }
 
-    let orderBy: any = { isBestSeller: 'desc' };
+    let orderBy: any = { is_best_seller: 'desc' };
     if (sort === 'price_asc') orderBy = { price: 'asc' };
     else if (sort === 'price_desc') orderBy = { price: 'desc' };
     else if (sort === 'rating') orderBy = { rating: 'desc' };
-    else if (sort === 'newest') orderBy = { createdAt: 'desc' };
+    else if (sort === 'newest') orderBy = { created_at: 'desc' };
 
     const [dbProducts, dbCount, dbCategories] = await Promise.all([
-      prisma.product.findMany({
+      prisma.products.findMany({
         where,
         orderBy,
         skip: (currentPage - 1) * PAGE_SIZE,
         take: PAGE_SIZE,
-        include: { category: true },
+        include: {
+          categories: true,
+          product_media: { orderBy: { position: 'asc' } },
+        },
       }),
-      prisma.product.count({ where }),
-      prisma.category.findMany(),
+      prisma.products.count({ where }),
+      prisma.categories.findMany(),
     ]);
 
     if (dbProducts.length > 0) {
       allProducts = dbProducts.map((p) => ({
-        ...p,
-        categorySlug: p.category?.slug,
+        id: p.id,
+        slug: p.slug,
+        name: p.name,
+        price: Number(p.price ?? 0),
+        compareAtPrice: p.compare_at_price == null ? null : Number(p.compare_at_price),
+        primaryImage:
+          p.primary_image_url ||
+          p.product_media?.[0]?.url ||
+          '/images/ditvi-crochet-logo.png',
+        rating: Number(p.rating ?? 0),
+        reviewCount: Number(p.review_count ?? 0),
+        rulingPlanet: null,
+        isBestSeller: Boolean(p.is_best_seller),
+        stockQuantity: Number(p.stock_quantity ?? 0),
+        categorySlug: p.categories?.slug,
+        description:
+          ((p.structured_content as any)?.productSummary as string | undefined) ||
+          p.short_description ||
+          p.description ||
+          '',
       }));
       totalCount = dbCount;
       if (dbCategories.length > 0) {
-        categories = dbCategories;
+        categories = dbCategories.map((category) => ({
+          id: category.id,
+          name: category.name,
+          slug: category.slug,
+        }));
       }
     } else {
       allProducts = [];
       totalCount = dbCount || 0;
       if (dbCategories.length > 0) {
-        categories = dbCategories;
+        categories = dbCategories.map((category) => ({
+          id: category.id,
+          name: category.name,
+          slug: category.slug,
+        }));
       }
     }
   } catch (err) {
@@ -416,13 +450,14 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                     slug={p.slug}
                     name={p.name}
                     price={p.price}
-                    compareAtPrice={p.compareAtPrice}
+                    compareAtPrice={p.compare_at_price}
                     primaryImage={p.primaryImage}
                     rating={p.rating}
-                    reviewCount={p.reviewCount}
-                    primaryCrystal={p.primaryCrystal}
-                    rulingPlanet={p.rulingPlanet}
-                    isBestSeller={p.isBestSeller}
+                    reviewCount={p.review_count}
+                    category={p.categorySlug || null}
+                    isBestSeller={p.is_best_seller}
+                    stockQuantity={p.stockQuantity}
+                    description={p.description}
                   />
                 ))}
               </div>
@@ -490,7 +525,6 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
         categories={categories}
         totalCount={totalCount}
         currentCategory={category}
-        currentMulank={mulank}
         currentPriceRange={priceRange}
         currentSort={sort}
         currentSearch={search}

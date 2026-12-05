@@ -1,14 +1,22 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import type { SvgIconComponent } from '@mui/icons-material';
-import InstagramIcon from '@mui/icons-material/Instagram';
-import PinterestIcon from '@mui/icons-material/Pinterest';
-import YouTubeIcon from '@mui/icons-material/YouTube';
-import WhatsAppIcon from '@mui/icons-material/WhatsApp';
+import {
+  ArrowUp,
+  ChevronDown,
+  Clock,
+  Heart,
+  Lock,
+  MapPin,
+  MessageCircle,
+  PhoneCall,
+  Send,
+  Camera,
+  Play,
+  type LucideIcon,
+} from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { MapPin, PhoneCall, Clock, ChevronDown, ArrowUp, Lock, Heart } from 'lucide-react';
 import siteConfig from '@/data/site-config.json';
 import styles from './Footer.module.css';
 
@@ -17,17 +25,17 @@ type Social = {
   name: string;
   handle: string;
   href: string;
-  Icon: SvgIconComponent;
+  Icon: LucideIcon;
 };
 
-type FooterLink = { label: string; href: string; external?: boolean };
-type LinkGroup = { id: string; title: string; links: FooterLink[] };
+type FooterLink = { label: string; href: string; external?: boolean }
+type LinkGroup = { id: string; title: string; links: FooterLink[] }
 
 const SOCIALS: Social[] = [
-  { name: 'Instagram', handle: '@ditvicrochet', href: 'https://www.instagram.com/ditvicrochet', Icon: InstagramIcon },
-  { name: 'Pinterest', handle: '@ditvicrochet', href: 'https://www.pinterest.com/ditvicrochet', Icon: PinterestIcon },
-  { name: 'YouTube', handle: '@ditvicrochet', href: 'https://www.youtube.com/@ditvicrochet', Icon: YouTubeIcon },
-  { name: 'WhatsApp Channel', handle: 'Join channel', href: 'https://whatsapp.com/channel/0029Vb8yxiYLNSZz50O43w0w', Icon: WhatsAppIcon },
+  { name: 'Instagram', handle: '@ditvicrochet', href: 'https://www.instagram.com/ditvicrochet', Icon: Camera },
+  { name: 'Pinterest', handle: '@ditvicrochet', href: 'https://www.pinterest.com/ditvicrochet', Icon: Send },
+  { name: 'YouTube', handle: '@ditvicrochet', href: 'https://www.youtube.com/@ditvicrochet', Icon: Play },
+  { name: 'WhatsApp Channel', handle: 'Join channel', href: 'https://whatsapp.com/channel/0029Vb8yxiYLNSZz50O43w0w', Icon: MessageCircle },
 ];
 
 const WHATSAPP_CHANNEL = 'https://whatsapp.com/channel/0029Vb8yxiYLNSZz50O43w0w';
@@ -67,7 +75,7 @@ const LINK_GROUPS: LinkGroup[] = [
 ];
 
 export default function Footer(): React.JSX.Element {
-  const fullAddress = 'REHAS, Chanakya Nagar Road, Agam Kua, Patna, Bihar, India - 800007';
+  const fullAddress = 'Ditvi Crochet, Chanakya Nagar Road, Agam Kua, Patna, Bihar, India - 800007';
   const phoneNumber = '+91 9517973153';
   const rawPhone = '919517973153';
   const hours = 'Open 24 hours';
@@ -93,7 +101,7 @@ export default function Footer(): React.JSX.Element {
         {/* WhatsApp channel call-to-action */}
         <section className={styles.channelCard} aria-labelledby="channel-title">
           <div className={styles.channelIcon}>
-            <WhatsAppIcon fontSize="inherit" />
+            <MessageCircle size={22} aria-hidden="true" />
           </div>
           <div className={styles.channelText}>
             <h3 id="channel-title" className={styles.channelTitle}>
@@ -148,7 +156,7 @@ export default function Footer(): React.JSX.Element {
                     aria-label={`${name}: ${handle}`}
                   >
                     <span className={styles.socialIcon}>
-                      <Icon fontSize="inherit" />
+                      <Icon size={20} aria-hidden="true" />
                     </span>
                     <span className={styles.socialMeta}>
                       <span className={styles.socialName}>{name}</span>
@@ -237,7 +245,7 @@ export default function Footer(): React.JSX.Element {
         {/* Bottom bar */}
         <div className={styles.bottomBar}>
           <p>
-            © {new Date().getFullYear()} {siteConfig.brand.name}. Handmade with <Heart size={12} className={styles.heart} aria-label="love" /> in Patna, Bihar.
+            © 2026 {siteConfig.brand.name}. Handmade with <Heart size={12} className={styles.heart} aria-label="love" /> in Patna, Bihar.
           </p>
           <div className={styles.badges}>
             <span className={styles.badgeItem}>

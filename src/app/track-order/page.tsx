@@ -247,10 +247,10 @@ function TrackOrderContent() {
   useEffect(() => {
     let target = initialOrder;
     if (!target && typeof window !== 'undefined') {
-      const stored = sessionStorage.getItem('rehas_track_order_num');
+      const stored = sessionStorage.getItem('ditvi-crochet_track_order_num');
       if (stored) {
         target = stored;
-        sessionStorage.removeItem('rehas_track_order_num');
+        sessionStorage.removeItem('ditvi-crochet_track_order_num');
       }
     }
     if (target) {

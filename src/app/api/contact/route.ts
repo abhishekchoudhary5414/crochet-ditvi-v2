@@ -9,14 +9,13 @@ export async function POST(req: Request) {
     const validated = contactSchema.parse(body);
 
     // Save to Database
-    const submission = await prisma.contactSubmission.create({
+    const submission = await prisma.contact_messages.create({
       data: {
         name: validated.name,
         email: validated.email,
         phone: validated.phone || null,
         subject: validated.subject || null,
         message: validated.message,
-        status: 'UNREAD',
       },
     });
 
@@ -35,7 +34,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       success: true,
-      message: 'Message delivered to REHAS team',
+      message: 'Message delivered to Ditvi Crochet team',
       submissionId: submission.id,
     });
   } catch (error: any) {

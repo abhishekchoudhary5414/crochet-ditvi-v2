@@ -56,7 +56,7 @@ export async function POST(req: Request) {
       },
     });
 
-    const jwtSecret = process.env.JWT_SECRET || 'rehas_admin_jwt_secret_token_2026';
+    const jwtSecret = process.env.JWT_SECRET || 'ditvi-crochet_admin_jwt_secret_token_2026';
     const token = jwt.sign(
       { userId: user.id, email: user.email, name: user.name, role: user.role },
       jwtSecret,

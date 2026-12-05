@@ -1,15 +1,19 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Star,
   ShoppingCart,
   Heart,
-  ShieldCheck,
   Sparkles,
   Check,
-  ChevronRight
+  Zap,
+  ImageOff,
+  Leaf,
+  Scissors,
 } from 'lucide-react';
 import { addToCart, isInWishlist, toggleWishlistItem } from '@/lib/store-sync';
 import styles from './ShopProductCard.module.css';
@@ -18,67 +22,78 @@ export interface ShopProductCardProps {
   id: string;
   slug: string;
   name: string;
+  /** Short product description, shown on 2 lines */
+  description?: string | null;
   price: number;
   compareAtPrice: number | null;
   primaryImage: string | null;
   rating?: number;
   reviewCount?: number;
-  primaryCrystal?: string | null;
-  rulingPlanet?: string | null;
+  /** Yarn / material, e.g. "Cotton Yarn", "Merino Wool" */
+  material?: string | null;
+  /** Category, e.g. "Amigurumi", "Bags", "Home Decor" */
+  category?: string | null;
   isBestSeller?: boolean;
+  stockQuantity?: number;
 }
 
-export default function ShopProductCard({
+const CHECKOUT_PATH = '/checkout';
+const LOW_STOCK_LIMIT = 5;
+const ADDED_RESET_MS = 1800;
+const inr = new Intl.NumberFormat('en-IN');
+
+function ShopProductCard({
   id,
   slug,
   name,
+  description,
   price,
   compareAtPrice,
   primaryImage,
   rating = 0,
   reviewCount = 0,
-  primaryCrystal,
-  rulingPlanet,
+  material,
+  category,
   isBestSeller = false,
+  stockQuantity,
 }: ShopProductCardProps) {
+  const router = useRouter();
   const [isWishlisted, setIsWishlisted] = useState(false);
-  const [isAddedToCart, setIsAddedToCart] = useState(false);
+  const [isAdded, setIsAdded] = useState(false);
   const [imgError, setImgError] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Default fallback image if broken or missing
-  const defaultImage = 'https://images.unsplash.com/photo-1611591475847-f8eec4a022b7?auto=format&fit=crop&w=800&q=80';
-  const effectiveImage = !primaryImage || imgError ? defaultImage : primaryImage;
+  const showImage = Boolean(primaryImage) && !imgError;
+  const available = stockQuantity === undefined || stockQuantity > 0;
+  const lowStock =
+    stockQuantity !== undefined && stockQuantity > 0 && stockQuantity <= LOW_STOCK_LIMIT;
+  const discountPct =
+    compareAtPrice && compareAtPrice > price
+      ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100)
+      : null;
+  const productHref = `/product/${slug}`;
+  const shortDescription = description?.trim() || '';
 
-  // Sync wishlist status
+  // Keep the heart in sync with other tabs / components
   useEffect(() => {
-    const syncWishlist = () => {
-      setIsWishlisted(isInWishlist(id) || isInWishlist(slug));
-    };
-    syncWishlist();
-    window.addEventListener('rehas_wishlist_updated', syncWishlist);
-    window.addEventListener('storage', syncWishlist);
+    const sync = () => setIsWishlisted(isInWishlist(id) || isInWishlist(slug));
+    sync();
+    window.addEventListener('ditvi-crochet_wishlist_updated', sync);
+    window.addEventListener('storage', sync);
     return () => {
-      window.removeEventListener('rehas_wishlist_updated', syncWishlist);
-      window.removeEventListener('storage', syncWishlist);
+      window.removeEventListener('ditvi-crochet_wishlist_updated', sync);
+      window.removeEventListener('storage', sync);
     };
   }, [id, slug]);
 
-  function toggleWishlist(e: React.MouseEvent) {
-    e.preventDefault();
-    e.stopPropagation();
-    const { wishlisted } = toggleWishlistItem({
-      id,
-      name,
-      slug,
-      image: effectiveImage,
-      price,
-    });
-    setIsWishlisted(wishlisted);
-  }
+  // Clear the "Added" timer on unmount
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
 
-  function handleAddToCart(e: React.MouseEvent) {
-    e.preventDefault();
-    e.stopPropagation();
+  const addItem = useCallback(() => {
     addToCart({
       productId: id,
       id,
@@ -86,150 +101,182 @@ export default function ShopProductCard({
       slug,
       unitPrice: price,
       price,
-      image: effectiveImage,
+      image: primaryImage ?? '',
       quantity: 1,
     });
-    setIsAddedToCart(true);
-    setTimeout(() => setIsAddedToCart(false), 2000);
-  }
+  }, [id, name, slug, price, primaryImage]);
 
-  const discountPct = compareAtPrice && compareAtPrice > price
-    ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100)
-    : null;
+  const handleWishlist = useCallback(
+    (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      const { wishlisted } = toggleWishlistItem({
+        id,
+        name,
+        slug,
+        image: primaryImage ?? '',
+        price,
+      });
+      setIsWishlisted(wishlisted);
+    },
+    [id, name, slug, primaryImage, price]
+  );
+
+  // Cart icon: add and stay on the page
+  const handleAddToCart = useCallback(
+    (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!available) return;
+      addItem();
+      setIsAdded(true);
+      if (timerRef.current) clearTimeout(timerRef.current);
+      timerRef.current = setTimeout(() => setIsAdded(false), ADDED_RESET_MS);
+    },
+    [available, addItem]
+  );
+
+  // Get Now: add and go straight to checkout
+  const handleGetNow = useCallback(
+    (e: MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!available) return;
+      addItem();
+      router.push(CHECKOUT_PATH);
+    },
+    [available, addItem, router]
+  );
 
   return (
-    <div className={styles.productCard}>
-      {/* Top Image Box */}
-      <div className={styles.cardTopImage}>
-        <Link href={`/product/${slug}`} className={styles.imageLinkWrap}>
-          <img
-            src={effectiveImage}
-            alt={name}
-            className={styles.cardImg}
-            loading="lazy"
-            onError={() => setImgError(true)}
-          />
-        </Link>
+    <article className={`${styles.card} ${!available ? styles.unavailable : ''}`}>
+      {/* Image: 100% width, fixed height */}
+      <div className={styles.media}>
+        {showImage ? (
+          <Link href={productHref} className={styles.imageLink} tabIndex={-1} aria-hidden="true">
+            <img
+              src={primaryImage as string}
+              alt={name}
+              className={styles.image}
+              loading="lazy"
+              decoding="async"
+              onError={() => setImgError(true)}
+            />
+          </Link>
+        ) : (
+          <div className={styles.placeholder} role="img" aria-label={name}>
+            <ImageOff size={28} />
+            <span>Photo coming soon</span>
+          </div>
+        )}
 
-        {/* Wishlist Button (Heart) */}
+        <div className={styles.badges}>
+          {isBestSeller && (
+            <span className={`${styles.badge} ${styles.badgeBest}`}>
+              <Sparkles size={11} />
+              Bestseller
+            </span>
+          )}
+          {discountPct && (
+            <span className={`${styles.badge} ${styles.badgeSale}`}>{discountPct}% OFF</span>
+          )}
+        </div>
+
         <button
           type="button"
-          onClick={toggleWishlist}
-          className={styles.wishlistBtn}
-          aria-label={isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
+          onClick={handleWishlist}
+          className={`${styles.wishBtn} ${isWishlisted ? styles.wishActive : ''}`}
+          aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+          aria-pressed={isWishlisted}
         >
-          <Heart 
-            size={16} 
-            color={isWishlisted ? '#E11D48' : '#4B5563'} 
-            fill={isWishlisted ? '#E11D48' : 'none'} 
-          />
+          <Heart size={17} />
         </button>
 
-        {/* Amazon/Flipkart Badges */}
-        {isBestSeller && (
-          <span className={styles.badgeBestseller}>
-            <Sparkles size={10} /> Bestseller
-          </span>
-        )}
+        {lowStock && <span className={styles.stockChip}>Only {stockQuantity} left</span>}
 
-        {discountPct && (
-          <span className={styles.badgeDiscount}>
-            {discountPct}% OFF
-          </span>
+        {!available && (
+          <div className={styles.soldOutOverlay}>
+            <span>Sold Out</span>
+          </div>
         )}
-
-        {/* Vedic Energized Pill */}
-        <div className={styles.mantraPill}>
-          <ShieldCheck size={11} color="var(--secondary)" />
-          <span>Vedic Energized</span>
-        </div>
       </div>
 
-      {/* Card Details Body */}
-      <div className={styles.cardBody}>
-        {/* Astrological / Crystal Luxury Chips */}
-        <div className={styles.astrologyMeta}>
-          {primaryCrystal ? (
-            <span className={styles.crystalPill}>
-              <Sparkles size={11} className={styles.metaSparkle} />
-              <span className={styles.pillText}>{primaryCrystal}</span>
-            </span>
-          ) : (
-            <span className={styles.crystalPill}>
-              <Sparkles size={11} className={styles.metaSparkle} />
-              <span className={styles.pillText}>Certified Crystal</span>
-            </span>
-          )}
-          {rulingPlanet && (
-            <span className={styles.planetPill}>
-              <span className={styles.planetIcon}>🪐</span>
-              <span className={styles.pillText}>{rulingPlanet}</span>
+      {/* Body */}
+      <div className={styles.body}>
+        <div className={styles.meta}>
+          <span className={styles.pill}>
+            <Leaf size={12} />
+            <span className={styles.pillText}>{material || 'Handmade'}</span>
+          </span>
+          {category && (
+            <span className={`${styles.pill} ${styles.pillAlt}`}>
+              <Scissors size={12} />
+              <span className={styles.pillText}>{category}</span>
             </span>
           )}
         </div>
 
-        {/* Product Title */}
-        <Link href={`/product/${slug}`} className={styles.cardTitle}>
-          {name}
-        </Link>
+        {/* Title: always 1 line */}
+        <h3 className={styles.titleWrap}>
+          <Link href={productHref} className={styles.title} title={name}>
+            {name}
+          </Link>
+        </h3>
 
-        {/* Rating Section (Flipkart Signature Green Pill) */}
-        <div className={styles.ratingSection}>
+        {/* Description: always 2 lines */}
+        <p className={styles.description}>{shortDescription}</p>
+
+        <div className={styles.rating}>
           {reviewCount > 0 ? (
             <>
               <span className={styles.ratingPill}>
-                <span>{rating > 0 ? rating.toFixed(1) : '5.0'}</span>
-                <Star size={10} fill="var(--surface)" />
+                {rating.toFixed(1)}
+                <Star size={11} />
               </span>
               <span className={styles.reviewCount}>
-                ({reviewCount.toLocaleString('en-IN')} {reviewCount === 1 ? 'rating' : 'ratings'})
+                ({inr.format(reviewCount)} {reviewCount === 1 ? 'review' : 'reviews'})
               </span>
             </>
           ) : (
-            <span style={{ fontSize: '11.5px', color: '#9CA3AF' }}>
-              No ratings yet
-            </span>
+            <span className={styles.reviewCount}>New · be the first to review</span>
           )}
         </div>
 
-        {/* Pricing Layout */}
-        <div className={styles.priceSection}>
-          <span className={styles.currentPrice}>₹{price.toLocaleString('en-IN')}</span>
-          {compareAtPrice && compareAtPrice > price && (
-            <span className={styles.mrpPrice}>₹{compareAtPrice.toLocaleString('en-IN')}</span>
-          )}
-          {discountPct && (
-            <span className={styles.saveDiscount}>Save {discountPct}%</span>
+        <div className={styles.priceRow}>
+          <span className={styles.price}>₹{inr.format(price)}</span>
+          {discountPct && compareAtPrice && (
+            <>
+              <span className={styles.mrp}>₹{inr.format(compareAtPrice)}</span>
+              <span className={styles.save}>Save {discountPct}%</span>
+            </>
           )}
         </div>
 
-        {/* Action Row: Add to Cart + View Details */}
-        <div className={styles.actionRow}>
+        <div className={styles.actions}>
+          <button
+            type="button"
+            onClick={handleGetNow}
+            disabled={!available}
+            className={styles.getNowBtn}
+          >
+            <Zap size={16} />
+            <span>{available ? 'Get Now' : 'Sold Out'}</span>
+          </button>
+
           <button
             type="button"
             onClick={handleAddToCart}
-            className={`${styles.addToCartBtn} ${isAddedToCart ? styles.addedActive : ''}`}
-            aria-label="Add to cart"
+            disabled={!available}
+            aria-label={isAdded ? 'Added to cart' : 'Add to cart'}
+            aria-live="polite"
+            className={`${styles.cartBtn} ${isAdded ? styles.cartAdded : ''}`}
           >
-            {isAddedToCart ? (
-              <>
-                <Check size={14} />
-                <span>Added</span>
-              </>
-            ) : (
-              <>
-                <ShoppingCart size={14} />
-                <span>Add to Cart</span>
-              </>
-            )}
+            {isAdded ? <Check size={18} /> : <ShoppingCart size={18} />}
           </button>
-
-          <Link href={`/product/${slug}`} className={styles.viewBtn}>
-            <span>View</span>
-            <ChevronRight size={14} />
-          </Link>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
+
+export default memo(ShopProductCard);

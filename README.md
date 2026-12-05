@@ -1,8 +1,8 @@
-# REHAS Sacred Merchandise – Astrology & Healing Crystal Bracelets
+# Ditvi Crochet Sacred Merchandise – Astrology & Healing Crystal Bracelets
 
 A complete, production-ready, premium astrology and gemstone bracelet e-commerce platform crafted with Next.js App Router, TypeScript, Prisma ORM, and component-specific CSS Modules.
 
-Designed specifically around the **REHAS brand identity** (`#560067`) and cosmic healing merchandise (Money Magnet, Pyrite, Hematite Mulank 9, Sulemani Hakik Rahu-Ketu Shanti, Rose Quartz, Navgrah, etc.).
+Designed specifically around the **Ditvi Crochet brand identity** (`#560067`) and cosmic healing merchandise (Money Magnet, Pyrite, Hematite Mulank 9, Sulemani Hakik Rahu-Ketu Shanti, Rose Quartz, Navgrah, etc.).
 
 ---
 
@@ -13,13 +13,13 @@ Designed specifically around the **REHAS brand identity** (`#560067`) and cosmic
    - Every component has its own dedicated `.module.css` file (`AnnouncementBar.module.css`, `Navbar.module.css`, `Hero.module.css`, `ProductCard.module.css`, etc.).
 
 2. **Homepage Sections Built in Exact Order (A through Q)**
-   - **A. Announcement Bar**: Promotional offer, free shipping over ₹999, coupon `REHAS10`.
-   - **B. Navbar**: REHAS logo, navigation links, search, wishlist, account, cart count badge, mobile drawer.
+   - **A. Announcement Bar**: Promotional offer, free shipping over ₹999, coupon `Ditvi Crochet10`.
+   - **B. Navbar**: Ditvi Crochet logo, navigation links, search, wishlist, account, cart count badge, mobile drawer.
    - **C. Hero Section**: High-resolution photography, headline *"Elegance Wrapped Around Your Wrist"*, trust badges.
    - **D. Shop by Category**: Circular category navigation with gold accents (Wealth, Navgrah, Evil Eye, Love, Numerology, Chakra).
    - **E. Featured Collections**: Visual editorial cards for high-intent remedies.
    - **F. Best Sellers**: Consecrated bracelets with discounts, ratings, and quick-add actions.
-   - **G. About Our Brand**: The REHAS philosophy on sacred gemstones and Vedic integrity.
+   - **G. About Our Brand**: The Ditvi Crochet philosophy on sacred gemstones and Vedic integrity.
    - **H. New Arrivals**: Recently consecrated crystal arrivals fetched dynamically.
    - **I. Why Choose Us**: 6 spiritual and operational pillars (Lab-Certified, Vedic Mantras, Pan-India Shipping, etc.).
    - **J. Personalized Numerology Section**: Interactive birth root numbers (Mulank 1 through 9) discovery.
@@ -32,7 +32,7 @@ Designed specifically around the **REHAS brand identity** (`#560067`) and cosmic
    - **Q. WhatsApp Floating Button**: Fixed bottom-right chat button with prefilled astrology inquiry.
 
 3. **Product Catalog & Astrology Attributes**
-   - 12+ pre-seeded REHAS products with realistic imagery, Vedic planetary associations (`rulingPlanet`), root numbers (`mulankNumber`), chakras, and consecrated descriptions.
+   - 12+ pre-seeded Ditvi Crochet products with realistic imagery, Vedic planetary associations (`rulingPlanet`), root numbers (`mulankNumber`), chakras, and consecrated descriptions.
    - Wrist size options (`Small (6.5 in)`, `Medium (7.0 in)`, `Large (7.5 in)`).
    - Live 6-digit Indian PIN code delivery checker.
 
@@ -63,7 +63,7 @@ cp .env.example .env
 ### 2. Seed Database
 ```bash
 npx prisma db push
-npx tsx src/lib/seed-rehas.ts
+npx tsx src/lib/seed-ditvi-crochet.ts
 ```
 
 ### 3. Run Development Server

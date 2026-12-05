@@ -5,12 +5,180 @@ const globalForPrisma = globalThis as unknown as {
   prismaVersion?: string;
 };
 
-const SCHEMA_VERSION = '2026-12-05-v6-product-media-create';
+const SCHEMA_VERSION = '2026-12-05-v7-whatsapp-clicks';
 
-export const prisma =
+const basePrisma =
   globalForPrisma.prisma && globalForPrisma.prismaVersion === SCHEMA_VERSION
     ? globalForPrisma.prisma
     : new PrismaClient();
+
+const aliases: Record<string, string> = {
+  address: 'addresses',
+  authSession: 'auth_sessions',
+  blog: 'blogs',
+  cart: 'carts',
+  cartItem: 'cart_items',
+  category: 'categories',
+  contactMessage: 'contact_messages',
+  coupon: 'coupons',
+  instagramPost: 'instagram_posts',
+  inventoryMovement: 'inventory_movements',
+  newsletterSubscriber: 'newsletter_subscribers',
+  order: 'orders',
+  orderItem: 'order_items',
+  payment: 'payments',
+  paymentWebhookEvent: 'payment_webhook_events',
+  pinterestPost: 'pinterest_posts',
+  product: 'products',
+  productMedia: 'product_media',
+  refund: 'refunds',
+  review: 'reviews',
+  shippingPincode: 'shipping_pincodes',
+  shippingConfig: 'store_settings',
+  storeSetting: 'store_settings',
+  user: 'users',
+  userOtp: 'user_otps',
+  whatsappClick: 'whatsapp_clicks',
+  wishlist: 'wishlists',
+  wishlistItem: 'wishlists',
+  youtubePost: 'youtube_posts',
+};
+
+const FIELD_ALIASES: Record<string, string> = {
+  createdAt: 'created_at',
+  updatedAt: 'updated_at',
+  publishedAt: 'published_at',
+  shortDescription: 'short_description',
+  primaryImage: 'primary_image_url',
+  primaryImageUrl: 'primary_image_url',
+  compareAtPrice: 'compare_at_price',
+  stockQuantity: 'stock_quantity',
+  reviewCount: 'review_count',
+  isFeatured: 'is_featured',
+  isBestSeller: 'is_best_seller',
+  isNewArrival: 'is_new_arrival',
+  isPersonalized: 'is_personalized',
+  categoryId: 'category_id',
+  userId: 'user_id',
+  productId: 'product_id',
+  cartId: 'cart_id',
+  wishlistId: 'wishlist_id',
+  orderId: 'order_id',
+  imageUrl: 'image_url',
+  imageFileId: 'image_file_id',
+  isActive: 'is_active',
+  isRead: 'is_read',
+  isUsed: 'is_used',
+  paymentStatus: 'payment_status',
+  shippingStatus: 'status',
+  trackingNumber: 'tracking_number',
+  trackingCourier: 'shipping_provider',
+  deliveredAt: 'delivered_at',
+  shippedAt: 'shipped_at',
+  totalAmount: 'total_amount',
+  subtotal: 'subtotal',
+  discountAmount: 'discount_amount',
+  couponCode: 'coupon_code',
+  shippingAmount: 'shipping_amount',
+  taxAmount: 'tax_amount',
+  customerName: 'customer_name',
+  customerEmail: 'customer_email',
+  customerPhone: 'customer_phone',
+  shippingAddress: 'shipping_address',
+  billingAddress: 'billing_address',
+  paymentMethod: 'payment_method',
+  orderNumber: 'order_number',
+  costPrice: 'cost_price',
+  makingTime: 'making_time',
+  yarnType: 'yarn_type',
+  youtubeUrl: 'youtube_url',
+  youtubeVideoId: 'youtube_video_id',
+  isPublished: 'is_published',
+  position: 'position',
+};
+
+const QUERY_RELATION_ALIASES: Record<string, string> = {
+  category: 'categories',
+  categories: 'categories',
+  media: 'product_media',
+  productMedia: 'product_media',
+  orderItems: 'order_items',
+  cartItems: 'cart_items',
+  items: 'cart_items',
+  product: 'products',
+};
+
+function translateInput(value: any): any {
+  if (value instanceof Date) return value;
+  if (Array.isArray(value)) return value.map((item) => translateInput(item));
+  if (!value || typeof value !== 'object') return value;
+  const out: Record<string, any> = {};
+  for (const [key, child] of Object.entries(value)) {
+    const mapped = FIELD_ALIASES[key] || QUERY_RELATION_ALIASES[key] || key;
+    out[mapped] = translateInput(child);
+  }
+  return out;
+}
+
+function normalizeOutput(value: any): any {
+  if (Array.isArray(value)) return value.map(normalizeOutput);
+  if (!value || typeof value !== 'object' || value instanceof Date) return value;
+  const out: Record<string, any> = {};
+  for (const [key, child] of Object.entries(value)) {
+    const camel = key.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
+    const relation = key === 'categories' ? 'category' : key === 'product_media' ? 'media' : key === 'order_items' ? 'orderItems' : key === 'cart_items' ? 'items' : key === 'wishlists' ? 'wishlistItems' : camel;
+    out[relation] = normalizeOutput(child);
+  }
+  if ('primary_image_url' in value) {
+    out.primaryImage = value.primary_image_url ?? null;
+    out.primaryImageUrl = value.primary_image_url ?? null;
+  }
+  if ('stock_quantity' in value) {
+    out.stockQuantity = value.stock_quantity ?? 0;
+    out.inStock = Number(value.stock_quantity ?? 0) > 0;
+  }
+  if ('compare_at_price' in value) out.compareAtPrice = value.compare_at_price;
+  if ('short_description' in value) out.shortDescription = value.short_description ?? '';
+  if ('created_at' in value) out.createdAt = value.created_at;
+  if ('updated_at' in value) out.updatedAt = value.updated_at;
+  return out;
+}
+
+function wrapDelegate(delegate: any): any {
+  return new Proxy(delegate, {
+    get(target, property, receiver) {
+      if (typeof property === 'string' && ['findMany','findUnique','findFirst','create','createMany','update','updateMany','upsert','delete','deleteMany','count','aggregate','groupBy'].includes(property)) {
+        return async (...args: any[]) => {
+          const result = await (target[property] as Function).apply(target, args.map((arg) => translateInput(arg)));
+          return normalizeOutput(result);
+        };
+      }
+      return Reflect.get(target, property, receiver);
+    },
+  });
+}
+
+export const prisma = new Proxy(basePrisma as any, {
+  get(target, property, receiver) {
+    if (typeof property === 'string' && aliases[property]) {
+      return wrapDelegate(target[aliases[property]]);
+    }
+    if (typeof property === 'string' && ['$transaction'].includes(property)) {
+      return (callback: any) => (target.$transaction as any)(async (tx: any) => {
+        const txProxy = new Proxy(tx, {
+          get(txTarget, txProperty, txReceiver) {
+            if (typeof txProperty === 'string' && aliases[txProperty]) {
+              return wrapDelegate(txTarget[aliases[txProperty]]);
+            }
+            return Reflect.get(txTarget, txProperty, txReceiver);
+          },
+        });
+        return callback(txProxy);
+      });
+    }
+    return Reflect.get(target, property, receiver);
+  },
+});
 
 if (process.env.NODE_ENV !== 'production') {
   globalForPrisma.prisma = prisma;

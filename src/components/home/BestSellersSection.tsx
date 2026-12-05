@@ -2,61 +2,8 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import FavoriteBorderRounded from '@mui/icons-material/FavoriteBorderRounded';
-import AutoAwesomeRounded from '@mui/icons-material/AutoAwesomeRounded';
-import LocalFloristRounded from '@mui/icons-material/LocalFloristRounded';
-import CheckroomRounded from '@mui/icons-material/CheckroomRounded';
 import ProductCard from '@/components/products/ProductCard';
 import styles from './BestSellersSection.module.css';
-
-/* ---------- Custom crochet SVGs (colored via currentColor) ---------- */
-
-function YarnBallSvg() {
-  return (
-    <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
-      <circle cx="46" cy="50" r="34" fill="currentColor" fillOpacity="0.14" />
-      <path d="M13 42 Q46 64 79 38" />
-      <path d="M16 60 Q46 82 74 64" />
-      <path d="M30 20 Q54 46 68 80" />
-      <path d="M14 52 Q30 32 58 18" />
-      <path d="M72 76 C88 84 78 94 94 92" />
-    </svg>
-  );
-}
-
-function CrochetHookSvg() {
-  return (
-    <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M16 86 L76 26" strokeWidth="7" />
-      <path d="M76 26 C82 18 94 20 91 29 C89 34 83 33 82 29" strokeWidth="5" />
-      <path d="M40 62 L52 74" strokeWidth="9" opacity="0.5" />
-    </svg>
-  );
-}
-
-function GrannySquareSvg() {
-  return (
-    <svg viewBox="0 0 100 100" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
-      <rect x="8" y="8" width="84" height="84" rx="8" strokeDasharray="2 6" />
-      <rect x="22" y="22" width="56" height="56" rx="6" strokeDasharray="2 6" />
-      <rect x="36" y="36" width="28" height="28" rx="4" fill="currentColor" fillOpacity="0.14" />
-      <circle cx="50" cy="50" r="5" fill="currentColor" />
-    </svg>
-  );
-}
-
-function CrochetFlowerSvg() {
-  return (
-    <svg viewBox="0 0 100 100" fill="currentColor" fillOpacity="0.14" stroke="currentColor" strokeWidth="3">
-      <circle cx="72" cy="50" r="16" />
-      <circle cx="56.8" cy="70.9" r="16" />
-      <circle cx="32.2" cy="62.9" r="16" />
-      <circle cx="32.2" cy="37.1" r="16" />
-      <circle cx="56.8" cy="29.1" r="16" />
-      <circle cx="50" cy="50" r="8" fillOpacity="0.5" />
-    </svg>
-  );
-}
 
 /* Row of chain stitches used as a divider */
 function ChainStitch() {
@@ -74,15 +21,10 @@ function ChainStitch() {
 function CrochetBackground() {
   return (
     <div className={styles.decorLayer} aria-hidden="true">
-      <span className={`${styles.decor} ${styles.yarnBall}`}><YarnBallSvg /></span>
-      <span className={`${styles.decor} ${styles.hook}`}><CrochetHookSvg /></span>
-      <span className={`${styles.decor} ${styles.granny}`}><GrannySquareSvg /></span>
-      <span className={`${styles.decor} ${styles.flower}`}><CrochetFlowerSvg /></span>
-
-      <span className={`${styles.decor} ${styles.heart} ${styles.hideOnMobile}`}><FavoriteBorderRounded /></span>
-      <span className={`${styles.decor} ${styles.sparkle} ${styles.hideOnMobile}`}><AutoAwesomeRounded /></span>
-      <span className={`${styles.decor} ${styles.bloom} ${styles.hideOnMobile}`}><LocalFloristRounded /></span>
-      <span className={`${styles.decor} ${styles.sweater} ${styles.hideOnMobile}`}><CheckroomRounded /></span>
+      <span className={`${styles.decor} ${styles.heart} ${styles.hideOnMobile}`}><span aria-hidden="true">♥</span></span>
+      <span className={`${styles.decor} ${styles.sparkle} ${styles.hideOnMobile}`}><span aria-hidden="true">✦</span></span>
+      <span className={`${styles.decor} ${styles.bloom} ${styles.hideOnMobile}`}><span aria-hidden="true">✿</span></span>
+      <span className={`${styles.decor} ${styles.sweater} ${styles.hideOnMobile}`}><span aria-hidden="true">◆</span></span>
     </div>
   );
 }
@@ -94,11 +36,14 @@ interface ProductItem {
   price: number;
   compareAtPrice: number | null;
   primaryImage: string;
+  primaryImageUrl?: string | null;
+  media?: Array<{ url?: string }>;
   rating: number;
   reviewCount: number;
   primaryCrystal: string | null;
   rulingPlanet: string | null;
   inStock: boolean;
+  stockQuantity?: number;
 }
 
 interface BestSellersSectionProps {
@@ -197,12 +142,13 @@ export default function BestSellersSection({
                   name={product.name}
                   price={product.price}
                   compareAtPrice={product.compareAtPrice}
-                  primaryImage={product.primaryImage}
+                  primaryImage={product.primaryImage || product.primaryImageUrl || product.media?.[0]?.url || '/images/ditvi-crochet-logo.png'}
                   rating={product.rating}
                   reviewCount={product.reviewCount}
                   primaryCrystal={product.primaryCrystal}
                   rulingPlanet={product.rulingPlanet}
                   inStock={product.inStock}
+                  stockQuantity={product.stockQuantity}
                 />
               </div>
             ))}

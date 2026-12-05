@@ -6,10 +6,10 @@ export async function GET() {
     const [orders, products, customerCount] = await Promise.all([
       prisma.order.findMany({
         include: {
-          items: {
+          order_items: {
             include: {
-              product: {
-                include: { category: true },
+              products: {
+                include: { categories: true },
               },
             },
           },

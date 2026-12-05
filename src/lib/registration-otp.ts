@@ -76,11 +76,11 @@ export async function sendRegistrationOTP(email: string, name?: string) {
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 540px; margin: 0 auto; background: #ffffff; border: 1px solid #EADBEE; border-radius: 14px; overflow: hidden;">
       <div style="background: #560067; padding: 25px; text-align: center; color: #ffffff;">
-        <h1 style="margin: 0; font-family: Georgia, serif; font-size: 24px; letter-spacing: 1.5px;">REHAS</h1>
+        <h1 style="margin: 0; font-family: Georgia, serif; font-size: 24px; letter-spacing: 1.5px;">Ditvi Crochet</h1>
         <p style="margin: 4px 0 0; color: #D8B878; font-size: 11px; text-transform: uppercase; letter-spacing: 2px;">Sacred Energy & Astrology Crochet Items</p>
       </div>
       <div style="padding: 30px 25px; color: #390044; line-height: 1.6;">
-        <h2 style="color: #560067; font-size: 19px; margin-top: 0;">Verify Your REHAS Account</h2>
+        <h2 style="color: #560067; font-size: 19px; margin-top: 0;">Verify Your Ditvi Crochet Account</h2>
         <p>Hari Om, ${userName}!</p>
         <p>Thank you for choosing Ditvi Crochet. Use the verification OTP below to complete creating your account:</p>
         
@@ -98,10 +98,10 @@ export async function sendRegistrationOTP(email: string, name?: string) {
   `;
 
   await transporter.sendMail({
-    from: process.env.SMTP_FROM || `"REHAS Security" <${process.env.SMTP_FROM_EMAIL || process.env.SMTP_USER}>`,
+    from: process.env.SMTP_FROM || `"Ditvi Crochet Security" <${process.env.SMTP_FROM_EMAIL || process.env.SMTP_USER}>`,
     to: cleanEmail,
-    subject: `${rawOtpCode} is your REHAS Account Verification Code`,
-    text: `Your REHAS registration code is ${rawOtpCode}. It expires in 15 minutes.`,
+    subject: `${rawOtpCode} is your Ditvi Crochet Account Verification Code`,
+    text: `Your Ditvi Crochet registration code is ${rawOtpCode}. It expires in 15 minutes.`,
     html,
   });
 

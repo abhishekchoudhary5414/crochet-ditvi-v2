@@ -41,7 +41,7 @@ const LEADING_SYMBOLS = /^[\p{Extended_Pictographic}\uFE0F\u200D\u2726\u2022\s]+
 
 const DEFAULT_DATA: AnnouncementData = {
   freeThreshold: 999,
-  couponCode: 'REHAS10',
+  couponCode: 'Ditvi Crochet10',
   discountPct: 10,
   announcements: [],
 };

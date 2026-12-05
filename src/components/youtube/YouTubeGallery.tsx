@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Play, ArrowRight, ExternalLink, Video } from 'lucide-react';
 import styles from './YouTubeGallery.module.css';
-import { YOUTUBE_POSTS, YOUTUBE_CHANNEL_URL } from './YouTubePosts';
+import { YOUTUBE_CHANNEL_URL } from './YouTubePosts';
 
 const VISIBLE_VIDEOS = 4;
 
@@ -33,7 +33,7 @@ const Hook = () => (
 const Thread = () => (
   <svg className={styles.thread} viewBox="0 0 260 24" fill="none" aria-hidden="true">
     <path
-      d="M4 14c14-12 24 12 38 0s24 12 38 0 24 12 38 0 24 12 38 0 24 12 38 0 24 12 38 0"
+      d="M4 14c14-12 24 12 38 0s24 12 38 0 24 12 38 0 24 12 38 0 24 12 38 0 24 12 38 0 24 12 38 0 24 12 38 0"
       stroke="currentColor"
       strokeWidth="3"
       strokeLinecap="round"
@@ -54,25 +54,28 @@ export function YouTubeVideoCard({
   index: number;
 }) {
   const [loaded, setLoaded] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  const videoId = embedUrl.match(/embed\/([^?]+)/)?.[1];
+  const thumbnail = videoId ? `/api/youtube-thumbnail/${encodeURIComponent(videoId)}` : '';
 
   return (
     <article className={styles.card}>
       <div className={styles.frame}>
-        {!loaded && (
-          <div className={styles.skeleton} aria-hidden="true">
-            <Play size={32} />
-          </div>
+        {playing ? (
+          <iframe
+            src={embedUrl}
+            title={title || `Ditvi Crochet YouTube video ${index + 1}`}
+            className={styles.iframe}
+            data-loaded="true"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            allowFullScreen
+          />
+        ) : (
+          <button type="button" className={styles.thumbnailButton} onClick={() => setPlaying(true)} aria-label={`Play ${title || 'YouTube video'}`}>
+            {thumbnail && <img className={styles.thumbnail} src={thumbnail} alt={title || 'YouTube video'} loading="lazy" />}
+            <span className={styles.thumbnailPlay}><Play size={28} fill="currentColor" /></span>
+          </button>
         )}
-        <iframe
-          src={embedUrl}
-          title={title || `Ditvi Crochet YouTube video ${index + 1}`}
-          className={styles.iframe}
-          data-loaded={loaded ? 'true' : 'false'}
-          loading="lazy"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-          onLoad={() => setLoaded(true)}
-        />
       </div>
       <div className={styles.cardFooter}>
         {title && <h3 className={styles.videoTitle}>{title}</h3>}
@@ -85,8 +88,22 @@ export function YouTubeVideoCard({
   );
 }
 
+interface DbYoutubePost {
+  id: string;
+  title: string;
+  url: string;
+  videoId: string;
+}
+
 export default function YouTubeGallery() {
-  const videos = YOUTUBE_POSTS.slice(0, VISIBLE_VIDEOS);
+  const [videos, setVideos] = useState<DbYoutubePost[]>([]);
+
+  useEffect(() => {
+    fetch('/api/youtube-posts')
+      .then((res) => res.json())
+      .then((data) => setVideos(Array.isArray(data.posts) ? data.posts.slice(0, VISIBLE_VIDEOS) : []))
+      .catch(() => setVideos([]));
+  }, []);
 
   return (
     <section className={styles.section} aria-labelledby="yt-title">
@@ -126,8 +143,8 @@ export default function YouTubeGallery() {
           <div className={styles.grid}>
             {videos.map((video, i) => (
               <YouTubeVideoCard
-                key={video.url}
-                embedUrl={video.embedUrl}
+                key={video.id}
+                embedUrl={`https://www.youtube-nocookie.com/embed/${video.videoId}?rel=0`}
                 url={video.url}
                 title={video.title}
                 index={i}
@@ -135,10 +152,7 @@ export default function YouTubeGallery() {
             ))}
           </div>
         ) : (
-          <p className={styles.empty}>
-            Paste your YouTube video URLs in <code>src/components/youtube/YouTubePosts.ts</code> to
-            show them here.
-          </p>
+          <p className={styles.empty}>No published YouTube videos yet. Add videos from the admin dashboard.</p>
         )}
 
         <div className={styles.actions}>
