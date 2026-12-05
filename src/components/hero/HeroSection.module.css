@@ -994,6 +994,20 @@
   transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
+.thumbImg::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  z-index: 2;
+  border: 2px dashed var(--secondary);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.thumbActive .thumbImg::after {
+  border-color: var(--primary);
+}
+
 .thumbPhoto {
   object-fit: cover;
 }
