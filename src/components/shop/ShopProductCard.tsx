@@ -37,7 +37,6 @@ export interface ShopProductCardProps {
   stockQuantity?: number;
 }
 
-const CHECKOUT_PATH = '/checkout';
 const LOW_STOCK_LIMIT = 5;
 const ADDED_RESET_MS = 1800;
 const inr = new Intl.NumberFormat('en-IN');
@@ -136,16 +135,15 @@ function ShopProductCard({
     [available, addItem]
   );
 
-  // Get Now: add and go straight to checkout
+  // Get Now: open the product detail page so the customer can choose options
   const handleGetNow = useCallback(
     (e: MouseEvent) => {
       e.preventDefault();
       e.stopPropagation();
       if (!available) return;
-      addItem();
-      router.push(CHECKOUT_PATH);
+      router.push(productHref);
     },
-    [available, addItem, router]
+    [available, productHref, router]
   );
 
   return (

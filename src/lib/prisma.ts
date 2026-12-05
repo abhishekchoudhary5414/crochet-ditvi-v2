@@ -152,7 +152,28 @@ function translateInput(value: any): any {
 
 function normalizeOutput(value: any): any {
   if (Array.isArray(value)) return value.map(normalizeOutput);
-  if (!value || typeof value !== 'object' || value instanceof Date) return value;
+  if (value instanceof Date) return value;
+  if (
+    value &&
+    typeof value === 'object' &&
+    typeof value.s === 'number' &&
+    typeof value.e === 'number' &&
+    Array.isArray(value.d)
+  ) {
+    const digits = value.d.join('');
+    const numeric = Number(digits) * Math.pow(10, value.e - digits.length + 1);
+    return value.s < 0 ? -numeric : numeric;
+  }
+  if (
+    value &&
+    typeof value === 'object' &&
+    typeof value.toFixed === 'function' &&
+    typeof value.toString === 'function'
+  ) {
+    const numeric = Number(value.toString());
+    return Number.isFinite(numeric) ? numeric : value.toString();
+  }
+  if (!value || typeof value !== 'object') return value;
   const out: Record<string, any> = {};
   for (const [key, child] of Object.entries(value)) {
     if (key === '_count') {
@@ -185,6 +206,14 @@ function normalizeOutput(value: any): any {
   if ('address_line2' in value) out.streetArea = value.address_line2;
   if ('pincode' in value) out.pinCode = value.pincode;
   if ('is_default' in value) out.isDefault = value.is_default;
+  if ('setting_value' in value) {
+    out.settingValue = value.setting_value;
+    out.setting_value = value.setting_value;
+  }
+  if ('setting_key' in value) {
+    out.settingKey = value.setting_key;
+    out.setting_key = value.setting_key;
+  }
   return out;
 }
 

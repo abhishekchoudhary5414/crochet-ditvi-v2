@@ -44,13 +44,27 @@ export type IndianState = (typeof INDIAN_STATES_AND_UTS)[number];
 /**
  * Format currency in Indian Rupees (₹) with standard Indian numbering system (e.g. ₹1,499)
  */
-export function formatINR(amount: number): string {
+export function formatINR(amount: number | string | { s?: number; e?: number; d?: number[] }): string {
+  let numericAmount = 0;
+
+  if (typeof amount === 'number') {
+    numericAmount = amount;
+  } else if (typeof amount === 'string') {
+    numericAmount = Number(amount);
+  } else if (amount && typeof amount === 'object' && typeof amount.e === 'number' && Array.isArray(amount.d)) {
+    const digits = amount.d.join('');
+    numericAmount = Number(digits) * Math.pow(10, amount.e - digits.length + 1);
+    if (amount.s === -1) numericAmount *= -1;
+  }
+
+  if (!Number.isFinite(numericAmount)) return '₹0';
+
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
     maximumFractionDigits: 0,
     minimumFractionDigits: 0,
-  }).format(amount);
+  }).format(numericAmount);
 }
 
 /**
