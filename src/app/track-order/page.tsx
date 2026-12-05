@@ -205,7 +205,7 @@ function TrackOrderContent() {
       const orderNumber = value.trim();
       if (!orderNumber) return;
 
-      abortRef.current?.abort('Superseded by new request');
+      abortRef.current?.abort(new DOMException('Track order request superseded', 'AbortError'));
       const ctrl = new AbortController();
       abortRef.current = ctrl;
 
@@ -236,7 +236,10 @@ function TrackOrderContent() {
     [router]
   );
 
-  useEffect(() => () => abortRef.current?.abort('Component unmounted'), []);
+  useEffect(
+    () => () => abortRef.current?.abort(new DOMException('TrackOrderPage unmounted', 'AbortError')),
+    []
+  );
 
   useEffect(() => {
     let target = initialOrder;

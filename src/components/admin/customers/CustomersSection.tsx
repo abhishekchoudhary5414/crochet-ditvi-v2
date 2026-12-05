@@ -450,7 +450,9 @@ export default function CustomersSection({
   const deferredQuery = useDeferredValue(searchQuery);
 
   const fetchCustomers = useCallback(async () => {
-    abortRef.current?.abort();
+    if (abortRef.current && !abortRef.current.signal.aborted) {
+      abortRef.current.abort(new DOMException('Superseded by a newer customers request', 'AbortError'));
+    }
     const controller = new AbortController();
     abortRef.current = controller;
 
@@ -473,7 +475,12 @@ export default function CustomersSection({
 
   useEffect(() => {
     fetchCustomers();
-    return () => abortRef.current?.abort();
+    return () => {
+      if (abortRef.current && !abortRef.current.signal.aborted) {
+        abortRef.current.abort(new DOMException('CustomersSection unmounted', 'AbortError'));
+      }
+      abortRef.current = null;
+    };
   }, [fetchCustomers]);
 
   /* Pre-lowercased search index – rebuilt only when the data changes */

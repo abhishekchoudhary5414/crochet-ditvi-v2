@@ -441,8 +441,6 @@ function CheckoutContent() {
 
   useEffect(() => {
     let cancelled = false;
-    const controller = new AbortController();
-    const { signal } = controller;
 
     async function initCheckout() {
       // 1. Clean legacy query URL if someone navigated with ?productId=...
@@ -459,7 +457,7 @@ function CheckoutContent() {
 
         if (qProductId) {
           try {
-            const res = await fetch(`/api/admin/products/${qProductId}`, { signal });
+            const res = await fetch(`/api/admin/products/${qProductId}`);
             const data = await res.json();
             if (cancelled) return;
             if (data.product) {
@@ -522,7 +520,7 @@ function CheckoutContent() {
       setLoaded(true);
 
       // 2. Shipping settings & active coupon offer (run in parallel with the auth check)
-      fetch('/api/admin/settings/shipping', { signal })
+      fetch('/api/admin/settings/shipping')
         .then((r) => r.json())
         .then((d) => {
           if (!cancelled && d.config) {
@@ -536,7 +534,7 @@ function CheckoutContent() {
         })
         .catch(() => { });
 
-      fetch('/api/coupons/validate', { signal })
+      fetch('/api/coupons/validate')
         .then((r) => r.json())
         .then((d) => {
           if (!cancelled && d.offer) setCouponOffer(d.offer);
@@ -545,7 +543,7 @@ function CheckoutContent() {
 
       // 3. Check user login status
       try {
-        const meRes = await fetch('/api/auth/me', { signal });
+        const meRes = await fetch('/api/auth/me');
         const meData = await meRes.json();
         if (cancelled) return;
 
@@ -557,7 +555,7 @@ function CheckoutContent() {
             phone: meData.user.phone || '',
           });
 
-          const accountRes = await fetch('/api/account', { signal });
+          const accountRes = await fetch('/api/account');
           const accountData = await accountRes.json();
           if (cancelled) return;
 
@@ -591,9 +589,8 @@ function CheckoutContent() {
 
     return () => {
       cancelled = true;
-      controller.abort();
+      // eslint-disable-next-line react-hooks/exhaustive-deps
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const rawSubtotal = useMemo(

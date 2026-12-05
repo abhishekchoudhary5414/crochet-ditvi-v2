@@ -227,7 +227,7 @@ export default function InventorySection({ onEditProduct }: InventorySectionProp
   useEffect(() => {
     const controller = new AbortController();
     loadInventory(controller.signal);
-    return () => controller.abort('Component unmounted');
+    return () => controller.abort(new DOMException('InventorySection unmounted', 'AbortError'));
   }, [loadInventory]);
 
   // Derived fields are computed once per data load, not on every render

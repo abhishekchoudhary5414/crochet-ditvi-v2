@@ -64,21 +64,26 @@ export async function PATCH(req: Request) {
       },
     });
 
-    try {
-      await sendOrderStatusEmail({
-        to: order.customerEmail,
-        customerName: order.customerName,
-        orderNumber: order.orderNumber,
-        status: shippingStatus,
-        trackingNumber: order.trackingNumber,
-        trackingCourier: order.trackingCourier,
-        amount: order.totalAmount,
-      });
-    } catch (mailErr) {
-      console.warn('Could not send status email:', mailErr);
+    if (shippingStatus && existing.shippingStatus !== shippingStatus) {
+      try {
+        await sendOrderStatusEmail({
+          to: order.customerEmail,
+          customerName: order.customerName,
+          orderNumber: order.orderNumber,
+          status: shippingStatus,
+          trackingNumber: order.trackingNumber,
+          trackingCourier: order.trackingCourier,
+          amount: order.totalAmount,
+        });
+      } catch (mailErr) {
+        console.warn('Could not send status email:', mailErr);
+      }
     }
 
-    return NextResponse.json({ success: true, order, message: `Status updated to ${shippingStatus.replaceAll('_', ' ')}` });
+    const message = shippingStatus
+      ? `Status updated to ${shippingStatus.replaceAll('_', ' ')}`
+      : 'Order updated successfully';
+    return NextResponse.json({ success: true, order, message });
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Could not update order status' }, { status: 500 });
   }

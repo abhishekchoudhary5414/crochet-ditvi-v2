@@ -254,8 +254,6 @@ export default function CartPage() {
 
   useEffect(() => {
     let cancelled = false;
-    const controller = new AbortController();
-    const { signal } = controller;
 
     async function initCart() {
       applyItems(getCart());
@@ -274,7 +272,6 @@ export default function CartPage() {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ items: syncedItems }),
-            signal,
           });
           const data = await r.json();
           if (!cancelled && data && Array.isArray(data.items)) {
@@ -295,7 +292,7 @@ export default function CartPage() {
     window.addEventListener('rehas_cart_updated', handleCartUpdated);
 
     // Independent requests run in parallel with the cart sync
-    fetch('/api/admin/settings/shipping', { signal })
+    fetch('/api/admin/settings/shipping')
       .then((r) => r.json())
       .then((d) => {
         if (!cancelled && d.config) {
@@ -307,7 +304,7 @@ export default function CartPage() {
       })
       .catch(() => { });
 
-    fetch('/api/auth/me', { signal })
+    fetch('/api/auth/me')
       .then((r) => r.json())
       .then((d) => {
         if (!cancelled && d.user) setUser(d.user);
@@ -319,7 +316,6 @@ export default function CartPage() {
 
     return () => {
       cancelled = true;
-      controller.abort();
       window.removeEventListener('rehas_cart_updated', handleCartUpdated);
     };
   }, [applyItems]);

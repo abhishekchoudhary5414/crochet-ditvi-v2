@@ -260,7 +260,7 @@ function OrderConfirmedContent() {
 
     return () => {
       cancelled = true;
-      controller.abort();
+      controller.abort(new DOMException('OrderConfirmedPage unmounted', 'AbortError'));
     };
   }, [orderNumber]);
 

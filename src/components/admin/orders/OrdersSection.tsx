@@ -593,7 +593,7 @@ export default function OrdersSection({ onRefundOrder, onUpdateStatus, filterMod
   const abortRef = useRef<AbortController | null>(null);
 
   const loadOrders = useCallback(async () => {
-    abortRef.current?.abort();
+    abortRef.current?.abort(new DOMException('Superseded by a newer orders request', 'AbortError'));
     const controller = new AbortController();
     abortRef.current = controller;
     setLoading(true);
@@ -612,7 +612,7 @@ export default function OrdersSection({ onRefundOrder, onUpdateStatus, filterMod
 
   useEffect(() => {
     loadOrders();
-    return () => abortRef.current?.abort();
+    return () => abortRef.current?.abort(new DOMException('OrdersSection unmounted', 'AbortError'));
   }, [loadOrders]);
 
   /* ---------- derived data (computed once per data change) ---------- */

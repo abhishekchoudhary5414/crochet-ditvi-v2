@@ -646,7 +646,7 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
         }
       }
     })();
-    return () => controller.abort('Component unmounted');
+    return () => controller.abort(new DOMException('AddProductSection category request cancelled', 'AbortError'));
   }, [initialProduct?.categoryId]);
 
   // Free every blob URL on unmount

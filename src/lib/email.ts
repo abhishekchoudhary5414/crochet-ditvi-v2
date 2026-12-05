@@ -1,64 +1,142 @@
-import nodemailer from 'nodemailer';
+import nodemailer, { type Transporter } from 'nodemailer';
 import siteConfig from '@/data/site-config.json';
+import { inlineEmail } from './email-theme';
 
 /**
- * Professional Branded HTML Email Service
- * Uses SMTP with Vedic Luxury theme (#560067 royal purple & #D8B878 temple gold)
+ * Ditvi Crochet transactional emails.
+ * Templates use class names only. Styling lives in email.css and is inlined at send time.
+ * Every email is sent as HTML plus a plain-text copy, which mail providers expect.
  */
 
-function createTransporter() {
+/* ---------- settings ---------- */
+
+const BRAND_NAME = 'Ditvi Crochet';
+const TAGLINE = 'Handmade with love, one stitch at a time';
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://crochet.ditvi.org').replace(/\/$/, '');
+const FROM_EMAIL = process.env.SMTP_FROM_EMAIL || process.env.SMTP_FROM?.replace(/^.*<|>.*$/g, '') || siteConfig.contact.email;
+const SUPPORT_PHONE = '+91 9517973153';
+const STUDIO_ADDRESS = 'Ditvi Crochet Studio, Chanakya Nagar Road, Agam Kua, Patna, Bihar, India - 800007';
+
+/* ---------- transport (one pooled connection, created once) ---------- */
+
+let transporter: Transporter | null | undefined;
+
+function getTransporter(): Transporter | null {
+  if (transporter !== undefined) return transporter;
   const host = process.env.SMTP_HOST;
   const port = parseInt(process.env.SMTP_PORT || '587', 10);
   const user = process.env.SMTP_USER;
   const pass = process.env.SMTP_PASSWORD || process.env.SMTP_PASS;
 
-  if (!host || !user || !pass || host.includes('example.com')) {
-    return null;
+  transporter =
+    !host || !user || !pass || host.includes('example.com')
+      ? null
+      : nodemailer.createTransport({ host, port, secure: port === 465, pool: true, maxConnections: 3, auth: { user, pass } });
+  return transporter;
+}
+
+/* ---------- helpers ---------- */
+
+const ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+/** Customer text is always escaped, so names and messages can never inject HTML. */
+const esc = (value: unknown) => String(value ?? '').replace(/[&<>"']/g, (c) => ESCAPES[c]);
+const oneLine = (value: string) => value.replace(/[\r\n]+/g, ' ').trim();
+const inr = (amount: number) => `₹${Math.round(amount).toLocaleString('en-IN')}`;
+const trackUrl = (orderNumber: string) => `${SITE_URL}/track-order?orderNumber=${encodeURIComponent(orderNumber)}`;
+
+/* ---------- building blocks ---------- */
+
+function layout({ preheader, tagline = TAGLINE, body }: { preheader: string; tagline?: string; body: string }) {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="supported-color-schemes" content="light">
+<title>${esc(BRAND_NAME)}</title>
+</head>
+<body>
+<div class="preheader">${esc(preheader)}</div>
+<table role="presentation" class="outer" width="100%" cellpadding="0" cellspacing="0">
+<tr><td class="outer-pad" align="center">
+<table role="presentation" class="wrap card" width="600" cellpadding="0" cellspacing="0">
+<tr><td class="header">
+<div class="brand">${esc(BRAND_NAME)}</div>
+<div class="tagline">${esc(tagline)}</div>
+</td></tr>
+<tr><td class="stitch"></td></tr>
+<tr><td class="body">${body}</td></tr>
+<tr><td class="footer">
+<p class="footer-brand">${esc(BRAND_NAME)}</p>
+<p>${esc(STUDIO_ADDRESS)}</p>
+<p>Questions? Write to <a href="mailto:${esc(FROM_EMAIL)}">${esc(FROM_EMAIL)}</a> or call ${esc(SUPPORT_PHONE)}.</p>
+<p>You are receiving this email because of an order or message on <a href="${esc(SITE_URL)}">${esc(SITE_URL.replace(/^https?:\/\//, ''))}</a>.</p>
+<p>&copy; ${new Date().getFullYear()} ${esc(BRAND_NAME)}</p>
+</td></tr>
+</table>
+</td></tr>
+</table>
+</body>
+</html>`;
+}
+
+const textFooter = `\n--\n${BRAND_NAME}\n${STUDIO_ADDRESS}\nSupport: ${FROM_EMAIL} | ${SUPPORT_PHONE}\n${SITE_URL}\n`;
+
+const button = (href: string, label: string) =>
+  `<table role="presentation" class="btn-table" align="center" cellpadding="0" cellspacing="0"><tr><td class="btn-cell"><a class="btn" href="${esc(href)}">${esc(label)}</a></td></tr></table>`;
+
+const STEPS = ['Placed', 'Packed', 'Shipped', 'Delivered'];
+
+/** current: 0-3 highlights that step, 4 marks every step as done. */
+function tracker(current: number) {
+  const cells = STEPS.map((label, i) => {
+    const state = i < current ? 'done' : i === current ? 'current' : 'todo';
+    return `<td class="step"><span class="dot dot-${state}">${i + 1}</span><div class="step-label step-label-${state}">${label}</div></td>`;
+  }).join('');
+  return `<table role="presentation" class="tracker" width="100%" cellpadding="0" cellspacing="0"><tr>${cells}</tr></table>`;
+}
+
+function summaryRows(rows: Array<[string, string, string?]>) {
+  const html = rows.map(([label, value, cls]) => `<tr class="summary-row"><td class="label">${esc(label)}</td><td class="value ${cls ?? ''}">${esc(value)}</td></tr>`).join('');
+  return `<table role="presentation" class="summary" width="100%" cellpadding="0" cellspacing="0">${html}</table>`;
+}
+
+/* ---------- sending ---------- */
+
+async function deliver({ to, subject, html, text, replyTo, fromLabel = BRAND_NAME }: { to: string; subject: string; html: string; text: string; replyTo?: string; fromLabel?: string }) {
+  const smtp = getTransporter();
+  if (!smtp) {
+    console.log(`[Email mock] To: ${to} | Subject: ${subject}`);
+    return true;
   }
-
-  return nodemailer.createTransport({
-    host,
-    port,
-    secure: port === 465,
-    auth: {
-      user,
-      pass,
-    },
-  });
+  try {
+    await smtp.sendMail({
+      envelope: { from: FROM_EMAIL, to },
+      from: `"${fromLabel}" <${FROM_EMAIL}>`,
+      to,
+      replyTo: replyTo || FROM_EMAIL,
+      subject: oneLine(subject),
+      html: inlineEmail(html),
+      text,
+      priority: 'normal',
+      headers: {
+        'X-Auto-Response-Suppress': 'OOF, DR, RN, NRN, AutoReply',
+        'List-Unsubscribe': `<mailto:${FROM_EMAIL}?subject=unsubscribe>, <${SITE_URL}/track-order>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      },
+    });
+    return true;
+  } catch (err) {
+    console.error(`Email error (${subject}):`, err);
+    return false;
+  }
 }
 
-const BRAND_NAME = `${siteConfig.brand.name} ${siteConfig.brand.subName}`;
-const FROM_EMAIL = process.env.SMTP_FROM_EMAIL || process.env.SMTP_FROM?.replace(/^.*<|>.*$/g, '') || siteConfig.contact.email;
-const PRIMARY_COLOR = '#560067';
-const GOLD_COLOR = '#D8B878';
+/* =====================================================================
+   1. Order confirmation
+   ===================================================================== */
 
-function getHeaderHtml(subHeading = 'Sacred Astrology Crochet Items & Consecration') {
-  return `
-    <div style="background: ${PRIMARY_COLOR}; padding: 32px 24px; text-align: center; color: #ffffff;">
-      <h1 style="margin: 0; font-family: Georgia, serif; font-size: 28px; letter-spacing: 2px;">REHAS</h1>
-      <p style="margin: 6px 0 0; color: ${GOLD_COLOR}; font-size: 12px; text-transform: uppercase; letter-spacing: 2.5px; font-weight: 600;">
-        ${subHeading}
-      </p>
-    </div>
-  `;
-}
-
-function getFooterHtml() {
-  return `
-    <div style="background: #FAF5FC; padding: 22px 20px; text-align: center; font-size: 12px; color: #777078; border-top: 1px solid #ECE3EE; line-height: 1.6;">
-      <p style="margin: 0 0 6px 0; font-weight: 600; color: ${PRIMARY_COLOR};">
-        © ${new Date().getFullYear()} Ditvi Crochet. All rights reserved.
-      </p>
-      <p style="margin: 0; color: #8F8791;">
-        Patna Sacred Atelier • REHAS, Chanakya Nagar Road, Agam Kua, Patna, Bihar, India - 800007 • Support: <a href="mailto:${FROM_EMAIL}" style="color: ${PRIMARY_COLOR}; text-decoration: none;">${FROM_EMAIL}</a> • +91 9517973153 (24 Hours)
-      </p>
-    </div>
-  `;
-}
-
-/**
- * 1. Order Confirmed Email
- */
 export async function sendOrderConfirmationEmail({
   to,
   customerName,
@@ -74,92 +152,145 @@ export async function sendOrderConfirmationEmail({
   items: Array<{ name: string; quantity: number; price: number }>;
   paymentMethod: string;
 }) {
-  const transporter = createTransporter();
-  const itemsHtml = items
-    .map(
-      (item) => `
-    <tr>
-      <td style="padding: 12px; border-bottom: 1px solid #f0e6f2;">
-        <strong style="color: #292329;">${item.name}</strong>
-      </td>
-      <td style="padding: 12px; border-bottom: 1px solid #f0e6f2; text-align: center; color: #555;">${item.quantity}</td>
-      <td style="padding: 12px; border-bottom: 1px solid #f0e6f2; text-align: right; font-weight: 600; color: ${PRIMARY_COLOR};">₹${item.price.toLocaleString('en-IN')}</td>
-    </tr>`
-    )
+  const rows = items
+    .map((i) => `<tr><td class="item-name">${esc(i.name)}</td><td class="col-qty">${esc(i.quantity)}</td><td class="col-price">${inr(i.price)}</td></tr>`)
     .join('');
 
-  const html = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e9e2e9; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
-      ${getHeaderHtml('Order Confirmed & Consecration Initiated')}
-      <div style="padding: 32px 28px; color: #292329; line-height: 1.65;">
-        <h2 style="color: ${PRIMARY_COLOR}; font-size: 22px; margin-top: 0; font-family: Georgia, serif;">Namaste, ${customerName}!</h2>
-        <p style="font-size: 15px;">Your order has been placed successfully. Our Vedic priests are consecrating your gemstones through authentic <em>Prana-Pratishtha</em> rituals for planetary alignment.</p>
-        
-        <div style="background: #FDF9F4; border: 1px solid #EFE4D6; padding: 18px 20px; border-radius: 10px; margin: 24px 0;">
-          <p style="margin: 0; font-size: 14.5px;"><strong>Order ID:</strong> <span style="font-family: monospace; color: ${PRIMARY_COLOR};">${orderNumber}</span></p>
-          <p style="margin: 6px 0 0; font-size: 14px;"><strong>Payment Method:</strong> ${paymentMethod}</p>
-          <p style="margin: 6px 0 0; font-size: 14px; color: #10B981;"><strong>Status:</strong> Order Placed & Confirmed</p>
-        </div>
+  const body = `
+<h2 class="h2">Thank you, ${esc(customerName)}</h2>
+<p class="text">Your order is confirmed. We are getting your handmade crochet pieces ready, and we will email you again when they are packed and shipped.</p>
+${summaryRows([
+    ['Order number', orderNumber, 'mono'],
+    ['Payment', paymentMethod],
+    ['Status', 'Order confirmed'],
+  ])}
+${tracker(0)}
+<table role="presentation" class="items" width="100%" cellpadding="0" cellspacing="0">
+<thead><tr><th>Item</th><th class="col-qty">Qty</th><th class="col-price">Price</th></tr></thead>
+<tbody>${rows}</tbody>
+<tfoot><tr><td class="total-label" colspan="2">Total</td><td class="total-value">${inr(totalAmount)}</td></tr></tfoot>
+</table>
+${button(trackUrl(orderNumber), 'Track your order')}
+<p class="note">Every piece is made by hand, so small differences in stitches and shade are part of its charm.</p>`;
 
-        <table style="width: 100%; border-collapse: collapse; font-size: 14px; margin-bottom: 24px;">
-          <thead>
-            <tr style="background: #FAF5FC; color: ${PRIMARY_COLOR}; border-bottom: 2px solid #EBDDF0;">
-              <th style="padding: 12px; text-align: left; font-size: 12px; text-transform: uppercase;">Sacred Crystal</th>
-              <th style="padding: 12px; text-align: center; font-size: 12px; text-transform: uppercase;">Qty</th>
-              <th style="padding: 12px; text-align: right; font-size: 12px; text-transform: uppercase;">Price</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${itemsHtml}
-          </tbody>
-          <tfoot>
-            <tr>
-              <td colspan="2" style="padding: 14px 12px; font-weight: bold; text-align: right; font-size: 15px;">Total Amount:</td>
-              <td style="padding: 14px 12px; font-weight: 800; text-align: right; color: ${PRIMARY_COLOR}; font-size: 18px;">₹${totalAmount.toLocaleString('en-IN')}</td>
-            </tr>
-          </tfoot>
-        </table>
+  const text = [
+    `Thank you, ${customerName}`,
+    '',
+    'Your order is confirmed. We are getting your handmade crochet pieces ready.',
+    '',
+    `Order number: ${orderNumber}`,
+    `Payment: ${paymentMethod}`,
+    '',
+    ...items.map((i) => `- ${i.name} x ${i.quantity}: ${inr(i.price)}`),
+    `Total: ${inr(totalAmount)}`,
+    '',
+    `Track your order: ${trackUrl(orderNumber)}`,
+    textFooter,
+  ].join('\n');
 
-        <div style="text-align: center; margin: 28px 0 10px;">
-          <a href="${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/track-order?orderNumber=${orderNumber}" 
-             style="background: ${PRIMARY_COLOR}; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: 700; font-size: 14px; display: inline-block;">
-            Track Your Sacred Shipment →
-          </a>
-        </div>
-      </div>
-      ${getFooterHtml()}
-    </div>
-  `;
+  return deliver({
+    to,
+    subject: `Order confirmed #${orderNumber} - ${BRAND_NAME}`,
+    html: layout({ preheader: `Your order #${orderNumber} is confirmed. Total ${inr(totalAmount)}.`, tagline: 'Your order is confirmed', body }),
+    text,
+  });
+}
 
-  if (!transporter) {
-    console.log(`[Email Mock Sent: Order Confirmed] To: ${to} | Order: ${orderNumber} | Total: ₹${totalAmount}`);
-    return true;
-  }
+/* =====================================================================
+   2. Order status update
+   ===================================================================== */
 
-  try {
-    await transporter.sendMail({
-      from: `"${BRAND_NAME}" <${FROM_EMAIL}>`,
-      to,
-      subject: `Order Confirmed #${orderNumber} – Ditvi Crochet`,
-      html,
-    });
-    return true;
-  } catch (err) {
-    console.error('Nodemailer error (Order Confirmation):', err);
-    return false;
+type Tone = 'primary' | 'info' | 'success' | 'warning' | 'danger';
+
+interface StatusCopy {
+  subject: string;
+  heading: string;
+  message: string;
+  tone: Tone;
+  /** 0-3 highlights a step, 4 marks all as done, null hides the tracker. */
+  step: number | null;
+  note?: string;
+}
+
+function statusCopy(upper: string, c: { orderNumber: string; courier: string; amount?: number; reason?: string }): StatusCopy {
+  const reason = c.reason ? ` Reason: ${c.reason}.` : '';
+  switch (upper) {
+    case 'PROCESSING':
+      return {
+        subject: `We are processing your Ditvi Crochet order #${c.orderNumber}`,
+        heading: 'Order processing',
+        message: 'We have received your order and our team is preparing your handmade pieces with care.',
+        tone: 'primary',
+        step: 0,
+      };
+    case 'PACKED':
+      return {
+        subject: `Your order #${c.orderNumber} is packed`,
+        heading: 'Packed with care',
+        message: 'Your crochet pieces are finished, checked stitch by stitch and carefully packed. They will be handed to the courier soon.',
+        tone: 'primary',
+        step: 1,
+      };
+    case 'DISPATCHED':
+    case 'SHIPPED':
+      return {
+        subject: `Your ${BRAND_NAME} order #${c.orderNumber} has shipped`,
+        heading: 'On its way to you',
+        message: `Your handmade order has been shipped with ${c.courier}. Use the tracking number below to follow it.`,
+        tone: 'info',
+        step: 2,
+      };
+    case 'OUT_FOR_DELIVERY':
+      return {
+        subject: `Your Ditvi Crochet order #${c.orderNumber} is out for delivery`,
+        heading: 'Out for delivery',
+        message: 'Your handmade order is with the courier and is expected to arrive today.',
+        tone: 'info',
+        step: 3,
+      };
+    case 'DELIVERED':
+      return {
+        subject: `Your ${BRAND_NAME} order #${c.orderNumber} was delivered`,
+        heading: 'Delivered',
+        message: 'Your crochet pieces have arrived. We hope you love them as much as we loved making them.',
+        tone: 'success',
+        step: 4,
+        note: 'Care tip: hand wash gently in cool water with mild soap, press out the water without wringing, and dry flat to keep every stitch in shape.',
+      };
+    case 'REFUNDED':
+      return {
+        subject: `Refund processed for order #${c.orderNumber}`,
+        heading: 'Refund completed',
+        message: `We have refunded ${c.amount ? inr(c.amount) : 'the full order amount'} for order #${c.orderNumber}.${reason} Depending on your bank or payment method, it can take 3-5 business days to show in your account.`,
+        tone: 'warning',
+        step: null,
+      };
+    case 'CANCELLED':
+      return {
+        subject: `Order #${c.orderNumber} has been cancelled`,
+        heading: 'Order cancelled',
+        message: `Your order #${c.orderNumber} has been cancelled.${reason} If any payment was taken, we will refund it to your original payment method.`,
+        tone: 'danger',
+        step: null,
+      };
+    default:
+      return {
+        subject: `Update on your order #${c.orderNumber}`,
+        heading: 'Order update',
+        message: 'The status of your order has changed. You can see the latest details any time with the button below.',
+        tone: 'primary',
+        step: null,
+      };
   }
 }
 
-/**
- * 2. Order Status Update Email (Dispatched, Delivered, Cancelled, Refunded, Packed, etc.)
- */
 export async function sendOrderStatusEmail({
   to,
   customerName,
   orderNumber,
   status,
   trackingNumber,
-  trackingCourier = 'Shiprocket Express',
+  trackingCourier = 'our courier partner',
   amount,
   reason,
 }: {
@@ -172,105 +303,51 @@ export async function sendOrderStatusEmail({
   amount?: number;
   reason?: string;
 }) {
-  const transporter = createTransporter();
-  const upper = status.toUpperCase();
-
-  let subject = `Order Update #${orderNumber} – REHAS`;
-  let title = `Update on Order #${orderNumber}`;
-  let message = `Your order status has been updated.`;
-  let badgeColor = PRIMARY_COLOR;
-  let badgeBg = '#FAF5FC';
-  let badgeBorder = '#EBDDF0';
-
-  if (upper === 'DISPATCHED' || upper === 'SHIPPED') {
-    subject = `Your Sacred Order #${orderNumber} Has Been Dispatched! 🚀`;
-    title = `Order Dispatched & In Transit`;
-    message = `Your handcrafted crochet items has completed Vedic energization and is now on its way via ${trackingCourier || 'our express courier partner'}.`;
-    badgeColor = '#1D4ED8';
-    badgeBg = '#EFF6FF';
-    badgeBorder = '#BFDBFE';
-  } else if (upper === 'DELIVERED') {
-    subject = `Order Delivered! May Divine Blessings Be With You ✨ #${orderNumber}`;
-    title = `Order Delivered Successfully`;
-    message = `Your consecrated Vedic bracelets have been delivered. May they bring peace, planetary harmony, and positive energy to your life.`;
-    badgeColor = '#047857';
-    badgeBg = '#ECFDF5';
-    badgeBorder = '#A7F3D0';
-  } else if (upper === 'REFUNDED') {
-    subject = `Refund Processed for Order #${orderNumber} 💰 – REHAS`;
-    title = `Refund Completed`;
-    message = `We have processed a refund of ₹${amount ? Math.round(amount).toLocaleString('en-IN') : 'full order amount'} for your order #${orderNumber}.${reason ? ` Reason: ${reason}` : ''} Depending on your bank or payment method, the credit will reflect within 3-5 business days.`;
-    badgeColor = '#B91C1C';
-    badgeBg = '#FEF2F2';
-    badgeBorder = '#FECACA';
-  } else if (upper === 'CANCELLED') {
-    subject = `Order #${orderNumber} Has Been Cancelled – REHAS`;
-    title = `Order Cancelled`;
-    message = `Your order #${orderNumber} has been cancelled.${reason ? ` Reason: ${reason}` : ''} If any payment was deducted, a refund will be processed immediately.`;
-    badgeColor = '#991B1B';
-    badgeBg = '#FEF2F2';
-    badgeBorder = '#FECACA';
-  } else if (upper === 'PACKED') {
-    subject = `Your Order #${orderNumber} Has Been Packed & Energized`;
-    title = `Order Packed with Vedic Care`;
-    message = `Your gemstone bracelets have been ritually cleansed, mantra-infused, and packed in luxury velvet pouches ready for courier dispatch.`;
-  }
-
+  const courier = trackingCourier || 'our courier partner';
   const statusLabel = status.replaceAll('_', ' ');
+  const copy = statusCopy(status.toUpperCase(), { orderNumber, courier, amount, reason });
 
-  const html = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 600px; margin: 0 auto; background: #ffffff; border: 1px solid #e9e2e9; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.05);">
-      ${getHeaderHtml(title)}
-      <div style="padding: 32px 28px; color: #292329; line-height: 1.65;">
-        <h2 style="color: ${PRIMARY_COLOR}; font-size: 22px; margin-top: 0; font-family: Georgia, serif;">Namaste, ${customerName}!</h2>
-        <p style="font-size: 15px;">${message}</p>
-        
-        <div style="background: ${badgeBg}; border: 1px solid ${badgeBorder}; border-radius: 10px; padding: 18px; text-align: center; margin: 24px 0;">
-          <span style="font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: #777; display: block; margin-bottom: 4px;">CURRENT STATUS</span>
-          <strong style="color: ${badgeColor}; font-size: 20px; text-transform: uppercase;">${statusLabel}</strong>
-          ${amount ? `<div style="margin-top: 6px; font-weight: 700; color: ${PRIMARY_COLOR}; font-size: 16px;">Amount: ₹${Math.round(amount).toLocaleString('en-IN')}</div>` : ''}
-        </div>
+  const body = `
+<h2 class="h2">Hello ${esc(customerName)}</h2>
+<p class="text">${esc(copy.message)}</p>
+<table role="presentation" class="status status-${copy.tone}" width="100%" cellpadding="0" cellspacing="0">
+<tr><td>
+<div class="status-label">Order #${esc(orderNumber)}</div>
+<div class="status-name">${esc(copy.heading)}</div>
+<div class="status-extra">Status: ${esc(statusLabel)}${amount ? ` &middot; ${inr(amount)}` : ''}</div>
+</td></tr>
+</table>
+${copy.step !== null ? tracker(copy.step) : ''}
+${trackingNumber ? summaryRows([['Courier', courier], ['Tracking number', trackingNumber, 'mono']]) : ''}
+${button(trackUrl(orderNumber), 'View your order')}
+${copy.note ? `<p class="note">${esc(copy.note)}</p>` : ''}`;
 
-        ${trackingNumber ? `
-          <div style="background: #FDF9F4; border: 1px solid #EFE4D6; padding: 16px 20px; border-radius: 10px; margin-bottom: 24px;">
-            <p style="margin: 0; font-size: 14px;"><strong>Courier Partner:</strong> ${trackingCourier || 'Shiprocket Express'}</p>
-            <p style="margin: 5px 0 0; font-size: 14px;"><strong>Tracking AWB Number:</strong> <span style="font-family: monospace; color: ${PRIMARY_COLOR}; font-weight: bold;">${trackingNumber}</span></p>
-          </div>
-        ` : ''}
+  const text = [
+    `Hello ${customerName}`,
+    '',
+    copy.message,
+    '',
+    `Order: #${orderNumber}`,
+    `Status: ${statusLabel}`,
+    ...(trackingNumber ? [`Courier: ${courier}`, `Tracking number: ${trackingNumber}`] : []),
+    '',
+    `View your order: ${trackUrl(orderNumber)}`,
+    ...(copy.note ? ['', copy.note] : []),
+    textFooter,
+  ].join('\n');
 
-        <div style="text-align: center; margin: 28px 0 10px;">
-          <a href="${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/track-order?orderNumber=${orderNumber}" 
-             style="background: ${PRIMARY_COLOR}; color: #ffffff; text-decoration: none; padding: 12px 28px; border-radius: 8px; font-weight: 700; font-size: 14px; display: inline-block;">
-            View Order & Real-Time Tracking →
-          </a>
-        </div>
-      </div>
-      ${getFooterHtml()}
-    </div>
-  `;
-
-  if (!transporter) {
-    console.log(`[Email Mock Sent: ${statusLabel}] To: ${to} | Order: ${orderNumber} | Details: ${message}`);
-    return true;
-  }
-
-  try {
-    await transporter.sendMail({
-      from: `"${BRAND_NAME}" <${FROM_EMAIL}>`,
-      to,
-      subject,
-      html,
-    });
-    return true;
-  } catch (error) {
-    console.error(`Status email error (${status}):`, error);
-    return false;
-  }
+  return deliver({
+    to,
+    subject: copy.subject,
+    html: layout({ preheader: `${copy.heading} - order #${orderNumber}`, tagline: copy.heading, body }),
+    text,
+  });
 }
 
-/**
- * 3. Customer Contact Notification
- */
+/* =====================================================================
+   3. Customer contact notification (sent to the shop)
+   ===================================================================== */
+
 export async function sendContactNotification({
   name,
   email,
@@ -284,29 +361,58 @@ export async function sendContactNotification({
   subject: string;
   message: string;
 }) {
-  const transporter = createTransporter();
-  console.log(`[Contact Form] From: ${name} (${email}) - ${subject}: ${message}`);
-  if (!transporter) return true;
+  console.log(`[Contact Form] From: ${name} (${email}) - ${oneLine(subject)}`);
 
-  try {
-    await transporter.sendMail({
-      from: `"${BRAND_NAME} Contact Portal" <${FROM_EMAIL}>`,
-      to: FROM_EMAIL,
-      replyTo: email,
-      subject: `[Customer Inquiry] ${subject} - ${name}`,
-      html: `
-        <h3>New Contact Message Received</h3>
-        <p><strong>Name:</strong> ${name}</p>
-        <p><strong>Email:</strong> ${email}</p>
-        <p><strong>Phone:</strong> ${phone || 'Not provided'}</p>
-        <p><strong>Subject:</strong> ${subject}</p>
-        <p><strong>Message:</strong></p>
-        <p style="background: #f7f1e8; padding: 15px; border-radius: 8px;">${message}</p>
-      `,
-    });
-    return true;
-  } catch (e) {
-    console.error('Contact notification error:', e);
-    return false;
-  }
+  const body = `
+<h2 class="h2">New message from ${esc(name)}</h2>
+<p class="text muted">Reply to this email to answer the customer directly.</p>
+${summaryRows([
+    ['Name', name],
+    ['Email', email],
+    ['Phone', phone || 'Not provided'],
+    ['Subject', subject],
+  ])}
+<div class="message-box">${esc(message).replace(/\n/g, '<br>')}</div>`;
+
+  const text = [`New message from ${name}`, '', `Email: ${email}`, `Phone: ${phone || 'Not provided'}`, `Subject: ${subject}`, '', message, textFooter].join('\n');
+
+  return deliver({
+    to: FROM_EMAIL,
+    replyTo: email,
+    fromLabel: `${BRAND_NAME} Contact`,
+    subject: `Customer inquiry: ${oneLine(subject)} - ${oneLine(name)}`,
+    html: layout({ preheader: `${oneLine(subject)} - from ${oneLine(name)}`, tagline: 'Customer inquiry', body }),
+    text,
+  });
+}
+
+/* =====================================================================
+   4. Test email (verifies SMTP and renders the email template)
+   ===================================================================== */
+
+export async function sendTestEmail(to: string) {
+  const body = `
+<h2 class="h2">Email system test</h2>
+<p class="text">This is a test message from Ditvi Crochet. It confirms HTML rendering, plain-text fallback, and SMTP delivery.</p>
+${summaryRows([
+  ['Service', 'Ditvi Crochet Email'],
+  ['Test time', new Date().toLocaleString('en-IN')],
+  ['Delivery mode', 'SMTP'],
+])}
+${button(SITE_URL, 'Visit Ditvi Crochet')}`;
+
+  const text = [
+    'Ditvi Crochet email system test',
+    '',
+    'This confirms HTML rendering, plain-text fallback, and SMTP delivery.',
+    `Visit: ${SITE_URL}`,
+    textFooter,
+  ].join('\n');
+
+  return deliver({
+    to,
+    subject: `Ditvi Crochet email test - ${new Date().toISOString()}`,
+    html: layout({ preheader: 'Ditvi Crochet SMTP test email', tagline: 'Email system test', body }),
+    text,
+  });
 }

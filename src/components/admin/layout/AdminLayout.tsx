@@ -134,22 +134,19 @@ export default function AdminLayout({
      Skips checks while the tab is hidden and never stacks requests. */
   useEffect(() => {
     let inFlight = false;
-    const controller = new AbortController();
+    let mounted = true;
 
     async function verifySession() {
-      if (document.hidden || inFlight) return;
+      if (!mounted || document.hidden || inFlight) return;
       inFlight = true;
       try {
-        const res = await fetch('/api/admin/sessions', {
-          cache: 'no-store',
-          signal: controller.signal,
-        });
-        if (res.status === 401) {
+        const res = await fetch('/api/admin/sessions', { cache: 'no-store' });
+        if (mounted && res.status === 401) {
           router.push('/admin/login');
           router.refresh();
         }
       } catch {
-        // Ignore transient network errors and aborted requests
+        // Ignore transient network errors
       } finally {
         inFlight = false;
       }
@@ -161,7 +158,7 @@ export default function AdminLayout({
     window.addEventListener('focus', verifySession);
 
     return () => {
-      controller.abort(new DOMException('Admin layout unmounted', 'AbortError'));
+      mounted = false;
       clearInterval(interval);
       document.removeEventListener('visibilitychange', verifySession);
       window.removeEventListener('focus', verifySession);

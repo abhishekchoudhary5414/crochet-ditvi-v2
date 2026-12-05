@@ -1,0 +1,399 @@
+/*
+ * Email stylesheet for Ditvi Crochet.
+ * Colors use the same variables as global.css. email-theme.ts swaps each var(--name)
+ * for the real value from global.css and then inlines the rules, because email apps
+ * cannot read CSS variables or load separate stylesheets.
+ */
+
+body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    background: var(--background);
+    color: var(--text-primary);
+    font-family: -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+img {
+    border: 0;
+    outline: none;
+}
+
+table {
+    border-collapse: separate;
+}
+
+a {
+    color: var(--primary);
+}
+
+/* hidden inbox preview line */
+.preheader {
+    display: none;
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    font-size: 1px;
+    line-height: 1px;
+    color: var(--background);
+    mso-hide: all;
+}
+
+/* ---- layout ---- */
+.outer {
+    background: var(--background);
+}
+
+.outer-pad {
+    padding: 28px 12px;
+}
+
+.wrap {
+    width: 100%;
+    max-width: 600px;
+}
+
+.card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    overflow: hidden;
+}
+
+.header {
+    padding: 30px 24px 26px;
+    text-align: center;
+    background: var(--primary);
+}
+
+.brand {
+    margin: 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 30px;
+    font-weight: bold;
+    line-height: 1.2;
+    color: var(--surface);
+}
+
+.tagline {
+    margin-top: 6px;
+    font-size: 13.5px;
+    color: var(--secondary-light);
+}
+
+/* the hem: a dashed line that looks like a row of stitches */
+.stitch {
+    height: 0;
+    font-size: 0;
+    line-height: 0;
+    border-top: 3px dashed var(--secondary);
+}
+
+.body {
+    padding: 32px 30px 28px;
+}
+
+.h2 {
+    margin: 0 0 10px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 24px;
+    line-height: 1.25;
+    color: var(--primary-dark);
+}
+
+.text {
+    margin: 0 0 18px;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text-primary);
+}
+
+.muted {
+    color: var(--text-secondary);
+}
+
+/* ---- summary card ---- */
+.summary {
+    padding: 16px 18px;
+    margin: 4px 0 24px;
+    background: var(--secondary-light);
+    border-radius: 12px;
+}
+
+.summary-row td {
+    padding: 4px 0;
+    font-size: 14px;
+    vertical-align: top;
+}
+
+.label {
+    width: 42%;
+    color: var(--text-secondary);
+}
+
+.value {
+    font-weight: bold;
+    color: var(--text-primary);
+}
+
+.mono {
+    font-family: 'Courier New', Courier, monospace;
+    color: var(--primary-dark);
+}
+
+/* ---- status panel ---- */
+.status {
+    padding: 16px 18px;
+    margin: 4px 0 24px;
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--primary);
+    border-radius: 12px;
+}
+
+.status-primary {
+    border-left-color: var(--primary);
+}
+
+.status-info {
+    border-left-color: var(--info);
+}
+
+.status-success {
+    border-left-color: var(--success);
+}
+
+.status-warning {
+    border-left-color: var(--warning);
+}
+
+.status-danger {
+    border-left-color: var(--danger);
+}
+
+.status-label {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.status-name {
+    margin-top: 2px;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--primary-dark);
+}
+
+.status-extra {
+    margin-top: 6px;
+    font-size: 14px;
+    color: var(--text-primary);
+}
+
+/* ---- progress tracker ---- */
+.tracker {
+    margin: 0 0 26px;
+}
+
+.step {
+    width: 25%;
+    padding: 0 2px;
+    text-align: center;
+    vertical-align: top;
+}
+
+.dot {
+    display: inline-block;
+    width: 30px;
+    height: 30px;
+    border-radius: 15px;
+    font-size: 13px;
+    font-weight: bold;
+    line-height: 30px;
+    text-align: center;
+}
+
+.dot-done {
+    background: var(--success);
+    color: var(--surface);
+}
+
+.dot-current {
+    background: var(--primary);
+    color: var(--surface);
+}
+
+.dot-todo {
+    background: var(--border);
+    color: var(--text-secondary);
+}
+
+.step-label {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.step-label-current {
+    font-weight: bold;
+    color: var(--primary-dark);
+}
+
+.step-label-done {
+    color: var(--text-primary);
+}
+
+/* ---- items ---- */
+.items {
+    margin: 0 0 24px;
+}
+
+.items th {
+    padding: 10px 12px;
+    font-size: 12px;
+    text-align: left;
+    color: var(--primary-dark);
+    background: var(--primary-light);
+}
+
+.items td {
+    padding: 12px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+}
+
+.col-qty {
+    text-align: center;
+}
+
+.col-price {
+    text-align: right;
+}
+
+.item-name {
+    font-weight: bold;
+    color: var(--text-primary);
+}
+
+.total-label {
+    padding: 14px 12px 0;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: right;
+}
+
+.total-value {
+    padding: 14px 12px 0;
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: right;
+    color: var(--primary-dark);
+}
+
+/* ---- button ---- */
+.btn-table {
+    margin: 8px auto 6px;
+}
+
+.btn-cell {
+    background: var(--primary);
+    border-radius: 10px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 14px 30px;
+    font-size: 15px;
+    font-weight: bold;
+    text-decoration: none;
+    color: var(--surface);
+}
+
+/* ---- notes & message box ---- */
+.note {
+    padding: 14px 16px;
+    margin: 22px 0 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text-primary);
+    background: var(--secondary-light);
+    border-left: 4px solid var(--secondary);
+    border-radius: 8px;
+}
+
+.message-box {
+    padding: 16px 18px;
+    margin: 6px 0 0;
+    font-size: 15px;
+    line-height: 1.65;
+    color: var(--text-primary);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+}
+
+/* ---- footer ---- */
+.footer {
+    padding: 22px 24px;
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center;
+    color: var(--text-secondary);
+    background: var(--background);
+    border-top: 1px solid var(--border);
+}
+
+.footer-brand {
+    margin: 0 0 4px;
+    font-weight: bold;
+    color: var(--primary-dark);
+}
+
+.footer p {
+    margin: 0 0 4px;
+}
+
+/* ---- small screens (kept as a style block, so !important beats the inlined rules) ---- */
+@media only screen and (max-width: 620px) {
+    .outer-pad {
+        padding: 12px 8px !important;
+    }
+
+    .body {
+        padding: 24px 18px 22px !important;
+    }
+
+    .brand {
+        font-size: 25px !important;
+    }
+
+    .h2 {
+        font-size: 21px !important;
+    }
+
+    .label {
+        width: 38% !important;
+    }
+
+    .btn {
+        display: block !important;
+        padding: 15px 20px !important;
+        text-align: center !important;
+    }
+
+    .btn-table {
+        width: 100% !important;
+    }
+
+    .items td,
+    .items th {
+        padding: 10px 6px !important;
+    }
+
+    .step-label {
+        font-size: 11px !important;
+    }
+}
