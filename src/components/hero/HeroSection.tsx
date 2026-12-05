@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, ChevronLeft, ChevronRight, Heart, ImagePlus, Leaf, Package, Palette, ShoppingBag } from 'lucide-react';
+import { getWishlist, isInWishlist, toggleWishlistItem } from '@/lib/store-sync';
 import styles from './HeroSection.module.css';
 
 /* ==========================================================================
@@ -31,54 +32,69 @@ const PROMISES = [
 */
 interface ShowcaseItem {
   id: string;
+  productId: string | null;
+  productSlug: string | null;
   label: string;
   title: string;
   note: string;
   price: string;
   href: string;
   image: string;
+  categoryImage: string;
   alt: string;
 }
 
 const FALLBACK_ITEMS: ShowcaseItem[] = [
   {
     id: 'amigurumi',
+    productId: null,
+    productSlug: null,
     label: 'Amigurumi',
     title: 'Little stuffed friends',
     note: 'Soft toys, stitched and stuffed by hand',
     price: 'Starting at ₹399',
     href: '/shop?category=amigurumi&page=1',
     image: '/images/crochet/amigurumi.jpg',
+    categoryImage: '/images/crochet/amigurumi.jpg',
     alt: 'Handmade crochet amigurumi toy',
   },
   {
     id: 'bags',
+    productId: null,
+    productSlug: null,
     label: 'Bags',
     title: 'Everyday crochet bags',
     note: 'Sturdy stitches, made to carry daily',
     price: 'Starting at ₹699',
     href: '/shop?category=bags&page=1',
     image: '/images/crochet/bags.jpg',
+    categoryImage: '/images/crochet/bags.jpg',
     alt: 'Handmade crochet bag',
   },
   {
     id: 'home',
+    productId: null,
+    productSlug: null,
     label: 'Home decor',
     title: 'Doilies, coasters & wall pieces',
     note: 'Small details that warm up a room',
     price: 'Starting at ₹199',
     href: '/shop?category=home-decor&page=1',
     image: '/images/crochet/home-decor.jpg',
+    categoryImage: '/images/crochet/home-decor.jpg',
     alt: 'Handmade crochet home decor',
   },
   {
     id: 'wearables',
+    productId: null,
+    productSlug: null,
     label: 'Wearables',
     title: 'Beanies, scarves & more',
     note: 'Made in soft, skin-friendly yarn',
     price: 'Starting at ₹549',
     href: '/shop?category=wearables&page=1',
     image: '/images/crochet/wearables.jpg',
+    categoryImage: '/images/crochet/wearables.jpg',
     alt: 'Handmade crochet beanie and scarf',
   },
 ];
@@ -388,6 +404,36 @@ function Showcase({ items }: { items: ShowcaseItem[] }) {
 
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
+  useEffect(() => {
+    const syncWishes = () => {
+      setWished((prev) => {
+        const next = { ...prev };
+        items.forEach((item) => {
+          if (item.productId) next[item.id] = isInWishlist(item.productId);
+        });
+        return next;
+      });
+    };
+
+    syncWishes();
+    window.addEventListener('rehas_wishlist_updated', syncWishes);
+    return () => window.removeEventListener('rehas_wishlist_updated', syncWishes);
+  }, [items]);
+
+  const toggleWish = (item: ShowcaseItem) => {
+    if (!item.productId) return;
+
+    const result = toggleWishlistItem({
+      id: item.productId,
+      name: item.title,
+      slug: item.productSlug || item.id,
+      price: 0,
+      image: item.image,
+    });
+
+    setWished((wish) => ({ ...wish, [item.id]: result.wishlisted }));
+  };
+
   const go = (index: number, direction = 1) => {
     setActive(((index % count) + count) % count);
     setTurns((t) => t + direction);
@@ -466,8 +512,7 @@ function Showcase({ items }: { items: ShowcaseItem[] }) {
     else if (e.key === 'ArrowLeft') prev();
   };
 
-  const toggleWish = (id: string) => setWished((w) => ({ ...w, [id]: !w[id] }));
-  const markFailed = (id: string) => setFailed((f) => (f[id] ? f : { ...f, [id]: true }));
+  const markFailed = (id: string) => setFailed((failedMap) => (failedMap[id] ? failedMap : { ...failedMap, [id]: true }));
 
   return (
     <div
@@ -553,7 +598,7 @@ function Showcase({ items }: { items: ShowcaseItem[] }) {
                   <button
                     type="button"
                     className={`${styles.wish} ${isWished ? styles.wishOn : ''}`}
-                    onClick={() => toggleWish(item.id)}
+                    onClick={() => toggleWish(item)}
                     aria-pressed={isWished}
                     aria-label={isWished ? `Remove ${item.label} from favourites` : `Save ${item.label} to favourites`}
                     tabIndex={isFront ? 0 : -1}
@@ -564,11 +609,11 @@ function Showcase({ items }: { items: ShowcaseItem[] }) {
                   <Link
                     href={item.href}
                     className={styles.go}
-                    aria-label={`Shop ${item.label}`}
+                    aria-label={`Shop ${item.label} category`}
                     tabIndex={isFront ? 0 : -1}
                     draggable={false}
                   >
-                    <span className={styles.goText}>Shop</span>
+                    <span className={styles.goText}>Shop category</span>
                     <ArrowRight size={18} aria-hidden="true" />
                   </Link>
                 </div>
@@ -630,7 +675,7 @@ function Showcase({ items }: { items: ShowcaseItem[] }) {
                 {failed[item.id] ? (
                   <ImagePlus size={16} aria-hidden="true" />
                 ) : (
-                  <Image src={item.image} alt="" fill sizes="70px" className={styles.thumbPhoto} />
+                  <Image src={item.categoryImage} alt="" fill sizes="70px" className={styles.thumbPhoto} />
                 )}
               </span>
               <span className={styles.thumbLabel}>{item.label}</span>
@@ -720,7 +765,14 @@ export default function HeroSection({ heroProducts = [] }: HeroSectionProps) {
 }
 
 interface HeroProduct {
-  category: { id: string; name: string; slug: string };
+  category: {
+    id: string;
+    name: string;
+    slug: string;
+    description?: string | null;
+    imageUrl?: string | null;
+    driveFileId?: string | null;
+  };
   product: {
     id: string;
     name: string;
@@ -729,7 +781,7 @@ interface HeroProduct {
     price: number;
     rootPrice: number | null;
     primaryImage: string;
-  };
+  } | null;
 }
 
 interface HeroSectionProps {
@@ -737,14 +789,25 @@ interface HeroSectionProps {
 }
 
 function toHeroItems(heroProducts: HeroProduct[]): ShowcaseItem[] {
-  return heroProducts.map(({ category, product }) => ({
-    id: product.id,
-    label: category.name,
-    title: product.name,
-    note: product.shortDescription || `Latest ${category.name.toLowerCase()} piece`,
-    price: `Starting at ₹${Math.round(product.rootPrice ?? product.price).toLocaleString('en-IN')}`,
-    href: `/product/${product.slug}`,
-    image: product.primaryImage,
-    alt: `${product.name} - ${category.name}`,
-  }));
+  return heroProducts.map(({ category, product }) => {
+    const driveImage = category.driveFileId
+      ? `https://drive.google.com/thumbnail?id=${category.driveFileId}&sz=w800`
+      : '';
+
+    return {
+      id: category.id,
+      productId: product?.id ?? null,
+      productSlug: product?.slug ?? null,
+      label: category.name,
+      title: product?.name || category.name,
+      note: category.description || product?.shortDescription || `Explore ${category.name}`,
+      price: product?.rootPrice ?? product?.price
+        ? `Starting at ₹${Math.round(product?.rootPrice ?? product?.price ?? 0).toLocaleString('en-IN')}`
+        : 'Explore this category',
+      href: `/shop?category=${encodeURIComponent(category.slug)}&page=1`,
+      image: product?.primaryImage || '/images/crochet/amigurumi.jpg',
+      categoryImage: category.imageUrl || driveImage || '/images/crochet/amigurumi.jpg',
+      alt: `${product?.name || category.name} - ${category.name}`,
+    };
+  });
 }

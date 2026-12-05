@@ -125,10 +125,12 @@ export default async function HomePage() {
       }).catch(() => []),
     ]);
     categories = cats;
-    heroProducts = cats
-      .filter((cat: any) => Array.isArray(cat.products) && cat.products.length > 0)
-      .map((cat: any) => ({ category: cat, product: cat.products[0] }))
-      .slice(0, 6);
+    heroProducts = cats.slice(0, 6).map((cat: any) => ({
+      category: cat,
+      product: Array.isArray(cat.products) && cat.products.length > 0
+        ? cat.products[0]
+        : null,
+    }));
     bestSellers = bests;
     newArrivals = news;
     blogs = blogPosts;

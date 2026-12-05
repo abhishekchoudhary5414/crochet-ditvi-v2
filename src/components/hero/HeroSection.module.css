@@ -984,11 +984,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 50px;
-  height: 50px;
+  width: 52px;
+  height: 52px;
   overflow: hidden;
   border: 2px solid var(--border);
-  border-radius: 14px;
+  border-radius: 50%;
   background: var(--secondary-light);
   color: var(--primary);
   transition: border-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
