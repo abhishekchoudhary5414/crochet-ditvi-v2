@@ -14,23 +14,41 @@ const DEFAULTS = {
 export async function GET() {
   try {
     const [shipping, coupon] = await Promise.all([
-      prisma.shippingConfig.findFirst({
-        select: { freeShippingThreshold: true },
+      prisma.store_settings.findFirst({
+        where: { setting_key: 'freeShippingThreshold' },
+        select: { setting_value: true },
       }),
-      prisma.coupon.findFirst({
+      prisma.coupons.findFirst({
         where: {
-          isActive: true,
-          OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
+          is_active: true,
+          AND: [
+            { OR: [{ starts_at: null }, { starts_at: { lte: new Date() } }] },
+            { OR: [{ expires_at: null }, { expires_at: { gt: new Date() } }] },
+          ],
         },
-        orderBy: { discountPct: 'desc' },
-        select: { code: true, discountPct: true },
+        orderBy: { discount_value: 'desc' },
+        select: { code: true, discount_type: true, discount_value: true },
       }),
     ]);
 
+    const shippingValue = shipping?.setting_value;
+    const freeThreshold =
+      typeof shippingValue === 'number'
+        ? shippingValue
+        : shippingValue && typeof shippingValue === 'object' && 'value' in shippingValue
+          ? Number((shippingValue as { value: unknown }).value)
+          : DEFAULTS.freeThreshold;
+
+    const couponDiscount = coupon
+      ? coupon.discount_type === 'PERCENTAGE'
+        ? Number(coupon.discount_value)
+        : 0
+      : DEFAULTS.discountPct;
+
     return NextResponse.json({
-      freeThreshold: Number(shipping?.freeShippingThreshold ?? DEFAULTS.freeThreshold),
+      freeThreshold: Number.isFinite(freeThreshold) ? freeThreshold : DEFAULTS.freeThreshold,
       couponCode: coupon?.code ?? DEFAULTS.couponCode,
-      discountPct: coupon?.discountPct ?? DEFAULTS.discountPct,
+      discountPct: Number.isFinite(couponDiscount) ? couponDiscount : DEFAULTS.discountPct,
       // Copy and icons live in AnnouncementBar, which builds the crochet
       // messages from the values above. An empty array keeps those defaults.
       announcements: [],

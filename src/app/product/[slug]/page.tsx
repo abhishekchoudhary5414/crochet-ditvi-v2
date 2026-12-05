@@ -32,8 +32,6 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
     where: { slug },
     include: {
       category: true,
-      variants: true,
-      images: true,
       media: { orderBy: { position: 'asc' } },
       reviews: true,
     },
@@ -41,34 +39,20 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
 
   if (!product) notFound();
 
-  // Ensure new schema columns (rootPrice, auraPrice, divinePrice, energyRitual, structuredContent)
-  // are always loaded even if next dev holds a stale PrismaClient singleton
-  let enrichedProduct: any = { ...product };
-  try {
-    const extraRows: any[] = await prisma.$queryRawUnsafe(
-      `SELECT "rootPrice", "auraPrice", "divinePrice", "energyRitualPrice", "energyRitualDesc", "structuredContent" FROM "Product" WHERE id = $1 LIMIT 1`,
-      product.id
-    );
-    if (extraRows && extraRows[0]) {
-      enrichedProduct = {
-        ...enrichedProduct,
-        rootPrice: extraRows[0].rootPrice ?? enrichedProduct.rootPrice ?? null,
-        auraPrice: extraRows[0].auraPrice ?? enrichedProduct.auraPrice ?? null,
-        divinePrice: extraRows[0].divinePrice ?? enrichedProduct.divinePrice ?? null,
-        energyRitualPrice: extraRows[0].energyRitualPrice ?? enrichedProduct.energyRitualPrice ?? null,
-        energyRitualDesc: extraRows[0].energyRitualDesc ?? enrichedProduct.energyRitualDesc ?? null,
-        structuredContent: extraRows[0].structuredContent ?? enrichedProduct.structuredContent ?? null,
-      };
-    }
-  } catch (err) {
-    console.warn('Extra product columns fetch note:', err);
-  }
+  const enrichedProduct: any = {
+    ...product,
+    primaryImage: product.primaryImageUrl || product.media?.[0]?.url || null,
+  };
 
   let freeShippingThreshold = 999;
   try {
-    const shipping = await prisma.shippingConfig.findFirst();
-    if (shipping && typeof shipping.freeShippingThreshold === 'number') {
-      freeShippingThreshold = shipping.freeShippingThreshold;
+    const shipping = await prisma.store_settings.findFirst({
+      where: { setting_key: 'freeShippingThreshold' },
+    });
+    const value = shipping?.setting_value;
+    if (typeof value === 'number') freeShippingThreshold = value;
+    if (value && typeof value === 'object' && 'value' in value && typeof (value as any).value === 'number') {
+      freeShippingThreshold = (value as any).value;
     }
   } catch (err) {
     console.warn('Shipping settings fetch note:', err);
@@ -81,7 +65,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
       where: {
         categoryId: product.categoryId,
         id: { not: product.id },
-        inStock: true,
+        status: 'ACTIVE',
       },
       take: 4,
       orderBy: { isBestSeller: 'desc' },
@@ -91,11 +75,11 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
         name: true,
         price: true,
         compareAtPrice: true,
-        primaryImage: true,
+        primaryImageUrl: true,
+        media: { orderBy: { position: 'asc' }, take: 1, select: { url: true } },
         rating: true,
         reviewCount: true,
-        primaryCrystal: true,
-        rulingPlanet: true,
+        material: true,
         isBestSeller: true,
       },
     });
@@ -106,7 +90,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
   const productJsonLd = generateProductJsonLd(enrichedProduct as any);
   const breadcrumbJsonLd = generateBreadcrumbJsonLd([
     { name: 'Home', url: SITE_URL },
-    { name: product.category.name, url: `${SITE_URL}/shop?category=${product.category.slug}` },
+    { name: product.category?.name || 'Crochet Creations', url: product.category?.slug ? `${SITE_URL}/shop?category=${product.category.slug}` : `${SITE_URL}/shop` },
     { name: product.name, url: `${SITE_URL}/product/${product.slug}` },
   ]);
 
