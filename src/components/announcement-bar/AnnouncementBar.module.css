@@ -1,94 +1,185 @@
+/* Uses only tokens from global.css. No hardcoded colors. */
+
 .bar {
-  background: var(--primary-dark);
-  color: var(--surface);
-  font-size: 12px;
-  font-weight: 500;
-  border-bottom: 1px solid color-mix(in srgb, var(--secondary) 28%, transparent);
   position: sticky;
   top: 0;
   z-index: 95;
   width: 100%;
+  background: var(--primary-dark);
+  color: var(--surface);
+  border-bottom: 1px solid color-mix(in srgb, var(--secondary) 28%, transparent);
   overflow: hidden;
-  height: 38px;
-  display: flex;
-  align-items: center;
 }
 
-/* Desktop View */
-.desktopContent {
+.inner {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 4px;
   max-width: var(--container-width);
+  min-height: 40px;
   margin: 0 auto;
+  padding: 4px 8px;
+}
+
+.stage {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.message {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 12px;
-  width: 100%;
-  padding: 0 16px;
-}
-
-.highlight {
-  color: var(--secondary);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-
-.dot {
-  color: color-mix(in srgb, var(--surface) 35%, transparent);
-}
-
-.coupon strong {
-  color: var(--secondary);
-}
-
-/* Mobile Marquee Ticker View */
-.mobileMarqueeContainer {
-  display: none;
-  width: 100%;
-  overflow: hidden;
-  white-space: nowrap;
-}
-
-.marqueeTrack {
-  display: inline-flex;
-  align-items: center;
-  white-space: nowrap;
-  animation: marqueeScroll 26s linear infinite;
-}
-
-.marqueeItem {
-  display: inline-flex;
-  align-items: center;
-  padding: 0 16px;
-  font-size: 11.5px;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
   font-weight: 600;
-  color: var(--surface);
-  letter-spacing: 0.3px;
+  line-height: 1.35;
+  letter-spacing: 0.2px;
+  text-align: center;
+  animation: slideIn 0.35s ease both;
 }
 
-.marqueeSeparator {
-  margin-left: 16px;
+.messageIcon {
+  flex-shrink: 0;
   color: var(--secondary);
-  font-size: 10px;
 }
 
-@keyframes marqueeScroll {
-  0% {
-    transform: translateX(0%);
+.text {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+/* Coupon code (copy button) */
+.couponBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 2px;
+  padding: 2px 8px;
+  background: color-mix(in srgb, var(--secondary) 22%, transparent);
+  color: var(--secondary-light);
+  border: 1px dashed var(--secondary);
+  border-radius: 6px;
+  font: inherit;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.couponBtn strong {
+  letter-spacing: 0.6px;
+}
+
+.couponBtn:hover {
+  background: var(--secondary);
+  color: var(--primary-dark);
+}
+
+/* Controls */
+.controls {
+  display: flex;
+  align-items: center;
+}
+
+.navBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  background: transparent;
+  color: var(--secondary-light);
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.navBtn:hover {
+  background: color-mix(in srgb, var(--surface) 16%, transparent);
+  color: var(--surface);
+}
+
+.navBtn:focus-visible,
+.couponBtn:focus-visible {
+  outline: 2px solid var(--secondary);
+  outline-offset: 2px;
+}
+
+/* Time-left indicator while rotating */
+.progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--secondary);
+  transform-origin: left center;
+  animation: fill 5s linear both;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
   }
-  100% {
-    transform: translateX(-50%);
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
   }
 }
 
-@media (max-width: 900px) {
-  .desktopContent {
-    display: none;
+@keyframes fill {
+  from {
+    transform: scaleX(0);
   }
-  .mobileMarqueeContainer {
-    display: block;
+
+  to {
+    transform: scaleX(1);
   }
-  .bar {
-    height: 34px;
+}
+
+/* Tablet */
+@media (min-width: 640px) {
+  .inner {
+    min-height: 42px;
+    padding: 4px 16px;
+  }
+
+  .message {
+    font-size: 13px;
+  }
+}
+
+/* Laptop and desktop */
+@media (min-width: 960px) {
+  .inner {
+    min-height: 44px;
+  }
+
+  .message {
+    font-size: 13.5px;
+    gap: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .message,
+  .progress {
+    animation: none;
+  }
+
+  .couponBtn,
+  .navBtn {
+    transition: none;
   }
 }
