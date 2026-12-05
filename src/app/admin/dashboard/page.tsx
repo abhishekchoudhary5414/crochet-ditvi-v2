@@ -24,6 +24,7 @@ import SeoSection from '@/components/admin/seo/SeoSection';
 import BlogsSection from '@/components/admin/blogs/BlogsSection';
 import YoutubePost from '@/components/admin/youtube/YoutubePost';
 import InstagramPost from '@/components/admin/instagram/InstagramPost';
+import PinterestPost from '@/components/admin/pinterest/PinterestPost';
 import AnalyticsSection from '@/components/admin/analytics/AnalyticsSection';
 import SettingsSection from '@/components/admin/settings/SettingsSection';
 import CustomersSection from '@/components/admin/customers/CustomersSection';
@@ -234,6 +235,7 @@ export default function AdminDashboardMainPage() {
       case 'blogs':
       case 'youtube':
       case 'instagram':
+      case 'pinterest':
       case 'analytics':
         return 'cards';
       default:
@@ -515,6 +517,8 @@ export default function AdminDashboardMainPage() {
         return { title: 'YouTube Video Posts', breadcrumb: 'Ditvi / Crochet Items / YouTube Posts' };
       case 'instagram':
         return { title: 'Instagram Posts', breadcrumb: 'Ditvi / Crochet Items / Instagram Posts' };
+      case 'pinterest':
+        return { title: 'Pinterest Pins', breadcrumb: 'Ditvi / Crochet Items / Pinterest Posts' };
       case 'analytics':
         return { title: 'Store Sales Analytics', breadcrumb: 'Ditvi / Crochet Items / Analytics' };
       case 'notifications':
@@ -771,6 +775,11 @@ export default function AdminDashboardMainPage() {
       {/* 10C. INSTAGRAM POSTS SECTION */}
       {activeSection === 'instagram' && (
         <InstagramPost mode="admin" onActivity={recordActivity} />
+      )}
+
+      {/* 10D. PINTEREST POSTS SECTION */}
+      {activeSection === 'pinterest' && (
+        <PinterestPost mode="admin" onActivity={recordActivity} />
       )}
 
       {/* 11. ANALYTICS SECTION */}
