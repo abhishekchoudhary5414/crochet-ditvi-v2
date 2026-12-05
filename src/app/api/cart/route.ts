@@ -44,7 +44,7 @@ async function fetchHydratedCart(userId: string) {
 
   if (!cart) return [];
 
-  return cart.items.map((item) => {
+  return cart.items.map((item: any) => {
     const { wristSize, tier } = decodeWristSizeAndTier(item.wristSize);
     const ritual = Boolean(item.energized);
     const unitPrice = computeUnitPrice(item.product, tier, ritual);
@@ -146,7 +146,7 @@ export async function PUT(req: Request) {
     const productMap = await resolveValidProductIds(rawItems);
     const normalized = normalizeIncomingItems(rawItems, productMap);
 
-    await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx: any) => {
       const cart = await tx.cart.upsert({
         where: { userId: user.userId },
         update: {},
@@ -191,7 +191,7 @@ export async function POST(req: Request) {
       const normalizedGuest = normalizeIncomingItems(guestItems, productMap);
 
       if (normalizedGuest.length > 0) {
-        await prisma.$transaction(async (tx) => {
+        await prisma.$transaction(async (tx: any) => {
           const cart = await tx.cart.upsert({
             where: { userId: user.userId },
             update: {},
@@ -201,7 +201,7 @@ export async function POST(req: Request) {
 
           for (const g of normalizedGuest) {
             const existing = cart.items.find(
-              (c) =>
+              (c: any) =>
                 c.productId === g.productId &&
                 (c.wristSize || null) === g.wristSize &&
                 c.energized === g.energized

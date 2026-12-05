@@ -116,7 +116,7 @@ export async function verifyOTPAndResetPassword({ email, otpCode, newPassword }:
   const now = new Date();
 
   // All three changes succeed together or not at all, and a code can only be used once.
-  await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx: any) => {
     const used = await tx.userOtp.updateMany({ where: { id: otpRecord.id, isUsed: false }, data: { isUsed: true, usedAt: now } });
     if (used.count !== 1) throw new Error('This code was already used. Please request a new code.');
 

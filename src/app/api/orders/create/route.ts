@@ -60,7 +60,7 @@ export async function POST(req: Request) {
     const emailItems = [];
 
     for (const item of items) {
-      const prod = dbProducts.find((p) => p.id === item.productId);
+      const prod = dbProducts.find((p: any) => p.id === item.productId);
       if (!prod) {
         return NextResponse.json({ error: `Product not found` }, { status: 400 });
       }

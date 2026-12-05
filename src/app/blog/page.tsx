@@ -23,7 +23,7 @@ export default async function BlogListingPage() {
 
   try {
     const dbBlogs = await prisma.blog.findMany({
-      where: { published: true },
+      where: { status: 'ACTIVE' },
       orderBy: { createdAt: 'desc' },
     });
     blogs = dbBlogs;

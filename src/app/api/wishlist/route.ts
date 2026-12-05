@@ -32,7 +32,7 @@ async function fetchHydratedWishlist(userId: string) {
 
   if (!wishlist) return [];
 
-  return wishlist.items.map((item) => ({
+  return wishlist.items.map((item: any) => ({
     id: item.product.id,
     name: item.product.name,
     slug: item.product.slug,
@@ -53,7 +53,7 @@ async function resolveValidProductIds(items: IncomingWishlistItem[]): Promise<st
     select: { id: true },
   });
 
-  return Array.from(new Set(products.map((p) => p.id)));
+  return Array.from(new Set(products.map((p: any) => p.id)));
 }
 
 export async function GET() {
@@ -82,7 +82,7 @@ export async function PUT(req: Request) {
     const rawItems: IncomingWishlistItem[] = Array.isArray(body?.items) ? body.items : [];
     const productIds = await resolveValidProductIds(rawItems);
 
-    await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx: any) => {
       const wishlist = await tx.wishlist.upsert({
         where: { userId: user.userId },
         update: {},

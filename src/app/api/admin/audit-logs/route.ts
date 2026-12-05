@@ -55,7 +55,7 @@ export async function GET() {
     const events: any[] = [];
 
     // Map User registrations
-    recentUsers.forEach((u) => {
+    recentUsers.forEach((u: any) => {
       events.push({
         id: `user-reg-${u.id}`,
         title: 'New Patron Registered',
@@ -69,7 +69,7 @@ export async function GET() {
     });
 
     // Map User Login / Sessions
-    recentSessions.forEach((s) => {
+    recentSessions.forEach((s: any) => {
       events.push({
         id: `user-login-${s.id}`,
         title: s.users.role === 'ADMIN' ? 'Admin Signed In' : 'User Patron Logged In',
@@ -83,7 +83,7 @@ export async function GET() {
     });
 
     // Map Password Reset / OTP Activity
-    recentOtps.forEach((o) => {
+    recentOtps.forEach((o: any) => {
       if (o.purpose === 'PASSWORD_RESET') {
         events.push({
           id: `otp-req-${o.id}`,
@@ -101,7 +101,7 @@ export async function GET() {
     });
 
     // Map Orders
-    recentOrders.forEach((o) => {
+    recentOrders.forEach((o: any) => {
       events.push({
         id: `order-evt-${o.id}`,
         title: `Order #${o.orderNumber} Placed`,

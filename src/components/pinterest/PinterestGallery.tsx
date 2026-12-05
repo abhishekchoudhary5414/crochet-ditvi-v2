@@ -228,7 +228,7 @@ export default function PinterestGallery({ initialPins }: { initialPins?: DbPint
     if (initialPins) return;
     fetch('/api/pinterest-pins')
       .then((res) => res.json())
-      .then((data) => setPins(Array.isArray(data.posts) ? data.posts.slice(0, HOME_PINS) : []))
+      .then((data) => setPins(Array.isArray(data.posts) ? data.posts.slice(0, 4) : []))
       .catch(() => setPins([]));
   }, [initialPins]);
 

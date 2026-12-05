@@ -87,7 +87,7 @@ export async function PUT(
     });
 
     if (Array.isArray(body.media)) {
-      await prisma.$transaction(async (tx) => {
+      await prisma.$transaction(async (tx: any) => {
         await tx.productMedia.deleteMany({ where: { productId: id } });
         if (body.media.length > 0) {
           await tx.productMedia.createMany({
@@ -128,7 +128,7 @@ export async function DELETE(
       return NextResponse.json({ error: 'Product not found' }, { status: 404 });
     }
 
-    await prisma.$transaction(async (tx) => {
+    await prisma.$transaction(async (tx: any) => {
       await tx.order_items.deleteMany({ where: { product_id: id } });
       await tx.product.delete({ where: { id } });
     });

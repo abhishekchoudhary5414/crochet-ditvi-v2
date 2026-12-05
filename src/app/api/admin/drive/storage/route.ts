@@ -34,7 +34,7 @@ export async function GET() {
     const mediaFiles: any[] = [];
     let estimatedBytes = 0;
 
-    products.forEach((p) => {
+    products.forEach((p: any) => {
       const primaryImage = p.primary_image_url || p.product_media?.[0]?.url || null;
       if (primaryImage) {
         mediaFiles.push({
@@ -65,7 +65,7 @@ export async function GET() {
       });
     });
 
-    categories.forEach((c) => {
+    categories.forEach((c: any) => {
       if (c.image_file_id) {
         mediaFiles.push({
           id: `cat-${c.id}`,

@@ -22,7 +22,7 @@ export async function GET() {
       orderBy: { createdAt: 'desc' },
     });
 
-    const enriched = products.map((p) => {
+    const enriched = products.map((p: any) => {
       let activeSold = 0;
       let cancelledCount = 0;
       let refundedCount = 0;

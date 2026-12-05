@@ -161,7 +161,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
     ]);
 
     if (dbProducts.length > 0) {
-      allProducts = dbProducts.map((p) => ({
+      allProducts = dbProducts.map((p: any) => ({
         id: p.id,
         slug: p.slug,
         name: p.name,
@@ -185,7 +185,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       }));
       totalCount = dbCount;
       if (dbCategories.length > 0) {
-        categories = dbCategories.map((category) => ({
+        categories = dbCategories.map((category: any) => ({
           id: category.id,
           name: category.name,
           slug: category.slug,
@@ -195,7 +195,7 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
       allProducts = [];
       totalCount = dbCount || 0;
       if (dbCategories.length > 0) {
-        categories = dbCategories.map((category) => ({
+        categories = dbCategories.map((category: any) => ({
           id: category.id,
           name: category.name,
           slug: category.slug,

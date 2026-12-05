@@ -24,7 +24,7 @@ export async function GET() {
     }
 
     return NextResponse.json({
-      clicks: clicks.map((click) => ({
+      clicks: clicks.map((click: any) => ({
         id: click.id,
         source: click.source,
         referrer: click.referrer,

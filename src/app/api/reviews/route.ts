@@ -31,7 +31,7 @@ export async function GET(req: Request) {
 
     const totalReviews = reviews.length;
     const averageRating = totalReviews > 0
-      ? Number((reviews.reduce((acc, r) => acc + r.rating, 0) / totalReviews).toFixed(1))
+      ? Number((reviews.reduce((acc: number, r: any) => acc + r.rating, 0) / totalReviews).toFixed(1))
       : 0;
 
     return NextResponse.json({
@@ -137,7 +137,7 @@ export async function POST(req: Request) {
       select: { rating: true },
     });
     const newCount = allReviews.length;
-    const newAvg = Number((allReviews.reduce((sum, r) => sum + r.rating, 0) / newCount).toFixed(1));
+    const newAvg = Number((allReviews.reduce((sum: number, r: any) => sum + r.rating, 0) / newCount).toFixed(1));
 
     await prisma.product.update({
       where: { id: productId },

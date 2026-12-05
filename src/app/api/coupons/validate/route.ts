@@ -13,8 +13,8 @@ export async function GET() {
     });
 
     const preferred =
-      activeCoupons.find((c) => c.code === 'WELCOME10') ||
-      activeCoupons.find((c) => c.code === 'Ditvi Crochet10') ||
+      activeCoupons.find((c: any) => c.code === 'WELCOME10') ||
+      activeCoupons.find((c: any) => c.code === 'Ditvi Crochet10') ||
       activeCoupons[0] ||
       null;
 

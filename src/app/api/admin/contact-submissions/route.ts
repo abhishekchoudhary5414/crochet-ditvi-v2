@@ -19,7 +19,7 @@ export async function GET(req: Request) {
       prisma.contact_messages.count(),
     ]);
 
-    const serialized = submissions.map((submission) => ({
+    const serialized = submissions.map((submission: any) => ({
       id: submission.id,
       name: submission.name,
       email: submission.email,

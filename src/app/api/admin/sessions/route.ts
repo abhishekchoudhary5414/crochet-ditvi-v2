@@ -44,7 +44,7 @@ export async function GET() {
       orderBy: { createdAt: 'desc' },
     });
 
-    const formatted = sessions.map((s) => ({
+    const formatted = sessions.map((s: any) => ({
       id: s.id,
       createdAt: s.createdAt,
       expiresAt: s.expiresAt,

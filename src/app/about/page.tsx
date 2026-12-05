@@ -111,7 +111,7 @@ export default async function AboutPage() {
 
   const categories = dbCategories.map((c) => ({
     name: c.name,
-    tag: `${c._count.products} ${c._count.products === 1 ? 'Product' : 'Products'}`,
+    tag: `${c._count?.products ?? 0} ${c._count?.products === 1 ? 'Product' : 'Products'}`,
     desc:
       c.description ||
       'Consecrated natural crystal & Vedic crochet items curated for planetary alignment and spiritual balance.',

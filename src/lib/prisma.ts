@@ -158,7 +158,7 @@ function wrapDelegate(delegate: any): any {
   });
 }
 
-export const prisma = new Proxy(basePrisma as any, {
+export const prisma: PrismaClient & Record<string, any> = new Proxy(basePrisma as PrismaClient & Record<string, any>, {
   get(target, property, receiver) {
     if (typeof property === 'string' && aliases[property]) {
       return wrapDelegate(target[aliases[property]]);

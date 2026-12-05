@@ -26,8 +26,8 @@ export async function GET() {
       prisma.user.count({ where: { role: 'CUSTOMER' } }),
     ]);
 
-    const paidOrders = orders.filter((o) => o.paymentStatus === 'PAID');
-    const totalRevenue = paidOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
+    const paidOrders = orders.filter((o: any) => o.paymentStatus === 'PAID');
+    const totalRevenue = paidOrders.reduce((sum: number, o: any) => sum + (o.totalAmount || 0), 0);
     const avgOrderValue = paidOrders.length > 0 ? Math.round(totalRevenue / paidOrders.length) : 0;
 
     // 1. Last 7 Days Revenue Series (Real Data)
@@ -96,7 +96,7 @@ export async function GET() {
     for (const p of products) {
       const catName = p.category?.name || 'Uncategorized';
       const existing = catMap.get(catName) || { category: catName, revenue: 0, stock: 0, sold: 0 };
-      const soldQty = p.orderItems.reduce((s, item) => s + item.quantity, 0);
+      const soldQty = p.orderItems.reduce((s: number, item: any) => s + item.quantity, 0);
       existing.stock += p.stockQuantity ?? 0;
       existing.sold += soldQty;
       existing.revenue += soldQty * (p.price || 0);
@@ -106,9 +106,9 @@ export async function GET() {
 
     // 5. Low Stock Products (Real Data)
     const lowStockProducts = products
-      .filter((p) => (p.stockQuantity ?? 0) <= 5)
+      .filter((p: any) => (p.stockQuantity ?? 0) <= 5)
       .slice(0, 5)
-      .map((p) => ({
+      .map((p: any) => ({
         id: p.id,
         name: p.name,
         sku: p.sku,
