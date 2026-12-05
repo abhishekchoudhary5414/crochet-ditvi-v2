@@ -3,10 +3,11 @@ export interface PriceableProduct {
   name: string;
   slug: string;
   price: number;
-  rootPrice: number | null;
-  auraPrice: number | null;
-  divinePrice: number | null;
-  energyRitualPrice: number | null;
+  rootPrice?: number | null;
+  auraPrice?: number | null;
+  divinePrice?: number | null;
+  energyRitualPrice?: number | null;
+  structuredContent?: unknown;
   primaryImage: string;
   inStock: boolean;
   stockQuantity: number;

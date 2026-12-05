@@ -9,36 +9,31 @@ interface IncomingWishlistItem {
 }
 
 async function fetchHydratedWishlist(userId: string) {
-  const wishlist = await prisma.wishlist.findUnique({
+  const items = await prisma.wishlist.findMany({
     where: { userId },
+    orderBy: { createdAt: 'desc' },
     include: {
-      items: {
-        orderBy: { createdAt: 'desc' },
-        include: {
-          product: {
-            select: {
-              id: true,
-              name: true,
-              slug: true,
-              price: true,
-              rootPrice: true,
-              primaryImage: true,
-            },
-          },
+      product: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          price: true,
+          primaryImage: true,
         },
       },
     },
   });
 
-  if (!wishlist) return [];
-
-  return wishlist.items.map((item: any) => ({
-    id: item.product.id,
-    name: item.product.name,
-    slug: item.product.slug,
-    price: item.product.rootPrice ?? item.product.price,
-    image: item.product.primaryImage,
-  }));
+  return items
+    .filter((item: any) => Boolean(item.product))
+    .map((item: any) => ({
+      id: item.product.id,
+      name: item.product.name,
+      slug: item.product.slug,
+      price: item.product.price,
+      image: item.product.primaryImage,
+    }));
 }
 
 async function resolveValidProductIds(items: IncomingWishlistItem[]): Promise<string[]> {
@@ -83,18 +78,12 @@ export async function PUT(req: Request) {
     const productIds = await resolveValidProductIds(rawItems);
 
     await prisma.$transaction(async (tx: any) => {
-      const wishlist = await tx.wishlist.upsert({
-        where: { userId: user.userId },
-        update: {},
-        create: { userId: user.userId },
-      });
-
-      await tx.wishlistItem.deleteMany({ where: { wishlistId: wishlist.id } });
+      await tx.wishlist.deleteMany({ where: { userId: user.userId } });
 
       if (productIds.length > 0) {
-        await tx.wishlistItem.createMany({
+        await tx.wishlist.createMany({
           data: productIds.map((productId) => ({
-            wishlistId: wishlist.id,
+            userId: user.userId,
             productId,
           })),
           skipDuplicates: true,
@@ -122,15 +111,9 @@ export async function POST(req: Request) {
     const productIds = await resolveValidProductIds(guestItems);
 
     if (productIds.length > 0) {
-      const wishlist = await prisma.wishlist.upsert({
-        where: { userId: user.userId },
-        update: {},
-        create: { userId: user.userId },
-      });
-
-      await prisma.wishlistItem.createMany({
+      await prisma.wishlist.createMany({
         data: productIds.map((productId) => ({
-          wishlistId: wishlist.id,
+          userId: user.userId,
           productId,
         })),
         skipDuplicates: true,

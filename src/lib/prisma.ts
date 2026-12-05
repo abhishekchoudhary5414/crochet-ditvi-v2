@@ -40,7 +40,7 @@ const aliases: Record<string, string> = {
   userOtp: 'user_otps',
   whatsappClick: 'whatsapp_clicks',
   wishlist: 'wishlists',
-  wishlistItem: 'wishlists',
+  wishlistItem: 'wishlist_items',
   youtubePost: 'youtube_posts',
 };
 
@@ -69,6 +69,13 @@ const FIELD_ALIASES: Record<string, string> = {
   isActive: 'is_active',
   isRead: 'is_read',
   isUsed: 'is_used',
+  passwordHash: 'password_hash',
+  emailVerifiedAt: 'email_verified_at',
+  passwordChangedAt: 'password_changed_at',
+  otpCode: 'otp_code',
+  expiresAt: 'expires_at',
+  usedAt: 'used_at',
+  maxAttempts: 'max_attempts',
   paymentStatus: 'payment_status',
   shippingStatus: 'status',
   trackingNumber: 'tracking_number',
@@ -95,6 +102,29 @@ const FIELD_ALIASES: Record<string, string> = {
   youtubeVideoId: 'youtube_video_id',
   isPublished: 'is_published',
   position: 'position',
+  fullName: 'full_name',
+  flatBuilding: 'address_line1',
+  streetArea: 'address_line2',
+  pinCode: 'pincode',
+  isDefault: 'is_default',
+  addressType: 'address_type',
+  giftWrapPrice: 'gift_wrap_price',
+  giftWrapDescription: 'gift_wrap_description',
+  seoTitle: 'seo_title',
+  seoDescription: 'seo_description',
+  seoKeywords: 'seo_keywords',
+  canonicalUrl: 'canonical_url',
+  ogTitle: 'og_title',
+  ogDescription: 'og_description',
+  ogImageUrl: 'og_image_url',
+  twitterTitle: 'twitter_title',
+  twitterDescription: 'twitter_description',
+  twitterImageUrl: 'twitter_image_url',
+  structuredContent: 'structured_content',
+  mediaType: 'media_type',
+  altText: 'alt_text',
+  googleDriveFileId: 'google_drive_file_id',
+  googleDriveFolderId: 'google_drive_folder_id',
 };
 
 const QUERY_RELATION_ALIASES: Record<string, string> = {
@@ -125,8 +155,16 @@ function normalizeOutput(value: any): any {
   if (!value || typeof value !== 'object' || value instanceof Date) return value;
   const out: Record<string, any> = {};
   for (const [key, child] of Object.entries(value)) {
+    if (key === '_count') {
+      const countOut: Record<string, any> = {};
+      for (const [countKey, countValue] of Object.entries(child as Record<string, any>)) {
+        countOut[countKey] = normalizeOutput(countValue);
+      }
+      out._count = countOut;
+      continue;
+    }
     const camel = key.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
-    const relation = key === 'categories' ? 'category' : key === 'product_media' ? 'media' : key === 'order_items' ? 'orderItems' : key === 'cart_items' ? 'items' : key === 'wishlists' ? 'wishlistItems' : camel;
+    const relation = key === 'categories' ? 'category' : key === 'products' ? 'product' : key === 'product_media' ? 'media' : key === 'order_items' ? 'orderItems' : key === 'cart_items' ? 'items' : key === 'wishlists' ? 'wishlistItems' : camel;
     out[relation] = normalizeOutput(child);
   }
   if ('primary_image_url' in value) {
@@ -141,6 +179,12 @@ function normalizeOutput(value: any): any {
   if ('short_description' in value) out.shortDescription = value.short_description ?? '';
   if ('created_at' in value) out.createdAt = value.created_at;
   if ('updated_at' in value) out.updatedAt = value.updated_at;
+  if ('status' in value) out.shippingStatus = value.status;
+  if ('order_items' in value) out.items = normalizeOutput(value.order_items);
+  if ('address_line1' in value) out.flatBuilding = value.address_line1;
+  if ('address_line2' in value) out.streetArea = value.address_line2;
+  if ('pincode' in value) out.pinCode = value.pincode;
+  if ('is_default' in value) out.isDefault = value.is_default;
   return out;
 }
 
@@ -164,17 +208,25 @@ export const prisma: PrismaClient & Record<string, any> = new Proxy(basePrisma a
       return wrapDelegate(target[aliases[property]]);
     }
     if (typeof property === 'string' && ['$transaction'].includes(property)) {
-      return (callback: any) => (target.$transaction as any)(async (tx: any) => {
-        const txProxy = new Proxy(tx, {
-          get(txTarget, txProperty, txReceiver) {
-            if (typeof txProperty === 'string' && aliases[txProperty]) {
-              return wrapDelegate(txTarget[aliases[txProperty]]);
-            }
-            return Reflect.get(txTarget, txProperty, txReceiver);
-          },
+      return (arg: any) => {
+        if (Array.isArray(arg)) {
+          return (target.$transaction as any)(arg);
+        }
+        if (typeof arg !== 'function') {
+          throw new TypeError('Prisma $transaction requires a callback or an array of operations');
+        }
+        return (target.$transaction as any)(async (tx: any) => {
+          const txProxy = new Proxy(tx, {
+            get(txTarget, txProperty, txReceiver) {
+              if (typeof txProperty === 'string' && aliases[txProperty]) {
+                return wrapDelegate(txTarget[aliases[txProperty]]);
+              }
+              return Reflect.get(txTarget, txProperty, txReceiver);
+            },
+          });
+          return arg(txProxy);
         });
-        return callback(txProxy);
-      });
+      };
     }
     return Reflect.get(target, property, receiver);
   },

@@ -593,6 +593,10 @@ export default function AdminDashboardMainPage() {
           onCancel={() => setActiveSection('products')}
           onSuccess={(newProd) => {
             setProducts((prev) => [newProd, ...prev]);
+            fetch('/api/admin/categories', { cache: 'no-store' })
+              .then((res) => res.ok ? res.json() : null)
+              .then((data) => { if (data?.categories) setCategories(data.categories); })
+              .catch(() => null);
             setActiveSection('products');
             recordActivity('Product Added', `Added ${newProd.name} (${newProd.sku}) to catalog.`, 'system');
           }}
@@ -615,6 +619,10 @@ export default function AdminDashboardMainPage() {
               recordActivity('Product Updated', `Updated ${savedProd.name} (${savedProd.sku}).`, 'system');
             } else {
               setProducts((prev) => [savedProd, ...prev]);
+              fetch('/api/admin/categories', { cache: 'no-store' })
+                .then((res) => res.ok ? res.json() : null)
+                .then((data) => { if (data?.categories) setCategories(data.categories); })
+                .catch(() => null);
               recordActivity('Product Added', `Added ${savedProd.name} (${savedProd.sku}) to catalog.`, 'system');
             }
             setShowAddProduct(false);

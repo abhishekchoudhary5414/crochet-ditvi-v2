@@ -68,7 +68,7 @@ export async function GET() {
         totalAmount: true,
         shippingStatus: true,
         createdAt: true,
-        items: {
+        orderItems: {
           select: {
             id: true,
             productId: true,

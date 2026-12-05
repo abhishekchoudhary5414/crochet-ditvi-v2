@@ -23,12 +23,7 @@ const PRODUCT_SELECT = {
   name: true,
   slug: true,
   price: true,
-  rootPrice: true,
-  auraPrice: true,
-  divinePrice: true,
-  energyRitualPrice: true,
   primaryImage: true,
-  inStock: true,
   stockQuantity: true,
 } as const;
 
@@ -61,7 +56,7 @@ async function fetchHydratedCart(userId: string) {
       unitPrice,
       price: unitPrice,
       quantity: item.quantity,
-      inStock: item.product.inStock,
+      inStock: (item.product.stockQuantity ?? 0) > 0,
       maxStock: item.product.stockQuantity,
     };
   });

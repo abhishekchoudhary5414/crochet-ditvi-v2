@@ -95,9 +95,9 @@ export async function PUT(
               .filter((item: any) => item?.url && (item.type === 'image' || item.type === 'video'))
               .map((item: any, index: number) => ({
                 productId: id,
-                type: item.type === 'video' ? 'VIDEO' : 'IMAGE',
+                mediaType: item.type === 'video' ? 'VIDEO' : 'IMAGE',
                 url: String(item.url),
-                fileId: item.fileId ? String(item.fileId) : null,
+                googleDriveFileId: item.fileId ? String(item.fileId) : null,
                 name: item.name ? String(item.name) : null,
                 position: Number.isInteger(item.position) ? item.position : index + 1,
               })),

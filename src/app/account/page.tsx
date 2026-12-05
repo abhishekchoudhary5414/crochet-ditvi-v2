@@ -203,7 +203,11 @@ export default function AccountPage() {
       } catch { /* ignore cache read failure */ }
     }
     try {
-      const res = await fetch('/api/account');
+      const res = await fetch('/api/account', {
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { Accept: 'application/json' },
+      });
       if (res.status === 401) {
         localStorage.removeItem(CACHE_KEY);
         router.replace('/login');
@@ -553,7 +557,7 @@ export default function AccountPage() {
                               </div>
                               <OrderProgress status={st} />
 
-                              {order.items.map((item: any) => {
+                              {(order.items || order.orderItems || []).map((item: any) => {
                                 const productId = item.product?.id || item.productId;
                                 return (
                                   <div className={styles.item} key={item.id}>
