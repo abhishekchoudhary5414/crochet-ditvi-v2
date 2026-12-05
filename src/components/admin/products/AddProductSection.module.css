@@ -1037,3 +1037,122 @@
     animation-duration: 2s;
   }
 }
+
+/* ==========================================================
+   APPEND THIS to AddProductSection.module.css (keep the rest).
+   Only global.css variables are used.
+
+   You can now delete these unused rules from the old file:
+   .grid2Tight, .tierGrid, .tierCard, .tierHead, .tierTitle,
+   .discountBadge (and their :focus-within / media-query parts).
+   ========================================================== */
+
+/* ---------- Colour picker ---------- */
+.colorControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.colorNative {
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 3px;
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.colorNative:hover {
+  border-color: var(--primary);
+}
+
+.colorNative:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-light);
+}
+
+.colorHex {
+  flex: 1 1 200px;
+  min-width: 0;
+  width: auto;
+}
+
+.colorError {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--danger);
+}
+
+.colorChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.colorChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.25rem 0.3rem 0.25rem 0.55rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
+
+/* Swatch outline colour; the fill comes from the SVG attribute */
+.swatch {
+  flex-shrink: 0;
+  color: var(--border);
+}
+
+.chipRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  color: var(--text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+
+.chipRemove:hover {
+  color: var(--danger);
+  background: color-mix(in srgb, var(--danger) 10%, var(--surface));
+}
+
+.chipRemove:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+
+/* ---------- Preview colours ---------- */
+.previewColors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.previewColors li {
+  display: inline-flex;
+}

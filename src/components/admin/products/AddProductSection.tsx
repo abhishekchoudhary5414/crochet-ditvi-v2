@@ -14,6 +14,7 @@ import {
   Loader2,
   PackageOpen,
   Palette,
+  Plus,
   PlusCircle,
   RefreshCw,
   Ruler,
@@ -22,6 +23,7 @@ import {
   Trash2,
   UploadCloud,
   Video,
+  X,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import styles from './AddProductSection.module.css';
@@ -56,31 +58,21 @@ interface AddProductSectionProps {
 }
 
 /**
- * NOTE: API field names (rootPrice, auraPrice, divinePrice, energyRitual*, zodiacSigns,
- * rulingPlanet, mulankNumber, beadType, spiritualSignificance) are kept so your backend and
- * storefront keep working. In the UI they are now crochet concepts:
- *   rootPrice/auraPrice/divinePrice -> Small / Medium / Large size
- *   energyRitualPrice/Desc          -> Gift wrap & personal note add-on
- *   zodiacSigns                     -> Colour options
- *   rulingPlanet                    -> Yarn type
- *   mulankNumber                    -> Making time
- *   beadType                        -> Stitch type
- *   spiritualSignificance           -> Story & gifting ideas
+ * Data model (matches the new Product + ProductMedia tables):
+ *   Product:       price, compareAtPrice, colors (string[] of hex codes), yarnType,
+ *                  makingTime, material, giftWrapPrice, giftWrapDesc, primaryImage ...
+ *   ProductMedia:  one row per image / video (type, url, fileId, name, position)
+ * The API receives `media` as an array and should replace the product's media rows with it.
  */
 interface FormState {
   name: string;
   sku: string;
   stockQuantity: string;
   categoryId: string;
-  colorOptions: string;
   yarnType: string;
   makingTime: string;
-  smallPrice: string;
-  smallMrp: string;
-  mediumPrice: string;
-  mediumMrp: string;
-  largePrice: string;
-  largeMrp: string;
+  price: string;
+  mrp: string;
   addOnPrice: string;
   addOnDesc: string;
   summary: string;
@@ -107,8 +99,10 @@ type SectionKey = 'media' | 'basic' | 'pricing' | 'story' | 'details' | 'specs';
 
 const EMPTY_FAQ: FaqItem = { question: '', answer: '' };
 const MAX_DIM = 1600;
+const MAX_COLORS = 12;
 const UPLOAD_CONCURRENCY = 3;
 const FALLBACK_IMAGE = '/images/ditvi-logo.png';
+const HEX_PATTERN = /^#?([0-9a-f]{3}|[0-9a-f]{6})$/i;
 const DEFAULT_BADGES =
   '100% Handmade with Love\nSoft & Skin-Friendly Yarn\nMade to Order\nTrusted by 300+ Happy Customers';
 const DEFAULT_ADDON_DESC =
@@ -124,6 +118,25 @@ const joinLines = (value: unknown, fallback = ''): string =>
   Array.isArray(value) ? value.join('\n') : fallback;
 
 const uid = () => `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+
+/** "abc" | "#abc" | "aabbcc" -> "#AABBCC", or null when invalid. */
+function normalizeHex(value: string): string | null {
+  const match = HEX_PATTERN.exec(value.trim());
+  if (!match) return null;
+  let hex = match[1].toUpperCase();
+  if (hex.length === 3) hex = hex.replace(/./g, '$&$&');
+  return `#${hex}`;
+}
+
+function initColors(p: any): string[] {
+  const raw: unknown[] = Array.isArray(p?.colors) ? p.colors : [];
+  const result: string[] = [];
+  for (const c of raw) {
+    const hex = normalizeHex(String(c));
+    if (hex && !result.includes(hex)) result.push(hex);
+  }
+  return result;
+}
 
 function generateSku(productName: string): string {
   const words = productName
@@ -244,26 +257,43 @@ function folderFor(name: string): string {
   return (name.trim() || 'Product-Uploads').replace(/[^a-zA-Z0-9 _-]/g, '');
 }
 
+function initMedia(p: any): MediaItem[] {
+  // Preferred: rows from the ProductMedia table
+  if (Array.isArray(p?.media) && p.media.length > 0) {
+    return [...p.media]
+      .sort((a: any, b: any) => (a.position ?? 0) - (b.position ?? 0))
+      .map((m: any) => ({
+        id: m.id || uid(),
+        url: m.url,
+        type: m.type === 'video' ? 'video' : 'image',
+        name: m.name || 'Media',
+        fileId: m.fileId || undefined,
+      }));
+  }
+  // Legacy: media stored inside structuredContent
+  const legacy = p?.structuredContent?.media;
+  if (Array.isArray(legacy) && legacy.length > 0) return legacy;
+  if (p?.primaryImage) {
+    return [{ id: 'existing-primary', url: p.primaryImage, type: 'image', name: p.name || 'Primary Image' }];
+  }
+  return [];
+}
+
 function initForm(p: any): FormState {
   const sc = p?.structuredContent || {};
   const spec = sc.specifications || {};
-  const mrp = sc.tierOriginalPrices || {};
   return {
     name: p?.name || '',
     sku: p?.sku || generateSku(p?.name || ''),
     stockQuantity: p?.stockQuantity !== undefined ? String(p.stockQuantity) : '10',
     categoryId: p?.categoryId || '',
-    colorOptions: p?.zodiacSigns || '',
-    yarnType: p?.rulingPlanet || '',
-    makingTime: p?.mulankNumber || '',
-    smallPrice: p?.rootPrice ? String(p.rootPrice) : p?.price ? String(p.price) : '499',
-    smallMrp: mrp.root ? String(mrp.root) : p?.compareAtPrice ? String(p.compareAtPrice) : '699',
-    mediumPrice: p?.auraPrice ? String(p.auraPrice) : '799',
-    mediumMrp: mrp.aura ? String(mrp.aura) : '1099',
-    largePrice: p?.divinePrice ? String(p.divinePrice) : '1199',
-    largeMrp: mrp.divine ? String(mrp.divine) : '1599',
-    addOnPrice: p?.energyRitualPrice !== undefined ? String(p.energyRitualPrice) : '99',
-    addOnDesc: p?.energyRitualDesc || DEFAULT_ADDON_DESC,
+    yarnType: p?.yarnType || '',
+    makingTime: p?.makingTime || '',
+    price: p?.price ? String(p.price) : '499',
+    mrp: p?.compareAtPrice ? String(p.compareAtPrice) : '699',
+    addOnPrice:
+      p?.giftWrapPrice !== undefined && p?.giftWrapPrice !== null ? String(p.giftWrapPrice) : '99',
+    addOnDesc: p?.giftWrapDesc || DEFAULT_ADDON_DESC,
     summary: sc.productSummary || p?.description || '',
     hook: sc.emotionalHook || p?.shortDescription || '',
     bestFor: sc.bestFor || '',
@@ -271,29 +301,26 @@ function initForm(p: any): FormState {
     benefits: joinLines(sc.benefits),
     care: joinLines(sc.careInstructions),
     howTo: joinLines(sc.howToUse),
-    story: joinLines(sc.spiritualSignificance),
+    story: joinLines(sc.giftingIdeas ?? sc.spiritualSignificance),
     badges: joinLines(sc.trustBadges, DEFAULT_BADGES),
-    material: spec.material || p?.primaryCrystal || '',
-    stitchType: spec.beadType || 'Single & Half Double Crochet',
+    material: p?.material || spec.material || '',
+    stitchType: spec.stitchType || spec.beadType || 'Single & Half Double Crochet',
     size: spec.size || 'Approx. 25 cm',
     weight: spec.weight || 'Light & Soft',
     origin: spec.origin || 'Handmade in India',
   };
 }
 
+const SAMPLE_COLORS = ['#F5E6D3', '#B5835A', '#E8B4B8', '#87CEEB'];
+
 const SAMPLE_FORM: Omit<FormState, 'sku'> = {
   name: 'Amigurumi Teddy Bear',
   stockQuantity: '10',
   categoryId: '',
-  colorOptions: 'Cream, Caramel Brown, Dusty Pink, Sky Blue',
   yarnType: 'Soft Milk Cotton',
   makingTime: '3-5 days',
-  smallPrice: '499',
-  smallMrp: '699',
-  mediumPrice: '799',
-  mediumMrp: '1099',
-  largePrice: '1199',
-  largeMrp: '1599',
+  price: '799',
+  mrp: '1099',
   addOnPrice: '99',
   addOnDesc: DEFAULT_ADDON_DESC,
   summary:
@@ -302,7 +329,7 @@ const SAMPLE_FORM: Omit<FormState, 'sku'> = {
   bestFor:
     'Baby showers, birthdays, newborn photoshoots, nursery decor and thoughtful gifts for someone special.',
   features:
-    'Hand-crocheted with premium milk cotton yarn\nTight stitches that keep stuffing secure\nEmbroidered eyes and nose (no small parts)\nHypoallergenic polyfill stuffing\nAvailable in multiple colours and sizes\nOptional gift wrap with a handwritten note',
+    'Hand-crocheted with premium milk cotton yarn\nTight stitches that keep stuffing secure\nEmbroidered eyes and nose (no small parts)\nHypoallergenic polyfill stuffing\nMulti-colour design\nOptional gift wrap with a handwritten note',
   benefits:
     'Soft, gentle and safe for babies and kids\nLong-lasting and keeps its shape after cuddles\nUnique handmade charm, no two are exactly alike\nA personal gift that feels truly special\nAdds warmth and character to any room',
   care: 'Spot clean gently with mild soap and a damp cloth\nHand wash in cool water if needed\nReshape and air dry away from direct sunlight\nAvoid tumble drying or bleach',
@@ -313,7 +340,7 @@ const SAMPLE_FORM: Omit<FormState, 'sku'> = {
   badges: DEFAULT_BADGES,
   material: 'Milk Cotton Yarn',
   stitchType: 'Single Crochet (Amigurumi)',
-  size: 'Small 18 cm / Medium 25 cm / Large 35 cm',
+  size: 'Approx. 25 cm',
   weight: 'Light & Soft',
   origin: 'Handmade in India',
 };
@@ -417,6 +444,121 @@ const AreaField = memo(function AreaField({ label, name, value, onChange, rows =
   );
 });
 
+/** Colour dot drawn with SVG attributes, so no inline CSS is needed for dynamic colours. */
+const Swatch = memo(function Swatch({ hex, size = 18 }: { hex: string; size?: number }) {
+  return (
+    <svg className={styles.swatch} width={size} height={size} viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="10" cy="10" r="8.5" fill={hex} stroke="currentColor" strokeWidth="1.5" />
+    </svg>
+  );
+});
+
+interface ColorPickerProps {
+  colors: string[];
+  onChange: (next: string[]) => void;
+}
+
+const ColorPicker = memo(function ColorPicker({ colors, onChange }: ColorPickerProps) {
+  const [draft, setDraft] = useState('');
+  const [message, setMessage] = useState('');
+
+  // The native picker needs a valid #rrggbb value at all times
+  const nativeValue = (normalizeHex(draft) ?? '#000000').toLowerCase();
+
+  const addColors = useCallback(() => {
+    const tokens = draft.split(/[\s,;]+/).filter(Boolean);
+    if (tokens.length === 0) return;
+
+    const next = [...colors];
+    const invalid: string[] = [];
+    for (const token of tokens) {
+      const hex = normalizeHex(token);
+      if (!hex) invalid.push(token);
+      else if (!next.includes(hex)) next.push(hex);
+    }
+
+    if (next.length > MAX_COLORS) {
+      setMessage(`You can add up to ${MAX_COLORS} colours.`);
+      return;
+    }
+
+    onChange(next);
+    setDraft(invalid.join(' '));
+    setMessage(invalid.length > 0 ? `Not a valid hex code: ${invalid.join(', ')}` : '');
+  }, [draft, colors, onChange]);
+
+  const removeColor = useCallback(
+    (hex: string) => onChange(colors.filter((c) => c !== hex)),
+    [colors, onChange]
+  );
+
+  return (
+    <div className={`${styles.inputGroup} ${styles.fullRow}`}>
+      <label htmlFor="colorHex" className={styles.label}>
+        Colour Options (hex codes)
+      </label>
+
+      <div className={styles.colorControls}>
+        <input
+          type="color"
+          aria-label="Pick a colour"
+          value={nativeValue}
+          onChange={(e) => setDraft(e.target.value.toUpperCase())}
+          className={styles.colorNative}
+        />
+        <input
+          id="colorHex"
+          type="text"
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              addColors();
+            }
+          }}
+          placeholder="#RRGGBB (paste several, separated by commas)"
+          autoComplete="off"
+          spellCheck={false}
+          className={`${styles.input} ${styles.monoInput} ${styles.colorHex}`}
+        />
+        <button type="button" onClick={addColors} className={styles.secondaryBtn}>
+          <Plus size={16} />
+          <span>Add colour</span>
+        </button>
+      </div>
+
+      <span className={styles.hint}>
+        An item can use several colours. Add each hex code, up to {MAX_COLORS}. Short codes like #FFF also work.
+      </span>
+      {message && (
+        <span className={styles.colorError} role="alert">
+          {message}
+        </span>
+      )}
+
+      {colors.length > 0 && (
+        <ul className={styles.colorChips}>
+          {colors.map((hex) => (
+            <li key={hex} className={styles.colorChip}>
+              <Swatch hex={hex} />
+              <span>{hex}</span>
+              <button
+                type="button"
+                className={styles.chipRemove}
+                onClick={() => removeColor(hex)}
+                aria-label={`Remove colour ${hex}`}
+              >
+                <X size={14} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+});
+
 interface SectionProps {
   id: SectionKey;
   title: string;
@@ -458,35 +600,6 @@ const Section = memo(function Section({ id, title, icon: Icon, open, onToggle, d
         </div>
       </div>
     </section>
-  );
-});
-
-interface SizeCardProps {
-  title: string;
-  hintText: string;
-  priceName: keyof FormState;
-  mrpName: keyof FormState;
-  price: string;
-  mrp: string;
-  onChange: FieldChange;
-}
-
-const SizeCard = memo(function SizeCard({ title, hintText, priceName, mrpName, price, mrp, onChange }: SizeCardProps) {
-  const off = discountPercent(price, mrp);
-  return (
-    <div className={styles.tierCard}>
-      <div className={styles.tierHead}>
-        <div>
-          <strong className={styles.tierTitle}>{title}</strong>
-          <span className={styles.hint}>{hintText}</span>
-        </div>
-        {off > 0 && <span className={styles.discountBadge}>{off}% OFF</span>}
-      </div>
-      <div className={styles.grid2Tight}>
-        <TextField label="Selling Price (₹)" name={priceName} type="number" min={0} value={price} onChange={onChange} />
-        <TextField label="Original MRP (₹)" name={mrpName} type="number" min={0} value={mrp} onChange={onChange} />
-      </div>
-    </div>
   );
 });
 
@@ -590,27 +703,14 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
   const previewUrlsRef = useRef<Set<string>>(new Set());
 
   const [form, setForm] = useState<FormState>(() => initForm(initialProduct));
+  const [colors, setColors] = useState<string[]>(() => initColors(initialProduct));
   const [skuManuallyEdited, setSkuManuallyEdited] = useState(Boolean(initialProduct?.sku));
   const [categories, setCategories] = useState<Category[]>([]);
   const [faqList, setFaqList] = useState<FaqItem[]>(() => {
     const faqs = initialProduct?.structuredContent?.faqs;
     return Array.isArray(faqs) && faqs.length > 0 ? faqs : [{ ...EMPTY_FAQ }];
   });
-  const [mediaList, setMediaList] = useState<MediaItem[]>(() => {
-    const sc = initialProduct?.structuredContent;
-    if (Array.isArray(sc?.media) && sc.media.length > 0) return sc.media;
-    if (initialProduct?.primaryImage) {
-      return [
-        {
-          id: 'existing-primary',
-          url: initialProduct.primaryImage,
-          type: 'image',
-          name: initialProduct.name || 'Primary Image',
-        },
-      ];
-    }
-    return [];
-  });
+  const [mediaList, setMediaList] = useState<MediaItem[]>(() => initMedia(initialProduct));
   const [manualUrl, setManualUrl] = useState('');
   const [uploading, setUploading] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -627,26 +727,30 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
 
   /* ---------- effects ---------- */
 
-  // Load categories (abortable)
+  // Load categories
   useEffect(() => {
-    const controller = new AbortController();
+    let mounted = true;
+
     (async () => {
       try {
-        const res = await fetch('/api/admin/categories', { signal: controller.signal });
-        if (!res.ok) return;
+        const res = await fetch('/api/admin/categories');
+        if (!res.ok || !mounted) return;
         const data = await res.json();
-        if (!data.categories) return;
+        if (!mounted || !data.categories) return;
         setCategories(data.categories);
         if (!initialProduct?.categoryId && data.categories.length > 0) {
           setForm((p) => (p.categoryId ? p : { ...p, categoryId: data.categories[0].id }));
         }
       } catch (e: any) {
-        if (!controller.signal.aborted && e?.name !== 'AbortError') {
+        if (mounted) {
           console.error('Failed to load categories:', e);
         }
       }
     })();
-    return () => controller.abort(new DOMException('AddProductSection category request cancelled', 'AbortError'));
+
+    return () => {
+      mounted = false;
+    };
   }, [initialProduct?.categoryId]);
 
   // Free every blob URL on unmount
@@ -694,6 +798,7 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
 
   const loadSample = useCallback(() => {
     setForm((p) => ({ ...SAMPLE_FORM, categoryId: p.categoryId, sku: generateSku(SAMPLE_FORM.name) }));
+    setColors(SAMPLE_COLORS);
     setSkuManuallyEdited(false);
     setFaqList(SAMPLE_FAQS);
     setOpen({ media: true, basic: true, pricing: true, story: true, details: true, specs: true });
@@ -851,19 +956,20 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
     const checks = [
       { label: 'Photos added', done: mediaList.length > 0 },
       { label: 'Name & SKU', done: Boolean(form.name.trim() && form.sku.trim()) },
-      { label: 'Sizes priced', done: Number(form.smallPrice) > 0 && Number(form.mediumPrice) > 0 && Number(form.largePrice) > 0 },
+      { label: 'Price set', done: Number(form.price) > 0 },
+      { label: 'Colours added', done: colors.length > 0 },
       { label: 'Summary written', done: form.summary.trim().length > 30 },
       { label: 'Features listed', done: toLines(form.features).length > 0 },
     ];
     const percent = Math.round((checks.filter((c) => c.done).length / checks.length) * 100);
     return { checks, percent };
-  }, [mediaList.length, form.name, form.sku, form.smallPrice, form.mediumPrice, form.largePrice, form.summary, form.features]);
+  }, [mediaList.length, colors.length, form.name, form.sku, form.price, form.summary, form.features]);
 
-  const smallOff = discountPercent(form.smallPrice, form.smallMrp);
+  const off = discountPercent(form.price, form.mrp);
   const sectionDone = {
     media: mediaList.length > 0,
     basic: Boolean(form.name.trim() && form.sku.trim()),
-    pricing: Number(form.smallPrice) > 0,
+    pricing: Number(form.price) > 0,
     story: form.summary.trim().length > 30,
   };
 
@@ -884,9 +990,16 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
         setError('Please choose a product category.');
         return;
       }
-      if (!Number(form.smallPrice)) {
+      const price = Number(form.price);
+      const mrp = Number(form.mrp);
+      if (!price || price < 0) {
         setOpen((p) => ({ ...p, pricing: true }));
-        setError('Please enter a selling price for at least the Small size.');
+        setError('Please enter a selling price.');
+        return;
+      }
+      if (mrp && mrp < price) {
+        setOpen((p) => ({ ...p, pricing: true }));
+        setError('Original MRP must be equal to or higher than the selling price.');
         return;
       }
 
@@ -902,34 +1015,16 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
           howToUse: toLines(form.howTo),
           specifications: {
             material: form.material,
-            beadType: form.stitchType,
+            stitchType: form.stitchType,
             size: form.size,
             weight: form.weight,
             origin: form.origin,
           },
           trustBadges: toLines(form.badges),
-          spiritualSignificance: toLines(form.story),
+          giftingIdeas: toLines(form.story),
           faqs: faqList
             .map((f) => ({ question: f.question.trim(), answer: f.answer.trim() }))
             .filter((f) => f.question && f.answer),
-          tierOriginalPrices: {
-            root: Number(form.smallMrp) || 0,
-            aura: Number(form.mediumMrp) || 0,
-            divine: Number(form.largeMrp) || 0,
-          },
-          tierDiscountPrices: {
-            root: Number(form.smallPrice) || 0,
-            aura: Number(form.mediumPrice) || 0,
-            divine: Number(form.largePrice) || 0,
-          },
-          media: mediaList.map((m, idx) => ({
-            id: m.id,
-            url: m.url,
-            type: m.type,
-            name: m.name,
-            fileId: m.fileId,
-            position: idx + 1,
-          })),
         };
 
         const firstImage = mediaList.find((m) => m.type === 'image')?.url || mediaList[0]?.url || FALLBACK_IMAGE;
@@ -944,19 +1039,24 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
             categoryId: form.categoryId || undefined,
             shortDescription: form.hook || form.summary.slice(0, 140),
             description: form.summary,
-            price: Number(form.smallPrice) || 499,
-            compareAtPrice: Number(form.smallMrp) || null,
-            rootPrice: Number(form.smallPrice) || 499,
-            auraPrice: Number(form.mediumPrice) || 799,
-            divinePrice: Number(form.largePrice) || 1199,
-            energyRitualPrice: Number(form.addOnPrice) || 0,
-            energyRitualDesc: form.addOnDesc,
-            zodiacSigns: form.colorOptions,
-            rulingPlanet: form.yarnType,
-            mulankNumber: form.makingTime,
-            primaryCrystal: form.material,
+            price,
+            compareAtPrice: mrp || null,
+            giftWrapPrice: Number(form.addOnPrice) || 0,
+            giftWrapDesc: form.addOnDesc,
+            colors,
+            yarnType: form.yarnType.trim() || null,
+            makingTime: form.makingTime.trim() || null,
+            material: form.material.trim() || null,
             stockQuantity: Number(form.stockQuantity) || 0,
             primaryImage: firstImage,
+            // Replaces the rows of the ProductMedia table for this product
+            media: mediaList.map((m, idx) => ({
+              type: m.type,
+              url: m.url,
+              fileId: m.fileId || null,
+              name: m.name,
+              position: idx + 1,
+            })),
             structuredContent,
           }),
         });
@@ -970,7 +1070,7 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
         setSubmitting(false);
       }
     },
-    [form, faqList, mediaList, isEdit, initialProduct?.id, onSuccess]
+    [form, colors, faqList, mediaList, isEdit, initialProduct?.id, onSuccess]
   );
 
   /* ---------- render ---------- */
@@ -988,6 +1088,7 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
             <h2 className={styles.title}>{isEdit ? `Edit: ${initialProduct.name}` : 'Add New Crochet Product'}</h2>
             <div className={styles.heroChips}>
               <span className={styles.chip}>{mediaList.length} media</span>
+              <span className={styles.chip}>{colors.length} colours</span>
               <span className={styles.chip}>{toLines(form.features).length} features</span>
               <span className={styles.chip}>{faqList.filter((f) => f.question.trim()).length} FAQs</span>
             </div>
@@ -1035,7 +1136,7 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
                 {uploading ? 'Compressing & uploading…' : 'Tap to upload or drag & drop'}
               </span>
               <span className={styles.dropzoneSub}>
-                Saved to Drive folder “{folderFor(form.name)}” · images auto-compressed to WebP
+                Multiple photos and videos allowed · Saved to Drive folder “{folderFor(form.name)}” · images auto-compressed to WebP
               </span>
             </button>
 
@@ -1080,7 +1181,7 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
           </Section>
 
           {/* 2. Basic info */}
-          <Section id="basic" title="Basic Info & Yarn Details" icon={PackageOpen} open={open.basic} onToggle={toggleSection} done={sectionDone.basic}>
+          <Section id="basic" title="Basic Info, Colours & Yarn" icon={PackageOpen} open={open.basic} onToggle={toggleSection} done={sectionDone.basic}>
             <div className={styles.grid3}>
               <div className={styles.inputGroup}>
                 <label htmlFor="name" className={styles.label}>
@@ -1133,20 +1234,28 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
                 </select>
               </div>
 
-              <TextField label="Colour Options" name="colorOptions" value={form.colorOptions} onChange={onField} placeholder="e.g. Cream, Pink, Sky Blue" />
+              <ColorPicker colors={colors} onChange={setColors} />
+
               <TextField label="Yarn Type" name="yarnType" value={form.yarnType} onChange={onField} placeholder="e.g. Soft Milk Cotton" />
               <TextField label="Making Time" name="makingTime" value={form.makingTime} onChange={onField} placeholder="e.g. 3-5 days" />
             </div>
           </Section>
 
           {/* 3. Pricing */}
-          <Section id="pricing" title="Size Pricing & Gift Add-on" icon={IndianRupee} open={open.pricing} onToggle={toggleSection} done={sectionDone.pricing}>
-            <p className={styles.sectionNote}>Set the selling price and the original MRP for each size. The discount badge is calculated for you.</p>
+          <Section id="pricing" title="Price & Gift Add-on" icon={IndianRupee} open={open.pricing} onToggle={toggleSection} done={sectionDone.pricing}>
+            <p className={styles.sectionNote}>One price for this product. The discount is calculated from the original MRP.</p>
 
-            <div className={styles.tierGrid}>
-              <SizeCard title="Small" hintText="Mini / keychain size" priceName="smallPrice" mrpName="smallMrp" price={form.smallPrice} mrp={form.smallMrp} onChange={onField} />
-              <SizeCard title="Medium" hintText="Most popular size" priceName="mediumPrice" mrpName="mediumMrp" price={form.mediumPrice} mrp={form.mediumMrp} onChange={onField} />
-              <SizeCard title="Large" hintText="Statement / decor size" priceName="largePrice" mrpName="largeMrp" price={form.largePrice} mrp={form.largeMrp} onChange={onField} />
+            <div className={styles.grid2}>
+              <TextField label="Selling Price (₹) *" name="price" type="number" min={0} value={form.price} onChange={onField} />
+              <TextField
+                label="Original MRP (₹)"
+                name="mrp"
+                type="number"
+                min={0}
+                value={form.mrp}
+                onChange={onField}
+                hint={off > 0 ? `Customers save ${off}%` : 'Leave empty for no discount'}
+              />
             </div>
 
             <div className={styles.addOnBox}>
@@ -1193,7 +1302,7 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
               <AreaField label="Benefits" name="benefits" value={form.benefits} onChange={onField} />
               <AreaField label="Care Instructions" name="care" rows={3} value={form.care} onChange={onField} />
               <AreaField label="How to Use / Display" name="howTo" rows={3} value={form.howTo} onChange={onField} />
-              <AreaField label="Story & Gifting Ideas" name="story" rows={3} value={form.story} onChange={onField} />
+              <AreaField label="Gifting Ideas" name="story" rows={3} value={form.story} onChange={onField} />
               <AreaField label="Trust Badges" name="badges" rows={3} value={form.badges} onChange={onField} />
             </div>
           </Section>
@@ -1276,16 +1385,24 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
                   <span>Cover photo appears here</span>
                 </div>
               )}
-              {smallOff > 0 && <span className={styles.previewOff}>{smallOff}% OFF</span>}
+              {off > 0 && <span className={styles.previewOff}>{off}% OFF</span>}
             </div>
             <div className={styles.previewBody}>
               <h3 className={styles.previewName}>{form.name.trim() || 'Your crochet product'}</h3>
               {form.hook && <p className={styles.previewHook}>{form.hook}</p>}
               <div className={styles.previewPriceRow}>
-                <span className={styles.previewPrice}>{formatINR(form.smallPrice)}</span>
-                {smallOff > 0 && <span className={styles.previewMrp}>{formatINR(form.smallMrp)}</span>}
-                <span className={styles.previewFrom}>onwards</span>
+                <span className={styles.previewPrice}>{formatINR(form.price)}</span>
+                {off > 0 && <span className={styles.previewMrp}>{formatINR(form.mrp)}</span>}
               </div>
+              {colors.length > 0 && (
+                <ul className={styles.previewColors} aria-label="Available colours">
+                  {colors.map((hex) => (
+                    <li key={hex} title={hex}>
+                      <Swatch hex={hex} size={22} />
+                    </li>
+                  ))}
+                </ul>
+              )}
               <ul className={styles.checklist}>
                 {progress.checks.map((c) => (
                   <li key={c.label} className={c.done ? `${styles.checkItem} ${styles.checkDone}` : styles.checkItem}>
