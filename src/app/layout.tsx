@@ -1,17 +1,44 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import Script from 'next/script';
 import StoreSync from '@/components/common/StoreSync';
-import { SITE_NAME, SITE_URL } from '@/lib/seo-helpers';
+import {
+  SITE_NAME,
+  SITE_URL,
+  DEFAULT_OG_IMAGE,
+  generateOrganizationJsonLd,
+  generateWebSiteJsonLd,
+  jsonLdString,
+} from '@/lib/seo-helpers';
 import './globals.css';
 
-const SITE_TITLE = 'Ditvi Crochet | Vedic Astrology & Crystal Energy Bracelets';
+const SITE_TITLE = 'Ditvi Crochet | Handmade Crochet Bags, Flowers, Toys & Gifts in India';
 const SITE_DESCRIPTION =
-  'Consecrated natural crystal bracelets tuned to your Kundli & Mulank. Certified gemstones with pan-India delivery.';
+  'Shop handmade crochet bags, flowers, keychains, amigurumi toys and custom gifts. Crafted with soft cotton yarn and delivered across India.';
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#ffffff', // change to your brand colour
+};
 
 export const metadata: Metadata = {
-  title: SITE_TITLE,
-  description: SITE_DESCRIPTION,
   metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_TITLE,
+    template: `%s | ${SITE_NAME}`,
+  },
+  description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  keywords: [
+    'handmade crochet',
+    'crochet products India',
+    'crochet bags',
+    'crochet flowers',
+    'crochet keychains',
+    'amigurumi',
+    'custom crochet gifts',
+    'buy crochet online India',
+  ],
   alternates: {
     canonical: '/',
   },
@@ -24,10 +51,10 @@ export const metadata: Metadata = {
     type: 'website',
     images: [
       {
-        url: `${SITE_URL}/og-image.png`,
+        url: DEFAULT_OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: SITE_TITLE,
+        alt: 'Handmade crochet products by Ditvi Crochet',
       },
     ],
   },
@@ -35,10 +62,18 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: [`${SITE_URL}/og-image.png`],
+    images: [DEFAULT_OG_IMAGE],
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
   },
   verification: {
     google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || undefined,
+    other: process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION
+      ? { 'msvalidate.01': process.env.NEXT_PUBLIC_BING_SITE_VERIFICATION }
+      : undefined,
   },
 };
 
@@ -55,6 +90,14 @@ export default function RootLayout({
         <link
           href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap"
           rel="stylesheet"
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdString(generateOrganizationJsonLd()) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLdString(generateWebSiteJsonLd()) }}
         />
       </head>
       <body>

@@ -70,7 +70,7 @@ const pinLink = (id: string) => `https://www.pinterest.com/pin/${id}/`;
 const sized = (url: string, width: 236 | 474 | 736) => url.replace(SIZE_PATTERN, `$1${width}x/`);
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
-    const res = await fetch(url, { ...init, headers: { 'Content-Type': 'application/json', ...init?.headers } });
+    const res = await fetch(url, { credentials: 'include', ...init, headers: { 'Content-Type': 'application/json', ...init?.headers } });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) throw new Error((data as { error?: string }).error || 'Something went wrong. Please try again.');
     return data as T;
@@ -383,7 +383,16 @@ const PinForm = memo(function PinForm({ initial = EMPTY_VALUES, ownPinId, previe
             </div>
 
             <div className={styles.previewBox} aria-live="polite">
-                {previewUrl ? (
+                {pinId ? (
+                    <iframe
+                        className={styles.previewEmbed}
+                        src={`https://assets.pinterest.com/ext/embed.html?id=${pinId}`}
+                        title="Pinterest pin preview"
+                        loading="lazy"
+                        scrolling="no"
+                        allowFullScreen
+                    />
+                ) : previewUrl ? (
                     <img className={styles.previewImg} src={sized(previewUrl, 474)} alt="Pin preview" decoding="async" />
                 ) : (
                     <div className={styles.previewEmpty}>

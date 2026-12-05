@@ -53,20 +53,20 @@ export default function YouTubeVideoGrid() {
             index={i}
           />
         ))}
-
-        {visibleCount < videos.length && (
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className={styles.showMoreBtn}
-              onClick={() => setVisibleCount((count) => count + VIDEOS_PER_LOAD)}
-            >
-              Show more
-              <ChevronDown size={18} aria-hidden="true" />
-            </button>
-          </div>
-        )}
       </div>
+
+      {visibleCount < videos.length && (
+        <div className={styles.actions}>
+          <button
+            type="button"
+            className={styles.showMoreBtn}
+            onClick={() => setVisibleCount((count) => count + VIDEOS_PER_LOAD)}
+          >
+            Show more
+            <ChevronDown size={18} aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </>
   );
 }

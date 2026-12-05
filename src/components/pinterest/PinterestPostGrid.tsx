@@ -1,24 +1,41 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { PINTEREST_POSTS } from './PinterestPosts';
 import { PinterestPinCard } from './PinterestGallery';
 import styles from '@/app/pinterest/PinterestPage.module.css';
 
 const POSTS_PER_LOAD = 10;
 
+interface DbPinterestPost {
+  id: string;
+  title: string;
+  pinUrl: string;
+  pinId: string;
+  imageUrl: string;
+}
+
 export function PinterestPostGrid() {
   const [visibleCount, setVisibleCount] = useState(POSTS_PER_LOAD);
-  const visiblePosts = PINTEREST_POSTS.slice(0, visibleCount);
+  const [posts, setPosts] = useState<DbPinterestPost[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/pinterest-pins', { signal: controller.signal })
+      .then((res) => res.json())
+      .then((data) => setPosts(Array.isArray(data.posts) ? data.posts : []))
+      .catch(() => setPosts([]))
+      .finally(() => setLoading(false));
+    return () => controller.abort();
+  }, []);
+
+  const visiblePosts = posts.slice(0, visibleCount);
+
+  if (loading) return <p className={styles.empty}>Loading Pinterest pins...</p>;
 
   if (visiblePosts.length === 0) {
-    return (
-      <p className={styles.empty}>
-        No Pinterest pins added yet. Add your pins in{' '}
-        <code>src/components/pinterest/PinterestPosts.ts</code>.
-      </p>
-    );
+    return <p className={styles.empty}>No Pinterest pins added yet. Add a pin from the admin dashboard.</p>;
   }
 
   return (
@@ -26,16 +43,16 @@ export function PinterestPostGrid() {
       <div className={styles.grid}>
         {visiblePosts.map((pin, i) => (
           <PinterestPinCard
-            key={`${pin.url}-${i}`}
-            embedUrl={pin.embedUrl}
-            url={pin.url}
+            key={pin.id}
+            embedUrl={`https://assets.pinterest.com/ext/embed.html?id=${pin.pinId}`}
+            url={pin.pinUrl}
             title={pin.title}
             index={i}
           />
         ))}
       </div>
 
-      {visibleCount < PINTEREST_POSTS.length && (
+      {visibleCount < posts.length && (
         <div className={styles.actions}>
           <button
             type="button"

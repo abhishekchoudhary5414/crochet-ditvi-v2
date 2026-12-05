@@ -4,10 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Bookmark, ArrowRight, ExternalLink } from 'lucide-react';
 import styles from './PinterestGallery.module.css';
-import { PINTEREST_POSTS, PINTEREST_URL, PINTEREST_HANDLE } from './PinterestPosts';
-
-/** Home section always shows exactly 4 pins. "Show more" goes to /pinterest. */
-const HOME_PINS = 4;
+import { PINTEREST_HANDLE, PINTEREST_URL } from './PinterestPosts';
 
 /* ------------------------------------------------------------------ */
 /* Crochet background: one seamless tile of line-art crochet items,    */
@@ -214,8 +211,24 @@ export function PinterestPinCard({
   );
 }
 
+interface DbPinterestPost {
+  id: string;
+  title: string;
+  pinUrl: string;
+  pinId: string;
+  imageUrl: string;
+}
+
 export default function PinterestGallery() {
-  const pins = PINTEREST_POSTS.slice(0, HOME_PINS);
+  const [pins, setPins] = useState<DbPinterestPost[]>([]);
+
+  useEffect(() => {
+    fetch('/api/pinterest-pins')
+      .then((res) => res.json())
+      .then((data) => setPins(Array.isArray(data.posts) ? data.posts.slice(0, HOME_PINS) : []))
+      .catch(() => setPins([]));
+  }, []);
+
   const trackRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
   const [progress, setProgress] = useState(0);
