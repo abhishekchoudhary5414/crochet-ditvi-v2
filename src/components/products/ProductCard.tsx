@@ -1,8 +1,8 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { memo, useCallback, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
-import { Star, ShoppingCart, Heart, ShieldCheck } from 'lucide-react';
+import { Heart, Scissors, ShoppingBag, Star } from 'lucide-react';
 import { isInWishlist, toggleWishlistItem } from '@/lib/store-sync';
 import styles from './ProductCard.module.css';
 
@@ -15,133 +15,131 @@ export interface ProductCardProps {
   primaryImage: string;
   rating: number;
   reviewCount: number;
+  /** Shown as the material chip, for example "Cotton yarn". Rename it when your data model changes. */
   primaryCrystal: string | null;
-  rulingPlanet: string | null;
+  /** @deprecated Not used any more. Kept so existing callers still compile. */
+  rulingPlanet?: string | null;
   categoryName?: string;
   inStock: boolean;
 }
 
-export default function ProductCard({
-  id,
-  slug,
-  name,
-  price,
-  compareAtPrice,
-  primaryImage,
-  rating,
-  reviewCount,
-  primaryCrystal,
-  rulingPlanet,
-  inStock,
-}: ProductCardProps) {
-  const [isWishlisted, setIsWishlisted] = useState(false);
-  const [imgSrc, setImgSrc] = useState(primaryImage || '/images/rehas-logo.png');
+/* Put your crochet logo here. */
+const FALLBACK_IMAGE = '/images/ditvi-crochet-logo.png';
+/* Must match the event name dispatched in @/lib/store-sync. */
+const WISHLIST_EVENT = 'rehas_wishlist_updated';
 
-  useEffect(() => {
-    setImgSrc(primaryImage || '/images/rehas-logo.png');
-  }, [primaryImage]);
+const INR = new Intl.NumberFormat('en-IN');
+const STARS = [0, 1, 2, 3, 4];
 
-  useEffect(() => {
-    const syncWishlist = () => {
-      setIsWishlisted(isInWishlist(id) || isInWishlist(slug));
-    };
-    syncWishlist();
-    window.addEventListener('rehas_wishlist_updated', syncWishlist);
-    window.addEventListener('storage', syncWishlist);
-    return () => {
-      window.removeEventListener('rehas_wishlist_updated', syncWishlist);
-      window.removeEventListener('storage', syncWishlist);
-    };
-  }, [id, slug]);
+/**
+ * One shared listener for every card on the page instead of two per card.
+ * With 40 cards that is 2 window listeners instead of 80.
+ */
+const listeners = new Set<() => void>();
+const notify = () => listeners.forEach((listener) => listener());
 
-  function toggleWishlist(e: React.MouseEvent) {
-    e.preventDefault();
-    e.stopPropagation();
-    const { wishlisted } = toggleWishlistItem({
-      id,
-      name,
-      slug,
-      image: imgSrc,
-      price,
-    });
-    setIsWishlisted(wishlisted);
+function subscribe(listener: () => void) {
+  if (listeners.size === 0) {
+    window.addEventListener(WISHLIST_EVENT, notify);
+    window.addEventListener('storage', notify);
   }
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+    if (listeners.size === 0) {
+      window.removeEventListener(WISHLIST_EVENT, notify);
+      window.removeEventListener('storage', notify);
+    }
+  };
+}
 
-  const discountPct = compareAtPrice && compareAtPrice > price
-    ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100)
-    : null;
+const getServerSnapshot = () => false;
+
+function ProductCard({ id, slug, name, price, compareAtPrice, primaryImage, rating, reviewCount, primaryCrystal, categoryName, inStock }: ProductCardProps) {
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const getSnapshot = useCallback(() => isInWishlist(id) || isInWishlist(slug), [id, slug]);
+  const isWishlisted = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+
+  const src = !primaryImage || failedSrc === primaryImage ? FALLBACK_IMAGE : primaryImage;
+  const href = `/product/${slug}`;
+  const discountPct = compareAtPrice && compareAtPrice > price ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100) : null;
+  const filledStars = Math.round(rating);
+
+  const handleImageError = useCallback(() => setFailedSrc(primaryImage), [primaryImage]);
+
+  const toggleWishlist = useCallback(
+    (e: React.MouseEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      toggleWishlistItem({ id, name, slug, image: src, price });
+      notify(); // refresh every card showing this product, even if the store sends no event
+    },
+    [id, name, slug, src, price]
+  );
 
   return (
-    <div className={styles.card}>
-      <div className={styles.imageContainer}>
-        <Link href={`/product/${slug}`} className={styles.imageLink}>
-          <img
-            src={imgSrc}
-            alt={name}
-            className={styles.image}
-            loading="lazy"
-            referrerPolicy="no-referrer"
-            onError={() => {
-              if (imgSrc !== '/images/rehas-logo.png') {
-                setImgSrc('/images/rehas-logo.png');
-              }
-            }}
-          />
+    <article className={styles.card}>
+      <div className={styles.media}>
+        <Link href={href} className={styles.imageLink} tabIndex={-1} aria-hidden="true">
+          <img className={styles.image} src={src} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={handleImageError} />
         </Link>
 
-        {discountPct && (
-          <span className={styles.discountBadge}>SAVE {discountPct}%</span>
-        )}
+        {discountPct && <span className={styles.discountBadge}>Save {discountPct}%</span>}
 
-        <button
-          className={styles.wishlistBtn}
-          onClick={toggleWishlist}
-          aria-label={isWishlisted ? 'Remove from Wishlist' : 'Add to Wishlist'}
-          style={isWishlisted ? { color: '#E11D48', background: 'var(--surface)' } : {}}
-        >
-          <Heart size={16} fill={isWishlisted ? '#E11D48' : 'none'} />
+        <span className={styles.handmadeTag}>
+          <Scissors size={12} aria-hidden="true" />
+          Handmade
+        </span>
+
+        <button type="button" className={styles.wishlistBtn} onClick={toggleWishlist} aria-pressed={isWishlisted} aria-label={`Save ${name} to wishlist`}>
+          <Heart size={18} aria-hidden="true" />
         </button>
 
-        <div className={styles.vedicTag}>
-          <ShieldCheck size={12} /> Mantra Energized
-        </div>
+        {!inStock && <span className={styles.soldOut}>Sold out</span>}
       </div>
 
       <div className={styles.details}>
-        <div className={styles.metaRow}>
-          {primaryCrystal && <span className={styles.crystal}>{primaryCrystal}</span>}
-          {rulingPlanet && <span className={styles.planet}>🪐 {rulingPlanet}</span>}
-        </div>
+        {(primaryCrystal || categoryName) && (
+          <div className={styles.metaRow}>
+            {primaryCrystal && <span className={styles.material}>{primaryCrystal}</span>}
+            {categoryName && <span className={styles.category}>{categoryName}</span>}
+          </div>
+        )}
 
-        <Link href={`/product/${slug}`} className={styles.titleLink}>
-          <h3 className={styles.title}>{name}</h3>
-        </Link>
+        <h3 className={styles.title}>
+          <Link href={href} className={styles.titleLink}>
+            {name}
+          </Link>
+        </h3>
 
         {reviewCount > 0 && (
-          <div className={styles.ratingRow}>
-            <div className={styles.stars}>
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} size={12} className={styles.starFill} />
+          <div className={styles.ratingRow} role="img" aria-label={`Rated ${rating} out of 5 from ${reviewCount} reviews`}>
+            <span className={styles.stars} aria-hidden="true">
+              {STARS.map((i) => (
+                <Star key={i} size={13} className={i < filledStars ? styles.starOn : styles.starOff} />
               ))}
-            </div>
-            <span className={styles.ratingText}>{rating} ({reviewCount})</span>
+            </span>
+            <span className={styles.ratingText}>
+              {rating.toFixed(1)} ({reviewCount})
+            </span>
           </div>
         )}
 
         <div className={styles.pricingRow}>
-          <div>
-            <span className={styles.currentPrice}>₹{price.toLocaleString('en-IN')}</span>
-            {compareAtPrice && compareAtPrice > price && (
-              <span className={styles.originalPrice}>₹{compareAtPrice.toLocaleString('en-IN')}</span>
-            )}
+          <div className={styles.prices}>
+            <span className={styles.currentPrice}>₹{INR.format(price)}</span>
+            {discountPct && compareAtPrice && <span className={styles.originalPrice}>₹{INR.format(compareAtPrice)}</span>}
           </div>
           <span className={styles.taxNote}>Incl. GST</span>
         </div>
 
-        <Link href={`/product/${slug}`} className={styles.quickAddBtn}>
-          <ShoppingCart size={15} /> Select & Energize
-        </Link>
+        <span className={styles.cta} aria-hidden="true">
+          <ShoppingBag size={16} />
+          {inStock ? 'Shop now' : 'View details'}
+        </span>
       </div>
-    </div>
+    </article>
   );
 }
+
+export default memo(ProductCard);

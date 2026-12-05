@@ -1,151 +1,157 @@
 import React from 'react';
-import { 
-  ShieldAlert, 
-  Sparkles, 
-  CheckCircle2, 
-  HelpCircle, 
-  Mail, 
-  Award, 
-  ShieldCheck, 
-  Headphones, 
-  Truck 
+import {
+  Camera,
+  CheckCircle2,
+  ChevronDown,
+  Headphones,
+  Mail,
+  PackageCheck,
+  Palette,
+  Scissors,
+  ShieldAlert,
+  ShieldCheck,
+  Sparkles,
+  Truck,
+  type LucideIcon,
 } from 'lucide-react';
+import siteConfig from '@/data/site-config.json';
 import styles from './NoRefundPolicy.module.css';
+
+/*
+ * Server component with no state: the open and close behavior comes from the
+ * browser's own <details> element, so this section ships zero client JavaScript.
+ */
+
+const SUPPORT_EMAIL = siteConfig.contact.email;
+
+const FEATURES: Array<{ icon: LucideIcon; title: string; desc: string }> = [
+  { icon: Scissors, title: 'Handmade With Care', desc: 'Every piece is crocheted stitch by stitch' },
+  { icon: ShieldCheck, title: 'Quality Yarn', desc: 'Soft, durable yarn chosen for each project' },
+  { icon: Headphones, title: 'Friendly Support', desc: 'Help with care, sizing and custom orders' },
+  { icon: Truck, title: 'Fast Delivery', desc: 'Quick shipping across the country' },
+];
+
+const DAMAGE_STEPS = [
+  { icon: PackageCheck, title: 'Keep the parcel', desc: 'Save the box and packaging until your claim is reviewed.' },
+  { icon: Camera, title: 'Take clear photos', desc: 'Show the damage and the outside of the parcel.' },
+  { icon: Mail, title: 'Email us quickly', desc: 'Send the photos with your order number as soon as you notice.' },
+];
+
+const CUSTOM_POINTS = [
+  { title: 'Made just for you', text: 'Your colors, size or stitched name make the piece one of a kind, so it cannot be sold to anyone else.' },
+  { title: 'Cannot be undone', text: 'Once the yarn is cut and stitched into your design, the work cannot be reversed or reused.' },
+  { title: 'Time and materials committed', text: 'We start your piece as soon as the order is confirmed, using yarn set aside for you.' },
+  { title: 'No refunds on finished custom pieces', text: 'Completed custom orders are non-refundable. The only exception is damage in shipping, covered above.' },
+];
 
 export default function NoRefundPolicy() {
   return (
-    <section className={styles.policyContainer}>
-      {/* 1. WHY CHOOSE THIS PRODUCT BANNER */}
+    <section className={styles.policyContainer} aria-label="Why shop with us and our refund policy">
+      {/* 1. Why shop with Ditvi Crochet */}
       <div className={styles.whyChooseBox}>
         <h3 className={styles.whyChooseHeading}>
-          <Sparkles size={18} color="var(--secondary)" />
-          <span>Why Choose This Product?</span>
+          <Sparkles size={20} className={styles.accentIcon} aria-hidden="true" />
+          <span>Why Shop With Ditvi Crochet?</span>
         </h3>
-        <div className={styles.featuresGrid}>
-          <div className={styles.featureCard}>
-            <div className={styles.featureIconWrap}>
-              <Award size={20} />
-            </div>
-            <div>
-              <h4 className={styles.featureTitle}>Premium Quality</h4>
-              <p className={styles.featureDesc}>Sourced and tested for highest standards</p>
-            </div>
-          </div>
-
-          <div className={styles.featureCard}>
-            <div className={styles.featureIconWrap}>
-              <ShieldCheck size={20} />
-            </div>
-            <div>
-              <h4 className={styles.featureTitle}>Authentic</h4>
-              <p className={styles.featureDesc}>100% genuine products with certificates</p>
-            </div>
-          </div>
-
-          <div className={styles.featureCard}>
-            <div className={styles.featureIconWrap}>
-              <Headphones size={20} />
-            </div>
-            <div>
-              <h4 className={styles.featureTitle}>Expert Support</h4>
-              <p className={styles.featureDesc}>Guidance on usage and benefits included</p>
-            </div>
-          </div>
-
-          <div className={styles.featureCard}>
-            <div className={styles.featureIconWrap}>
-              <Truck size={20} />
-            </div>
-            <div>
-              <h4 className={styles.featureTitle}>Fast Delivery</h4>
-              <p className={styles.featureDesc}>Quick shipping across the country</p>
-            </div>
-          </div>
-        </div>
+        <ul className={styles.featuresGrid}>
+          {FEATURES.map(({ icon: Icon, title, desc }) => (
+            <li key={title} className={styles.featureCard}>
+              <span className={styles.featureIconWrap}>
+                <Icon size={20} aria-hidden="true" />
+              </span>
+              <div>
+                <h4 className={styles.featureTitle}>{title}</h4>
+                <p className={styles.featureDesc}>{desc}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
       </div>
 
-      {/* 2. SACRED NO REFUND POLICY */}
+      {/* 2. No refund policy */}
       <div className={styles.refundCard}>
         <div className={styles.policyHeader}>
-          <div className={styles.policyHeaderIcon}>
-            <ShieldAlert size={22} />
-          </div>
+          <span className={styles.policyHeaderIcon}>
+            <ShieldAlert size={24} aria-hidden="true" />
+          </span>
           <div>
-            <span className={styles.policyEyebrow}>Crochet Items Terms</span>
+            <span className={styles.policyEyebrow}>Ditvi Crochet terms</span>
             <h3 className={styles.policyMainTitle}>No Refund Policy</h3>
           </div>
         </div>
 
         <div className={styles.policyBody}>
-          <div className={styles.policyStatement}>
-            <h4 className={styles.blockTitle}>No Refunds</h4>
-            <p className={styles.blockText}>
-              We do not offer refunds for product purchases. All sales are final unless otherwise stated.
-            </p>
-          </div>
+          <details className={styles.accordion} open>
+            <summary className={styles.summary}>
+              <span className={styles.summaryTitle}>No refunds</span>
+              <ChevronDown size={20} className={styles.chevron} aria-hidden="true" />
+            </summary>
+            <div className={styles.accordionBody}>
+              <p className={styles.blockText}>We do not offer refunds on crochet purchases. All sales are final unless we say otherwise on the product page.</p>
+            </div>
+          </details>
 
-          <div className={styles.policyStatement}>
-            <h4 className={styles.blockTitle}>Exceptions</h4>
-            <p className={styles.blockText}>
-              In rare cases of damage during shipping, please contact support immediately with photos for review.
-            </p>
-          </div>
+          <details className={styles.accordion}>
+            <summary className={styles.summary}>
+              <span className={styles.summaryTitle}>Damaged in shipping</span>
+              <ChevronDown size={20} className={styles.chevron} aria-hidden="true" />
+            </summary>
+            <div className={styles.accordionBody}>
+              <p className={styles.blockText}>In the rare case your order arrives damaged, please contact support right away with photos so we can review it. Here is what helps us most:</p>
+              <ol className={styles.steps}>
+                {DAMAGE_STEPS.map(({ icon: Icon, title, desc }, i) => (
+                  <li key={title} className={styles.step}>
+                    <span className={styles.stepNumber}>{i + 1}</span>
+                    <div>
+                      <h5 className={styles.stepTitle}>
+                        <Icon size={15} className={styles.stepIcon} aria-hidden="true" />
+                        {title}
+                      </h5>
+                      <p className={styles.stepDesc}>{desc}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </details>
 
           <div className={styles.supportBox}>
-            <Mail size={16} color="var(--primary)" />
+            <Mail size={18} className={styles.supportIcon} aria-hidden="true" />
             <span>
-              <strong>Support:</strong> If you have any concerns, our support team is available to help at{' '}
-              <a href="mailto:support@rehas.in" className={styles.supportLink}>
-                support@rehas.in
+              <strong>Need help?</strong> Our support team is happy to answer any question at{' '}
+              <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.supportLink}>
+                {SUPPORT_EMAIL}
               </a>
               .
             </span>
           </div>
 
-          {/* Special Sanctification Callout */}
-          <div className={styles.consecrationCallout}>
+          {/* Custom order callout */}
+          <div className={styles.customCallout}>
             <div className={styles.calloutTitleRow}>
-              <Sparkles size={18} color="var(--secondary)" />
-              <h4 className={styles.calloutHeading}>
-                Why No Refund for Energy-Activated Bracelets?
-              </h4>
+              <span className={styles.calloutIcon}>
+                <Palette size={20} aria-hidden="true" />
+              </span>
+              <h4 className={styles.calloutHeading}>Why No Refund for Made-to-Order Pieces?</h4>
             </div>
 
             <p className={styles.calloutIntro}>
-              When you select the <em>&quot;Energy Cleansing Ritual&quot;</em> or <em>&quot;Energy Activation Ritual&quot;</em> option, 
-              a sacred puja (ritual ceremony) is performed on your bracelet with your name and intention. Once this spiritual activation is completed:
+              When you choose a custom option, such as your own colors, a special size, or a name or initials stitched in, we crochet that piece just for you. Once we begin:
             </p>
 
-            <ul className={styles.ritualPointsList}>
-              <li>
-                <CheckCircle2 size={15} className={styles.checkIcon} />
-                <span>
-                  <strong>Personalized Energy Work:</strong> The bracelet becomes spiritually personalized to you through ritual activation.
-                </span>
-              </li>
-              <li>
-                <CheckCircle2 size={15} className={styles.checkIcon} />
-                <span>
-                  <strong>Irreversible Process:</strong> The energy work performed cannot be reversed or transferred.
-                </span>
-              </li>
-              <li>
-                <CheckCircle2 size={15} className={styles.checkIcon} />
-                <span>
-                  <strong>Spiritual Commitment:</strong> The ritual creates a sacred bond between you and the crystal&apos;s healing energy.
-                </span>
-              </li>
-              <li>
-                <CheckCircle2 size={15} className={styles.checkIcon} />
-                <span>
-                  <strong>No Returns Accepted:</strong> Bracelets with completed puja ceremonies are non-refundable under any circumstances.
-                </span>
-              </li>
+            <ul className={styles.pointsList}>
+              {CUSTOM_POINTS.map((point) => (
+                <li key={point.title}>
+                  <CheckCircle2 size={16} className={styles.checkIcon} aria-hidden="true" />
+                  <span>
+                    <strong>{point.title}:</strong> {point.text}
+                  </span>
+                </li>
+              ))}
             </ul>
 
             <p className={styles.calloutClosing}>
-              Please ensure you are ready for the spiritual commitment before selecting the energy activation ritual. 
-              If you prefer to purchase without the ritual, you can choose a bracelet without this service, which is still subject to our standard no-refund policy.
+              Please double-check your colors, size and spelling before you confirm. If you would rather not customize, you can choose a ready-made piece, which still follows our standard no-refund policy.
             </p>
           </div>
         </div>

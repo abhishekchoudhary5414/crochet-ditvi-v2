@@ -1,240 +1,411 @@
+/* Colors come only from global.css variables. */
+
 .policyContainer {
-  margin-top: 36px;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: clamp(16px, 3vw, 28px);
+  margin-top: clamp(24px, 4vw, 40px);
+  min-width: 0;
 }
 
-/* 1. Why Choose This Product */
+.accentIcon {
+  color: var(--secondary);
+}
+
+/* ---- 1. why shop with us ---- */
 .whyChooseBox {
-  background: linear-gradient(135deg, #FAF4E8 0%, var(--surface) 100%);
-  border: 1px solid color-mix(in srgb, var(--secondary) 40%, transparent);
-  border-radius: 16px;
-  padding: 24px 28px;
-  box-shadow: 0 4px 18px color-mix(in srgb, var(--primary) 3%, transparent);
+  padding: clamp(18px, 3vw, 30px);
+  background: linear-gradient(135deg, var(--secondary-light) 0%, var(--surface) 100%);
+  border: 1px solid var(--border);
+  border-radius: 20px;
 }
 
 .whyChooseHeading {
-  font-family: var(--font-serif);
-  font-size: 19px;
-  font-weight: 700;
-  color: var(--primary);
-  margin: 0 0 18px 0;
   display: flex;
   align-items: center;
   gap: 8px;
+  margin: 0 0 18px;
+  font-family: var(--font-serif);
+  font-size: clamp(18px, 2.4vw, 22px);
+  font-weight: 800;
+  color: var(--primary-dark);
 }
 
 .featuresGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: clamp(10px, 2vw, 16px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
 .featureCard {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--secondary) 25%, transparent);
   padding: 14px 16px;
-  border-radius: 12px;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.featureCard:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 6%, transparent);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: border-color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
 .featureIconWrap {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: #FAF5FC;
-  color: var(--primary);
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--primary-light);
+  color: var(--primary);
+  transition: background-color 0.2s, color 0.2s;
 }
 
 .featureTitle {
-  font-size: 14px;
+  margin: 0 0 3px;
+  font-size: 14.5px;
   font-weight: 700;
-  color: #111827;
-  margin: 0 0 3px 0;
+  color: var(--text-primary);
 }
 
 .featureDesc {
-  font-size: 12px;
-  color: #4B5563;
   margin: 0;
-  line-height: 1.4;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--text-secondary);
 }
 
-/* 2. No Refund Policy Card */
+/* ---- 2. policy card ---- */
 .refundCard {
+  padding: clamp(18px, 3vw, 30px);
   background: var(--surface);
-  border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
-  border-radius: 16px;
-  padding: 28px;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.02);
+  border: 1px solid var(--border);
+  border-radius: 20px;
 }
 
 .policyHeader {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding-bottom: 16px;
-  border-bottom: 1px solid #F3F4F6;
+  gap: 14px;
   margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px dashed var(--border);
 }
 
 .policyHeaderIcon {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  background: #FFF1F2;
-  color: #E11D48;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--danger) 12%, var(--surface));
+  color: var(--danger);
 }
 
 .policyEyebrow {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: var(--secondary);
   display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--secondary);
 }
 
 .policyMainTitle {
+  margin: 2px 0 0;
   font-family: var(--font-serif);
-  font-size: 20px;
+  font-size: clamp(20px, 2.6vw, 25px);
   font-weight: 800;
-  color: #111827;
-  margin: 2px 0 0 0;
+  color: var(--primary-dark);
 }
 
 .policyBody {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
 }
 
-.policyStatement {
+/* ---- accordion (native <details>, no JavaScript) ---- */
+.accordion {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  transition: border-color 0.2s;
+}
+
+.accordion[open] {
+  border-color: var(--secondary);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px 16px;
+  list-style: none;
+  cursor: pointer;
+  border-radius: 14px;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+.summaryTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--primary);
+  transition: transform 0.2s;
+}
+
+.accordion[open] .chevron {
+  transform: rotate(180deg);
+}
+
+.accordionBody {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-}
-
-.blockTitle {
-  font-size: 14.5px;
-  font-weight: 700;
-  color: #1F2937;
-  margin: 0;
+  gap: 14px;
+  padding: 0 16px 16px;
 }
 
 .blockText {
-  font-size: 13.5px;
-  color: #4B5563;
   margin: 0;
-  line-height: 1.6;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-secondary);
 }
 
-.supportBox {
-  background: #FAF8FB;
-  border: 1px solid color-mix(in srgb, var(--primary) 12%, transparent);
-  border-radius: 10px;
-  padding: 12px 16px;
+/* ---- damage steps ---- */
+.steps {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.stepNumber {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--surface);
   font-size: 13px;
-  color: #374151;
+  font-weight: 700;
+}
+
+.stepTitle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.stepIcon {
+  flex-shrink: 0;
+  color: var(--primary);
+}
+
+.stepDesc {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-secondary);
+}
+
+/* ---- support ---- */
+.supportBox {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--primary-light);
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.supportIcon {
+  flex-shrink: 0;
+  color: var(--primary);
 }
 
 .supportLink {
-  color: var(--primary);
   font-weight: 700;
-  text-decoration: none;
+  color: var(--primary-dark);
+  text-decoration: underline;
+  overflow-wrap: anywhere;
 }
 
 .supportLink:hover {
-  text-decoration: underline;
+  color: var(--primary);
 }
 
-/* Consecration Puja Callout */
-.consecrationCallout {
-  background: linear-gradient(135deg, color-mix(in srgb, var(--primary) 4%, transparent) 0%, color-mix(in srgb, var(--secondary) 8%, transparent) 100%);
-  border: 1.5px solid color-mix(in srgb, var(--secondary) 45%, transparent);
-  border-radius: 14px;
-  padding: 22px;
-  margin-top: 6px;
+.supportLink:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* ---- made-to-order callout: a dashed edge, like a stitched patch ---- */
+.customCallout {
+  padding: clamp(16px, 3vw, 24px);
+  background: var(--secondary-light);
+  border: 2px dashed var(--secondary);
+  border-radius: 16px;
 }
 
 .calloutTitleRow {
   display: flex;
   align-items: center;
-  gap: 8px;
-  margin-bottom: 10px;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.calloutIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--primary);
 }
 
 .calloutHeading {
-  font-family: var(--font-serif);
-  font-size: 16.5px;
-  font-weight: 700;
-  color: var(--primary);
   margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(16px, 2.2vw, 18.5px);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--primary-dark);
 }
 
 .calloutIntro {
-  font-size: 13px;
-  color: #374151;
-  line-height: 1.6;
-  margin: 0 0 14px 0;
+  margin: 0 0 14px;
+  font-size: 14px;
+  line-height: 1.65;
+  color: var(--text-primary);
 }
 
-.ritualPointsList {
-  list-style: none;
-  padding: 0;
-  margin: 0 0 14px 0;
-  display: flex;
-  flex-direction: column;
+.pointsList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
 }
 
-.ritualPointsList li {
+.pointsList li {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
-  font-size: 12.5px;
-  color: #374151;
-  line-height: 1.5;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border-radius: 12px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text-primary);
 }
 
 .checkIcon {
-  color: #059669;
   flex-shrink: 0;
   margin-top: 2px;
+  color: var(--success);
 }
 
 .calloutClosing {
-  font-size: 12px;
-  color: #6B7280;
-  line-height: 1.5;
   margin: 0;
-  border-top: 1px dashed color-mix(in srgb, var(--primary) 15%, transparent);
   padding-top: 12px;
+  border-top: 1px dashed var(--secondary);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-secondary);
 }
 
-@media (max-width: 640px) {
-  .whyChooseBox, .refundCard {
-    padding: 18px 16px;
+/* ---- hover only on devices with a pointer ---- */
+@media (hover: hover) {
+  .featureCard:hover {
+    transform: translateY(-3px);
+    border-color: var(--secondary);
+    box-shadow: 0 8px 20px color-mix(in srgb, var(--primary-dark) 10%, transparent);
+  }
+
+  .featureCard:hover .featureIconWrap {
+    background: var(--primary);
+    color: var(--surface);
+  }
+
+  .accordion:hover {
+    border-color: var(--secondary);
+  }
+}
+
+@media (min-width: 768px) {
+  .pointsList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 480px) {
+  .policyHeader {
+    gap: 10px;
+  }
+
+  .supportBox {
+    align-items: flex-start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+  .featureCard,
+  .featureIconWrap,
+  .accordion,
+  .chevron {
+    transition: none;
+  }
+
+  .featureCard:hover {
+    transform: none;
   }
 }
