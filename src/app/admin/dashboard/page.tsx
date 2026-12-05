@@ -22,6 +22,7 @@ import CouponsSection from '@/components/admin/coupons/CouponsSection';
 import MediaSection from '@/components/admin/media/MediaSection';
 import SeoSection from '@/components/admin/seo/SeoSection';
 import BlogsSection from '@/components/admin/blogs/BlogsSection';
+import YoutubePost from '@/components/admin/youtube/YoutubePost';
 import AnalyticsSection from '@/components/admin/analytics/AnalyticsSection';
 import SettingsSection from '@/components/admin/settings/SettingsSection';
 import CustomersSection from '@/components/admin/customers/CustomersSection';
@@ -230,6 +231,7 @@ export default function AdminDashboardMainPage() {
       case 'seo':
       case 'media':
       case 'blogs':
+      case 'youtube':
       case 'analytics':
         return 'cards';
       default:
@@ -507,6 +509,8 @@ export default function AdminDashboardMainPage() {
         return { title: 'Google Drive Media Library', breadcrumb: 'Ditvi / Crochet Items / Media' };
       case 'blogs':
         return { title: 'Astrology & Energy Blog Articles', breadcrumb: 'Ditvi / Crochet Items / Blogs' };
+      case 'youtube':
+        return { title: 'YouTube Video Posts', breadcrumb: 'Ditvi / Crochet Items / YouTube Posts' };
       case 'analytics':
         return { title: 'Store Sales Analytics', breadcrumb: 'Ditvi / Crochet Items / Analytics' };
       case 'notifications':
@@ -753,6 +757,11 @@ export default function AdminDashboardMainPage() {
       {/* 10. BLOGS SECTION */}
       {activeSection === 'blogs' && (
         <BlogsSection />
+      )}
+
+      {/* 10B. YOUTUBE POSTS SECTION */}
+      {activeSection === 'youtube' && (
+        <YoutubePost mode="admin" onActivity={recordActivity} />
       )}
 
       {/* 11. ANALYTICS SECTION */}
