@@ -241,6 +241,10 @@ export default function AddCategorySection({ initialCategory, onCancel, onSucces
         setError('Collection name is required.');
         return;
       }
+      if (description.length > DESCRIPTION_LIMIT) {
+        setError(`Collection description must be ${DESCRIPTION_LIMIT} characters or fewer.`);
+        return;
+      }
 
       setSaving(true);
       try {
@@ -398,8 +402,9 @@ export default function AddCategorySection({ initialCategory, onCancel, onSucces
                 <textarea
                   id="cat-desc"
                   rows={4}
+                  maxLength={DESCRIPTION_LIMIT}
                   value={description}
-                  onChange={(e) => setDescription(e.target.value)}
+                  onChange={(e) => setDescription(e.target.value.slice(0, DESCRIPTION_LIMIT))}
                   placeholder="Tell customers what makes this crochet collection special — yarns, styles, gifting ideas…"
                   className={styles.textarea}
                 />
@@ -414,7 +419,7 @@ export default function AddCategorySection({ initialCategory, onCancel, onSucces
             <button type="button" onClick={onCancel} className={styles.secondaryBtn}>
               Cancel
             </button>
-            <button type="submit" disabled={saving || uploading} className={styles.submitBtn}>
+            <button type="submit" disabled={saving || uploading || overLimit} className={styles.submitBtn}>
               {saving ? <Loader2 size={18} className={styles.spin} /> : isEdit ? <RefreshCw size={18} /> : <Save size={18} />}
               <span>{saving ? 'Saving…' : isEdit ? 'Update Collection' : 'Save Collection'}</span>
             </button>

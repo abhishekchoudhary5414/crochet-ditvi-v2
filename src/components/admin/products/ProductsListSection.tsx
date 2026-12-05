@@ -38,6 +38,8 @@ interface Product {
   price: number;
   stockQuantity?: number;
   primaryImage?: string;
+  primaryImageUrl?: string;
+  media?: Array<{ url?: string; type?: string; position?: number }>;
   category?: string | { name?: string } | null;
   [key: string]: unknown;
 }
@@ -184,6 +186,7 @@ const ProductRow = memo(function ProductRow({
   onDelete,
 }: RowProps) {
   const stock = p.stockQuantity ?? 0;
+  const previewImage = p.primaryImage || p.primaryImageUrl || [...(p.media || [])].sort((a, b) => (a.position ?? 0) - (b.position ?? 0))[0]?.url || '';
   const hasDraft = draft !== undefined && draft !== stock;
   const status = STOCK_STATUS[getStockLevel(stock)];
 
@@ -201,10 +204,10 @@ const ProductRow = memo(function ProductRow({
       <td className={styles.cellItem} data-label="Crochet item">
         <div className={styles.itemCell}>
           <div className={styles.itemThumb}>
-            {p.primaryImage ? (
+            {previewImage ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={p.primaryImage}
+                src={previewImage}
                 alt=""
                 width={44}
                 height={44}

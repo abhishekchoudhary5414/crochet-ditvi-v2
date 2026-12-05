@@ -6,15 +6,14 @@ export async function GET() {
     const products = await prisma.product.findMany({
       include: {
         category: true,
-        images: true,
         media: { orderBy: { position: 'asc' } },
         orderItems: {
           select: {
             quantity: true,
-            order: {
+            orders: {
               select: {
-                paymentStatus: true,
-                shippingStatus: true,
+                payment_status: true,
+                status: true,
               },
             },
           },
@@ -29,8 +28,8 @@ export async function GET() {
       let refundedCount = 0;
 
       for (const item of p.orderItems) {
-        const pStatus = (item.order?.paymentStatus || '').toUpperCase();
-        const sStatus = (item.order?.shippingStatus || '').toUpperCase();
+        const pStatus = (item.orders?.payment_status || '').toUpperCase();
+        const sStatus = String(item.orders?.status || '').toUpperCase();
         const isCancelled = pStatus === 'CANCELLED' || sStatus === 'CANCELLED';
         const isRefunded = pStatus === 'REFUNDED' || sStatus === 'REFUNDED';
 
@@ -51,6 +50,7 @@ export async function GET() {
       const { orderItems, ...rest } = p;
       return {
         ...rest,
+        primaryImage: rest.primaryImageUrl || rest.media?.[0]?.url || null,
         soldCount: activeSold,
         cancelledCount,
         refundedCount,
@@ -132,38 +132,6 @@ export async function POST(req: Request) {
       slug ||
       `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}-${Math.floor(100 + Math.random() * 900)}`;
 
-    const baseData = {
-      name,
-      slug: cleanSlug,
-      shortDescription: shortDescription || '',
-      description: description || '',
-      price: Number(price || rootPrice || 0),
-      compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
-      sku: sku || `REHAS-${Math.floor(1000 + Math.random() * 9000)}`,
-      barcode: barcode || null,
-      mpn: mpn || null,
-      categoryId: targetCategoryId,
-      beadSize: beadSize || '8mm',
-      primaryCrystal: primaryCrystal || null,
-      associatedChakra: associatedChakra || null,
-      rulingPlanet: rulingPlanet || null,
-      zodiacSigns: zodiacSigns || null,
-      mulankNumber: mulankNumber || null,
-      stockQuantity: parseInt(stockQuantity, 10) || 0,
-      inStock: (parseInt(stockQuantity, 10) || 0) > 0,
-      primaryImage: primaryImage || 'https://images.unsplash.com/photo-1611591475847-f8eec4a022b7?auto=format&fit=crop&w=1200&q=80',
-      colors: Array.isArray(colors) ? colors.filter((color) => /^#[0-9A-Fa-f]{6}$/.test(color)) : [],
-      yarnType: yarnType || null,
-      makingTime: makingTime || null,
-      material: material || null,
-      giftWrapPrice: giftWrapPrice !== undefined ? Number(giftWrapPrice) : 0,
-      giftWrapDesc: giftWrapDesc || 'Beautifully packed in an eco-friendly gift box with a handwritten note.',
-      isFeatured: Boolean(isFeatured),
-      isBestSeller: Boolean(isBestSeller),
-      isNewArrival: Boolean(isNewArrival),
-      isPersonalized: Boolean(isPersonalized),
-    };
-
     const extraRootPrice = rootPrice ? Number(rootPrice) : null;
     const extraAuraPrice = auraPrice ? Number(auraPrice) : null;
     const extraDivinePrice = divinePrice ? Number(divinePrice) : null;
@@ -173,49 +141,51 @@ export async function POST(req: Request) {
       'Your bracelet will be purified and energized through sacred rituals to enhance protection, confidence, and success energy.';
     const extraStructured = structuredContent || null;
 
+    const baseData = {
+      name,
+      slug: cleanSlug,
+      shortDescription: shortDescription || '',
+      description: description || '',
+      price: Number(price || rootPrice || 0),
+      compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
+      sku: sku || `DC-${Math.floor(100000 + Math.random() * 900000)}`,
+      barcode: barcode || null,
+      mpn: mpn || null,
+      categoryId: targetCategoryId,
+      stockQuantity: parseInt(stockQuantity, 10) || 0,
+      primaryImageUrl: primaryImage || 'https://images.unsplash.com/photo-1611591475847-f8eec4a022b7?auto=format&fit=crop&w=1200&q=80',
+      colors: Array.isArray(colors) ? colors.filter((color) => /^#[0-9A-Fa-f]{6}$/.test(color)) : [],
+      yarnType: yarnType || null,
+      makingTime: makingTime || null,
+      material: material || null,
+      giftWrapPrice: giftWrapPrice !== undefined ? Number(giftWrapPrice) : 0,
+      giftWrapDescription: giftWrapDesc || 'Beautifully packed in an eco-friendly gift box with a handwritten note.',
+      isFeatured: Boolean(isFeatured),
+      isBestSeller: Boolean(isBestSeller),
+      isNewArrival: Boolean(isNewArrival),
+      isPersonalized: Boolean(isPersonalized),
+      seoTitle: seoTitle || null,
+      seoDescription: seoDescription || null,
+      seoKeywords: [],
+      canonicalUrl: canonicalUrl || null,
+      ogTitle: ogTitle || null,
+      ogDescription: ogDescription || null,
+      ogImageUrl: ogImage || null,
+      twitterTitle: twitterTitle || null,
+      twitterDescription: twitterDescription || null,
+      twitterImageUrl: twitterImage || null,
+      indexable: indexable !== undefined ? Boolean(indexable) : true,
+      structuredContent: extraStructured,
+    };
+
     let product: any;
     try {
       product = await prisma.product.create({
-        data: {
-          ...baseData,
-          rootPrice: extraRootPrice,
-          auraPrice: extraAuraPrice,
-          divinePrice: extraDivinePrice,
-          energyRitualPrice: extraRitualPrice,
-          energyRitualDesc: extraRitualDesc,
-          structuredContent: extraStructured,
-        },
-        include: { category: true, images: true, media: { orderBy: { position: 'asc' } } },
+        data: baseData as any,
+        include: { category: true, media: { orderBy: { position: 'asc' } } },
       });
     } catch (createErr: any) {
-      if (String(createErr?.message || '').includes('Unknown argument')) {
-        // Fallback when next dev holds a pre-migration PrismaClient singleton in memory
-        product = await prisma.product.create({
-          data: baseData,
-          include: { category: true, images: true },
-        });
-        await prisma.$executeRawUnsafe(
-          `UPDATE "Product" SET "rootPrice" = $1, "auraPrice" = $2, "divinePrice" = $3, "energyRitualPrice" = $4, "energyRitualDesc" = $5, "structuredContent" = $6::jsonb WHERE id = $7`,
-          extraRootPrice,
-          extraAuraPrice,
-          extraDivinePrice,
-          extraRitualPrice,
-          extraRitualDesc,
-          extraStructured ? JSON.stringify(extraStructured) : null,
-          product.id
-        );
-        product = {
-          ...product,
-          rootPrice: extraRootPrice,
-          auraPrice: extraAuraPrice,
-          divinePrice: extraDivinePrice,
-          energyRitualPrice: extraRitualPrice,
-          energyRitualDesc: extraRitualDesc,
-          structuredContent: extraStructured,
-        };
-      } else {
-        throw createErr;
-      }
+      throw createErr;
     }
 
     if (Array.isArray(media) && media.length > 0) {
@@ -224,7 +194,7 @@ export async function POST(req: Request) {
           .filter((item: any) => item?.url && (item.type === 'image' || item.type === 'video'))
           .map((item: any, index: number) => ({
             productId: product.id,
-            type: item.type,
+            type: item.type === 'video' ? 'VIDEO' : 'IMAGE',
             url: String(item.url),
             fileId: item.fileId ? String(item.fileId) : null,
             name: item.name ? String(item.name) : null,
@@ -233,7 +203,7 @@ export async function POST(req: Request) {
       });
       product = await prisma.product.findUnique({
         where: { id: product.id },
-        include: { category: true, images: true, media: { orderBy: { position: 'asc' } } },
+        include: { category: true, media: { orderBy: { position: 'asc' } } },
       });
     }
 
