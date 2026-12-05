@@ -219,6 +219,8 @@ interface DbPinterestPost {
   imageUrl: string;
 }
 
+const HOME_PINS = 8;
+
 export default function PinterestGallery({ initialPins }: { initialPins?: DbPinterestPost[] }) {
   const [pins, setPins] = useState<DbPinterestPost[]>(initialPins ?? []);
 
