@@ -384,14 +384,23 @@ const PinForm = memo(function PinForm({ initial = EMPTY_VALUES, ownPinId, previe
 
             <div className={styles.previewBox} aria-live="polite">
                 {pinId ? (
-                    <iframe
-                        className={styles.previewEmbed}
-                        src={`https://assets.pinterest.com/ext/embed.html?id=${pinId}`}
-                        title="Pinterest pin preview"
-                        loading="lazy"
-                        scrolling="no"
-                        allowFullScreen
-                    />
+                    <>
+                        <img
+                            className={styles.previewImgFallback}
+                            src={`https://i.pinimg.com/474x/${pinId}.jpg`}
+                            alt="Pinterest pin preview"
+                            decoding="async"
+                            onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                        />
+                        <iframe
+                            className={styles.previewEmbed}
+                            src={`https://assets.pinterest.com/ext/embed.html?id=${pinId}`}
+                            title="Pinterest pin preview"
+                            loading="lazy"
+                            scrolling="no"
+                            allowFullScreen
+                        />
+                    </>
                 ) : previewUrl ? (
                     <img className={styles.previewImg} src={sized(previewUrl, 474)} alt="Pin preview" decoding="async" />
                 ) : (
@@ -424,6 +433,7 @@ interface AdminRowProps {
 
 const AdminRow = memo(function AdminRow(p: AdminRowProps) {
     const { pin, index, total, editing, confirming, busy, locked, onEdit, onAskDelete, onSave } = p;
+    const [imgError, setImgError] = useState(false);
 
     const save = useCallback((values: PinValues) => onSave(pin.id, values), [onSave, pin.id]);
     const cancelEdit = useCallback(() => onEdit(null), [onEdit]);
@@ -438,7 +448,24 @@ const AdminRow = memo(function AdminRow(p: AdminRowProps) {
                     <div className={styles.rowMain}>
                         <span className={styles.rank}>{index + 1}</span>
                         <div className={styles.rowThumb}>
-                            <img src={sized(pin.imageUrl, 236)} alt="" loading="lazy" decoding="async" />
+                            {pin.imageUrl && !imgError ? (
+                                <img
+                                    src={sized(pin.imageUrl, 236)}
+                                    alt={pin.title}
+                                    loading="lazy"
+                                    decoding="async"
+                                    referrerPolicy="no-referrer"
+                                    onError={() => setImgError(true)}
+                                />
+                            ) : (
+                                <iframe
+                                    src={`https://assets.pinterest.com/ext/embed.html?id=${pin.pinId}`}
+                                    title={pin.title}
+                                    loading="lazy"
+                                    scrolling="no"
+                                    style={{ width: '100%', height: '100%', border: 0, pointerEvents: 'none' }}
+                                />
+                            )}
                         </div>
                         <div className={styles.rowInfo}>
                             <h4 className={styles.rowTitle}>{pin.title}</h4>

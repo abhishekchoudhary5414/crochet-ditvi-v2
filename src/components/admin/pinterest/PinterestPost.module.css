@@ -612,11 +612,14 @@
 }
 
 .previewBox {
+    position: relative;
+    width: 100%;
+    min-height: 300px;
     aspect-ratio: 3 / 4;
-    max-height: 360px;
+    max-height: 420px;
     overflow: hidden;
-    background: var(--background);
-    border: 1px dashed var(--border);
+    background: var(--primary-light);
+    border: 1px solid var(--border);
     border-radius: 14px;
 }
 
@@ -627,17 +630,18 @@
     object-fit: cover;
 }
 
-.previewEmpty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
+.previewImgFallback {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
     height: 100%;
-    padding: 12px;
-    text-align: center;
-    font-size: 13px;
-    color: var(--text-secondary);
+    object-fit: cover;
+}
+
+.previewEmbed {
+    position: relative;
+    z-index: 1;
 }
 
 /* ---- admin list ---- */
@@ -939,12 +943,4 @@
     .cardBtn:hover .cardImg {
         transform: none;
     }
-}
-
-.previewEmbed {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border: 0;
-    background: var(--surface);
 }

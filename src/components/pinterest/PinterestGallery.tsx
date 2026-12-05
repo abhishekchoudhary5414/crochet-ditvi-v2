@@ -219,15 +219,16 @@ interface DbPinterestPost {
   imageUrl: string;
 }
 
-export default function PinterestGallery() {
-  const [pins, setPins] = useState<DbPinterestPost[]>([]);
+export default function PinterestGallery({ initialPins }: { initialPins?: DbPinterestPost[] }) {
+  const [pins, setPins] = useState<DbPinterestPost[]>(initialPins ?? []);
 
   useEffect(() => {
+    if (initialPins) return;
     fetch('/api/pinterest-pins')
       .then((res) => res.json())
       .then((data) => setPins(Array.isArray(data.posts) ? data.posts.slice(0, HOME_PINS) : []))
       .catch(() => setPins([]));
-  }, []);
+  }, [initialPins]);
 
   const trackRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
@@ -294,10 +295,10 @@ export default function PinterestGallery() {
               aria-label="Pinterest pins"
             >
               {pins.map((pin, i) => (
-                <div role="listitem" className={styles.cell} key={`${pin.url}-${i}`}>
+                <div role="listitem" className={styles.cell} key={`${pin.id}-${i}`}>
                   <PinterestPinCard
-                    embedUrl={pin.embedUrl}
-                    url={pin.url}
+                    embedUrl={`https://assets.pinterest.com/ext/embed.html?id=${pin.pinId}`}
+                    url={pin.pinUrl}
                     title={pin.title}
                     index={i}
                   />
@@ -314,8 +315,7 @@ export default function PinterestGallery() {
           </>
         ) : (
           <p className={styles.empty}>
-            Paste your Pinterest pin URLs in <code>src/components/pinterest/PinterestPosts.ts</code> to
-            show them here.
+            No Pinterest pins are published yet. Add and publish pins from the admin dashboard.
           </p>
         )}
 

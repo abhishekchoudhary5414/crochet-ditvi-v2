@@ -65,6 +65,7 @@ export default async function HomePage() {
   let blogs: any[] = [];
   let heroProducts: any[] = [];
   let youtubePosts: any[] = [];
+  let pinterestPosts: any[] = [];
 
   const productSelect = {
     id: true,
@@ -82,7 +83,7 @@ export default async function HomePage() {
   };
 
   try {
-    const [cats, bests, news, blogPosts] = await Promise.all([
+    const [cats, bests, news, blogPosts, pinterestRows] = await Promise.all([
       prisma.categories.findMany({
         select: {
           id: true,
@@ -129,6 +130,11 @@ export default async function HomePage() {
         where: { status: 'ACTIVE', OR: [{ published_at: { not: null } }] },
         select: { id: true, title: true, slug: true, excerpt: true, featured_image_url: true, created_at: true },
         take: 2,
+      }).catch(() => []),
+      prisma.pinterest_posts.findMany({
+        where: { is_published: true },
+        orderBy: { position: 'asc' },
+        take: 4,
       }).catch(() => []),
     ]);
     categories = cats.map((cat: any) => ({
@@ -203,6 +209,17 @@ export default async function HomePage() {
     bestSellers = (bests.length > 0 ? bests : news).map(normalizeProduct);
     newArrivals = news.map(normalizeProduct);
     blogs = blogPosts;
+    pinterestPosts = pinterestRows.map((pin: any) => {
+      const match = String(pin.post_url || '').match(/\/pin\/([0-9]+)/);
+      const pinId = match?.[1] || '';
+      return {
+        id: String(pin.id),
+        title: String(pin.title),
+        pinUrl: String(pin.post_url),
+        pinId,
+        imageUrl: pinId ? `https://i.pinimg.com/474x/${pinId}.jpg` : '',
+      };
+    });
   } catch (err) {
     console.error('Database fetch error on HomePage:', err);
   }
@@ -255,7 +272,7 @@ export default async function HomePage() {
         <InstagramGallery />
 
         {/* L2. Pinterest Gallery */}
-        <PinterestGallery />
+        <PinterestGallery initialPins={pinterestPosts} />
 
 
 
