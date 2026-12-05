@@ -112,19 +112,12 @@ async function deliver({ to, subject, html, text, replyTo, fromLabel = BRAND_NAM
   }
   try {
     await smtp.sendMail({
-      envelope: { from: FROM_EMAIL, to },
       from: `"${fromLabel}" <${FROM_EMAIL}>`,
       to,
-      replyTo: replyTo || FROM_EMAIL,
+      replyTo,
       subject: oneLine(subject),
       html: inlineEmail(html),
       text,
-      priority: 'normal',
-      headers: {
-        'X-Auto-Response-Suppress': 'OOF, DR, RN, NRN, AutoReply',
-        'List-Unsubscribe': `<mailto:${FROM_EMAIL}?subject=unsubscribe>, <${SITE_URL}/track-order>`,
-        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
-      },
     });
     return true;
   } catch (err) {
@@ -215,14 +208,6 @@ interface StatusCopy {
 function statusCopy(upper: string, c: { orderNumber: string; courier: string; amount?: number; reason?: string }): StatusCopy {
   const reason = c.reason ? ` Reason: ${c.reason}.` : '';
   switch (upper) {
-    case 'PROCESSING':
-      return {
-        subject: `We are processing your Ditvi Crochet order #${c.orderNumber}`,
-        heading: 'Order processing',
-        message: 'We have received your order and our team is preparing your handmade pieces with care.',
-        tone: 'primary',
-        step: 0,
-      };
     case 'PACKED':
       return {
         subject: `Your order #${c.orderNumber} is packed`,
@@ -239,14 +224,6 @@ function statusCopy(upper: string, c: { orderNumber: string; courier: string; am
         message: `Your handmade order has been shipped with ${c.courier}. Use the tracking number below to follow it.`,
         tone: 'info',
         step: 2,
-      };
-    case 'OUT_FOR_DELIVERY':
-      return {
-        subject: `Your Ditvi Crochet order #${c.orderNumber} is out for delivery`,
-        heading: 'Out for delivery',
-        message: 'Your handmade order is with the courier and is expected to arrive today.',
-        tone: 'info',
-        step: 3,
       };
     case 'DELIVERED':
       return {
@@ -387,32 +364,56 @@ ${summaryRows([
 }
 
 /* =====================================================================
-   4. Test email (verifies SMTP and renders the email template)
+   4. Password reset code (OTP)
    ===================================================================== */
 
-export async function sendTestEmail(to: string) {
+export async function sendPasswordResetOtpEmail({
+  to,
+  name,
+  code,
+  expiresInMinutes = 15,
+}: {
+  to: string;
+  name: string;
+  code: string;
+  expiresInMinutes?: number;
+}) {
+  // Without SMTP a real customer would never get the code, so fail loudly in production.
+  if (!getTransporter()) {
+    if (process.env.NODE_ENV === 'production') {
+      console.error('Email error: SMTP is not configured, so the password reset code was not sent.');
+      return false;
+    }
+    console.log(`[Email mock] Password reset code for ${to}: ${code}`);
+    return true;
+  }
+
   const body = `
-<h2 class="h2">Email system test</h2>
-<p class="text">This is a test message from Ditvi Crochet. It confirms HTML rendering, plain-text fallback, and SMTP delivery.</p>
-${summaryRows([
-  ['Service', 'Ditvi Crochet Email'],
-  ['Test time', new Date().toLocaleString('en-IN')],
-  ['Delivery mode', 'SMTP'],
-])}
-${button(SITE_URL, 'Visit Ditvi Crochet')}`;
+<h2 class="h2">Reset your password</h2>
+<p class="text">Hello ${esc(name)}, we received a request to reset the password for your ${esc(BRAND_NAME)} account. Enter this code on the reset page:</p>
+<div class="otp-box">
+<div class="otp-code">${esc(code)}</div>
+<div class="otp-note">This code works for ${expiresInMinutes} minutes.</div>
+</div>
+<p class="note">For your safety, never share this code with anyone. ${esc(BRAND_NAME)} will never ask you for it.</p>
+<p class="text muted">If you did not ask to reset your password, you can ignore this email. Your password will stay the same.</p>`;
 
   const text = [
-    'Ditvi Crochet email system test',
+    `Hello ${name}`,
     '',
-    'This confirms HTML rendering, plain-text fallback, and SMTP delivery.',
-    `Visit: ${SITE_URL}`,
+    `We received a request to reset the password for your ${BRAND_NAME} account.`,
+    `Your code is: ${code}`,
+    `It works for ${expiresInMinutes} minutes. Never share it with anyone.`,
+    '',
+    'If you did not ask to reset your password, you can ignore this email. Your password will stay the same.',
     textFooter,
   ].join('\n');
 
   return deliver({
     to,
-    subject: `Ditvi Crochet email test - ${new Date().toISOString()}`,
-    html: layout({ preheader: 'Ditvi Crochet SMTP test email', tagline: 'Email system test', body }),
+    subject: `Your ${BRAND_NAME} password reset code`,
+    html: layout({ preheader: `Use this code to reset your password. It works for ${expiresInMinutes} minutes.`, tagline: 'Password reset', body }),
     text,
+    fromLabel: `${BRAND_NAME} Security`,
   });
 }

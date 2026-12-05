@@ -397,3 +397,35 @@ a {
         font-size: 11px !important;
     }
 }
+
+/* ---- one-time code (password reset) ---- */
+.otp-box {
+    padding: 22px 16px;
+    margin: 4px 0 22px;
+    text-align: center;
+    background: var(--secondary-light);
+    border: 2px dashed var(--secondary);
+    border-radius: 14px;
+}
+
+.otp-code {
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 34px;
+    font-weight: bold;
+    letter-spacing: 8px;
+    line-height: 1.2;
+    color: var(--primary-dark);
+}
+
+.otp-note {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+@media only screen and (max-width: 620px) {
+    .otp-code {
+        font-size: 28px !important;
+        letter-spacing: 5px !important;
+    }
+}
