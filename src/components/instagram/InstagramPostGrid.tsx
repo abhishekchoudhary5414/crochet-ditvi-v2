@@ -1,22 +1,44 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
-import { INSTAGRAM_POSTS } from './InstagramPosts';
-import InstagramPostCard from './InstagramPostCard';
 import styles from '@/app/instagram/InstagramPage.module.css';
+import InstagramPostCard from './InstagramPostCard';
 
 const POSTS_PER_LOAD = 8;
 
+interface DbInstagramPost {
+  id: string;
+  title: string;
+  url: string;
+  shortcode: string;
+  mediaType: 'post' | 'reel';
+  imageUrl: string | null;
+}
+
 export default function InstagramPostGrid() {
   const [visibleCount, setVisibleCount] = useState(POSTS_PER_LOAD);
-  const visiblePosts = INSTAGRAM_POSTS.slice(0, visibleCount);
+  const [posts, setPosts] = useState<DbInstagramPost[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch('/api/instagram-posts', { signal: controller.signal })
+      .then((res) => res.json())
+      .then((data) => setPosts(Array.isArray(data.posts) ? data.posts : []))
+      .catch(() => setPosts([]))
+      .finally(() => setLoading(false));
+    return () => controller.abort();
+  }, []);
+
+  const visiblePosts = posts.slice(0, visibleCount);
+
+  if (loading) return <p className={styles.empty}>Loading Instagram posts...</p>;
 
   if (visiblePosts.length === 0) {
     return (
       <p className={styles.empty}>
-        No Instagram posts added yet. Add your post URLs to{' '}
-        <code>src/components/instagram/InstagramPosts.tsx</code>.
+        No Instagram posts added yet. Add a post or reel from the admin dashboard.
       </p>
     );
   }
@@ -24,17 +46,20 @@ export default function InstagramPostGrid() {
   return (
     <>
       <div className={styles.grid}>
-        {visiblePosts.map((post, i) => (
-          <InstagramPostCard
-            key={post.url}
-            embedUrl={post.embedUrl}
-            url={post.url}
-            index={i}
-          />
-        ))}
+        {visiblePosts.map((post, i) => {
+          const path = post.mediaType === 'reel' ? 'reel' : 'p';
+          return (
+            <InstagramPostCard
+              key={post.id}
+              embedUrl={`https://www.instagram.com/${path}/${post.shortcode}/embed`}
+              url={post.url}
+              index={i}
+            />
+          );
+        })}
       </div>
 
-      {visibleCount < INSTAGRAM_POSTS.length && (
+      {visibleCount < posts.length && (
         <div className={styles.actions}>
           <button
             type="button"

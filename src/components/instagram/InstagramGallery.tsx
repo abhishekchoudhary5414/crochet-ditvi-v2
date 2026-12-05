@@ -1,10 +1,9 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Camera, ArrowRight } from 'lucide-react';
 import styles from './InstagramGallery.module.css';
-import { INSTAGRAM_POSTS, INSTAGRAM_URL } from './InstagramPosts';
 import InstagramPostCard from './InstagramPostCard';
 
 const VISIBLE_POSTS = 4;
@@ -74,8 +73,26 @@ const Thread = () => (
 
 /* ---------- Section ---------- */
 
+interface DbInstagramPost {
+  id: string;
+  title: string;
+  url: string;
+  shortcode: string;
+  mediaType: 'post' | 'reel';
+  imageUrl: string | null;
+}
+
 export default function InstagramGallery() {
-  const posts = INSTAGRAM_POSTS.slice(0, VISIBLE_POSTS);
+  const [posts, setPosts] = useState<DbInstagramPost[]>([]);
+
+  useEffect(() => {
+    fetch('/api/instagram-posts')
+      .then((res) => res.json())
+      .then((data) => setPosts(Array.isArray(data.posts) ? data.posts.slice(0, VISIBLE_POSTS) : []))
+      .catch(() => setPosts([]));
+  }, []);
+
+  const visiblePosts = posts.slice(0, VISIBLE_POSTS);
 
   return (
     <section className={styles.section} aria-labelledby="insta-title">
@@ -105,7 +122,7 @@ export default function InstagramGallery() {
             Instagram. Tag us to get featured.
           </p>
           <a
-            href={INSTAGRAM_URL}
+            href="https://www.instagram.com/ditvicrochet/"
             target="_blank"
             rel="noopener noreferrer"
             className={styles.followBtn}
@@ -116,11 +133,19 @@ export default function InstagramGallery() {
           </a>
         </header>
 
-        {posts.length > 0 ? (
+        {visiblePosts.length > 0 ? (
           <div className={styles.grid}>
-            {posts.map((post, i) => (
-              <InstagramPostCard key={post.url} embedUrl={post.embedUrl} url={post.url} index={i} />
-            ))}
+            {posts.map((post, i) => {
+              const path = post.mediaType === 'reel' ? 'reel' : 'p';
+              return (
+                <InstagramPostCard
+                  key={post.id}
+                  embedUrl={`https://www.instagram.com/${path}/${post.shortcode}/embed`}
+                  url={post.url}
+                  index={i}
+                />
+              );
+            })}
           </div>
         ) : (
           <p className={styles.empty}>

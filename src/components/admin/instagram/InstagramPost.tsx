@@ -14,8 +14,6 @@ import {
   EyeOff,
   Film,
   GripVertical,
-  Image as ImageIcon,
-  ImagePlus,
   Link2,
   Loader2,
   Pencil,
@@ -41,8 +39,6 @@ export interface InstagramPostItem {
   url: string;
   shortcode: string;
   mediaType: MediaType;
-  /** Optional cover photo (https). Instagram does not give us a stable image link, so you provide one. */
-  imageUrl: string | null;
   position: number;
   isPublished: boolean;
 }
@@ -73,15 +69,14 @@ function parseInstagramUrl(input: string): { shortcode: string; mediaType: Media
   return { shortcode: m[2], mediaType: m[1].toLowerCase() === 'p' ? 'post' : 'reel' };
 }
 
-const isHttps = (v: string) => /^https:\/\/\S+$/i.test(v.trim());
 const pathFor = (type: MediaType) => (type === 'reel' ? 'reel' : 'p');
 const postUrl = (p: Pick<InstagramPostItem, 'mediaType' | 'shortcode'>) => `https://www.instagram.com/${pathFor(p.mediaType)}/${p.shortcode}/`;
 const embedUrl = (p: Pick<InstagramPostItem, 'mediaType' | 'shortcode'>) => `${postUrl(p)}embed`;
-const typeIcon = (t: MediaType): LucideIcon => (t === 'reel' ? Film : ImageIcon);
+const typeIcon = (t: MediaType): LucideIcon => (t === 'reel' ? Film : Camera);
 const typeLabel = (t: MediaType) => (t === 'reel' ? 'Reel' : 'Post');
 
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(url, { ...init, headers: { 'Content-Type': 'application/json', ...init?.headers } });
+  const res = await fetch(url, { credentials: 'include', ...init, headers: { 'Content-Type': 'application/json', ...init?.headers } });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error((data as { error?: string }).error || 'Something went wrong. Please try again.');
   return data as T;
@@ -115,20 +110,6 @@ const IconBtn = memo(function IconBtn({ icon: Icon, label, onClick, disabled, da
   );
 });
 
-/** Cover photo, or a yarn-colored placeholder when there is no photo (or it fails to load). */
-const Cover = memo(function Cover({ imageUrl, mediaType, className }: { imageUrl: string | null; mediaType: MediaType; className?: string }) {
-  const [broken, setBroken] = useState(false);
-  const Icon = typeIcon(mediaType);
-  if (imageUrl && !broken) {
-    return <img className={className} src={imageUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setBroken(true)} />;
-  }
-  return (
-    <span className={styles.placeholder}>
-      <Icon size={32} aria-hidden="true" />
-    </span>
-  );
-});
-
 /* =====================================================================
    PUBLIC VIEW
    ===================================================================== */
@@ -137,7 +118,14 @@ const Tile = memo(function Tile({ post, index, featured, onOpen }: { post: Insta
   const TypeIcon = typeIcon(post.mediaType);
   return (
     <button type="button" className={`${styles.tile} ${featured ? styles.tileFeatured : ''}`} onClick={() => onOpen(index)} aria-label={`Open ${typeLabel(post.mediaType).toLowerCase()}: ${post.title}`}>
-      <Cover imageUrl={post.imageUrl} mediaType={post.mediaType} className={styles.tileImg} />
+      <iframe
+        className={styles.tileImg}
+        src={embedUrl(post)}
+        title={post.title}
+        loading="lazy"
+        scrolling="no"
+        allowFullScreen
+      />
       <span className={styles.typeBadge}>
         <TypeIcon size={16} aria-hidden="true" />
       </span>
@@ -349,7 +337,6 @@ function PublicView({ initialPosts, limit = 8 }: { initialPosts?: InstagramPostI
 interface PostFormProps {
   initialTitle?: string;
   initialUrl?: string;
-  initialImage?: string;
   ownShortcode?: string;
   takenCodes: Set<string>;
   submitLabel: string;
@@ -357,14 +344,13 @@ interface PostFormProps {
   submitIcon: LucideIcon;
   busy: boolean;
   resetOnSuccess?: boolean;
-  onSubmit: (title: string, url: string, imageUrl: string) => Promise<boolean>;
+  onSubmit: (title: string, url: string) => Promise<boolean>;
   onCancel?: () => void;
 }
 
 const PostForm = memo(function PostForm({
   initialTitle = '',
   initialUrl = '',
-  initialImage = '',
   ownShortcode,
   takenCodes,
   submitLabel,
@@ -378,7 +364,6 @@ const PostForm = memo(function PostForm({
   const uid = useId();
   const [title, setTitle] = useState(initialTitle);
   const [url, setUrl] = useState(initialUrl);
-  const [image, setImage] = useState(initialImage);
 
   const parsed = useMemo(() => parseInstagramUrl(url), [url]);
   const urlError =
@@ -387,22 +372,19 @@ const PostForm = memo(function PostForm({
       : parsed && parsed.shortcode !== ownShortcode && takenCodes.has(parsed.shortcode)
       ? 'This post is already on your page.'
       : null;
-  const imageError = image.trim() && !isHttps(image) ? 'The cover image link must start with https://' : null;
-  const canSubmit = !!title.trim() && !!parsed && !urlError && !imageError && !busy;
-  const previewImage = image.trim() && !imageError ? image.trim() : null;
+  const canSubmit = !!title.trim() && !!parsed && !urlError && !busy;
 
   const handleSubmit = useCallback(
     async (e: React.FormEvent) => {
       e.preventDefault();
       if (!canSubmit) return;
-      const ok = await onSubmit(title.trim(), url.trim(), image.trim());
+      const ok = await onSubmit(title.trim(), url.trim());
       if (ok && resetOnSuccess) {
         setTitle('');
         setUrl('');
-        setImage('');
       }
     },
-    [canSubmit, onSubmit, title, url, image, resetOnSuccess]
+    [canSubmit, onSubmit, title, url, resetOnSuccess]
   );
 
   return (
@@ -432,17 +414,6 @@ const PostForm = memo(function PostForm({
           </p>
         </div>
 
-        <div className={styles.field}>
-          <label className={styles.label} htmlFor={`${uid}-image`}>
-            Cover photo link (optional)
-          </label>
-          <div className={styles.inputWrap}>
-            <ImagePlus className={styles.inputIcon} size={18} aria-hidden="true" />
-            <input id={`${uid}-image`} type="url" inputMode="url" value={image} onChange={(e) => setImage(e.target.value)} className={styles.input} placeholder="https://crochet.ditvi.org/images/cardigan.jpg" aria-invalid={!!imageError} />
-          </div>
-          {imageError ? <p className={styles.fieldError}>{imageError}</p> : <p className={styles.hint}>Use a photo saved on your own site or storage. Links copied from Instagram stop working after a while.</p>}
-        </div>
-
         <div className={styles.formActions}>
           <button type="submit" className={styles.btnPrimary} disabled={!canSubmit}>
             {busy ? <Loader2 size={18} className={styles.spin} aria-hidden="true" /> : <SubmitIcon size={18} aria-hidden="true" />}
@@ -459,10 +430,14 @@ const PostForm = memo(function PostForm({
 
       <div className={styles.previewBox} aria-live="polite">
         {parsed ? (
-          <>
-            <Cover key={previewImage ?? 'none'} imageUrl={previewImage} mediaType={parsed.mediaType} className={styles.previewImg} />
-            <span className={styles.previewTag}>{typeLabel(parsed.mediaType)}</span>
-          </>
+          <iframe
+            className={styles.previewEmbed}
+            src={`${postUrl({ mediaType: parsed.mediaType, shortcode: parsed.shortcode })}embed`}
+            title="Instagram preview"
+            loading="lazy"
+            scrolling="no"
+            allowFullScreen
+          />
         ) : (
           <div className={styles.previewEmpty}>
             <Camera size={28} aria-hidden="true" />
@@ -491,7 +466,7 @@ interface AdminRowProps {
   onAskDelete: (id: string | null) => void;
   onDelete: (id: string) => void;
   onToggle: (id: string) => void;
-  onSave: (id: string, title: string, url: string, imageUrl: string) => Promise<boolean>;
+  onSave: (id: string, title: string, url: string) => Promise<boolean>;
   onDragStart: (e: React.DragEvent, id: string) => void;
   onDragEnter: (id: string) => void;
   onDrop: (e: React.DragEvent, id: string) => void;
@@ -504,7 +479,7 @@ const AdminRow = memo(function AdminRow(p: AdminRowProps) {
   const { post, index, total, isFeatured, editing, confirming, busy, locked, onEdit, onAskDelete, onSave } = p;
   const TypeIcon = typeIcon(post.mediaType);
 
-  const save = useCallback((t: string, u: string, i: string) => onSave(post.id, t, u, i), [onSave, post.id]);
+  const save = useCallback((t: string, u: string) => onSave(post.id, t, u), [onSave, post.id]);
   const cancelEdit = useCallback(() => onEdit(null), [onEdit]);
 
   const rowClass = [styles.row, p.dragging ? styles.rowDragging : '', p.dragOver ? styles.rowOver : '', !post.isPublished ? styles.rowHidden : ''].join(' ');
@@ -523,7 +498,6 @@ const AdminRow = memo(function AdminRow(p: AdminRowProps) {
         <PostForm
           initialTitle={post.title}
           initialUrl={post.url}
-          initialImage={post.imageUrl ?? ''}
           ownShortcode={post.shortcode}
           takenCodes={p.takenCodes}
           submitLabel="Save changes"
@@ -541,7 +515,14 @@ const AdminRow = memo(function AdminRow(p: AdminRowProps) {
             </span>
             <span className={styles.rank}>{index + 1}</span>
             <div className={styles.rowThumb}>
-              <Cover imageUrl={post.imageUrl} mediaType={post.mediaType} className={styles.rowThumbImg} />
+              <iframe
+                className={styles.rowThumbEmbed}
+                src={embedUrl(post)}
+                title={post.title}
+                loading="lazy"
+                scrolling="no"
+                allowFullScreen
+              />
             </div>
             <div className={styles.rowInfo}>
               <h4 className={styles.rowTitle}>{post.title}</h4>
@@ -633,11 +614,11 @@ function AdminView({ onActivity }: { onActivity?: InstagramPostProps['onActivity
   }, [fail]);
 
   const handleAdd = useCallback(
-    async (title: string, url: string, imageUrl: string) => {
+    async (title: string, url: string) => {
       setAdding(true);
       setNotice(null);
       try {
-        const { post } = await api<{ post: InstagramPostItem }>(ADMIN_ENDPOINT, { method: 'POST', body: JSON.stringify({ title, url, imageUrl: imageUrl || null }) });
+        const { post } = await api<{ post: InstagramPostItem }>(ADMIN_ENDPOINT, { method: 'POST', body: JSON.stringify({ title, url }) });
         setPosts((prev) => [...prev, post]);
         ok('Post added to your page.');
         onActivity?.('Instagram post added', `Added "${title}".`, 'system');
@@ -653,11 +634,11 @@ function AdminView({ onActivity }: { onActivity?: InstagramPostProps['onActivity
   );
 
   const handleSave = useCallback(
-    async (id: string, title: string, url: string, imageUrl: string) => {
+    async (id: string, title: string, url: string) => {
       setBusyId(id);
       setNotice(null);
       try {
-        const { post } = await api<{ post: InstagramPostItem }>(`${ADMIN_ENDPOINT}/${id}`, { method: 'PUT', body: JSON.stringify({ title, url, imageUrl: imageUrl || null }) });
+        const { post } = await api<{ post: InstagramPostItem }>(`${ADMIN_ENDPOINT}/${id}`, { method: 'PUT', body: JSON.stringify({ title, url }) });
         setPosts((prev) => prev.map((p) => (p.id === id ? post : p)));
         setEditingId(null);
         ok('Post updated.');
@@ -682,7 +663,7 @@ function AdminView({ onActivity }: { onActivity?: InstagramPostProps['onActivity
       try {
         const { post } = await api<{ post: InstagramPostItem }>(`${ADMIN_ENDPOINT}/${id}`, {
           method: 'PUT',
-          body: JSON.stringify({ title: current.title, url: current.url, imageUrl: current.imageUrl, isPublished: !current.isPublished }),
+          body: JSON.stringify({ title: current.title, url: current.url, isPublished: !current.isPublished }),
         });
         setPosts((prev) => prev.map((p) => (p.id === id ? post : p)));
         ok(post.isPublished ? 'Post is now visible on your page.' : 'Post is now hidden from your page.');
