@@ -1,349 +1,573 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
-generator client {
-  provider = "prisma-client-js"
-}
+model addresses {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id       String    @db.Uuid
+  full_name     String    @db.VarChar(150)
+  phone         String    @db.VarChar(15)
+  address_line1 String
+  address_line2 String?
+  landmark      String?
+  city          String    @db.VarChar(100)
+  state         String    @db.VarChar(100)
+  pincode       String    @db.VarChar(6)
+  country       String?   @default("India") @db.VarChar(100)
+  address_type  String?   @default("HOME") @db.VarChar(20)
+  is_default    Boolean?  @default(false)
+  created_at    DateTime? @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime? @default(now()) @db.Timestamptz(6)
+  user          User      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-model User {
-  id                String       @id @default(uuid())
-  name              String
-  email             String       @unique
-  passwordHash      String
-  phone             String?
-  role              String       @default("CUSTOMER") // "CUSTOMER" | "ADMIN"
-  passwordChangedAt DateTime?    @map("password_changed_at")
-  createdAt         DateTime     @default(now())
-  updatedAt         DateTime     @updatedAt
-  orders            Order[]
-  cart              Cart?
-  wishlist          Wishlist?
-  reviews           Review[]
-  addresses         Address[]
-  userOtps          UserOtp[]
-  authSessions      AuthSession[]
-}
-
-model UserOtp {
-  id          String    @id @default(uuid())
-  userId      String?   @map("user_id")
-  user        User?     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  email       String
-  otpCode     String    @map("otp_code")
-  purpose     String    @default("PASSWORD_RESET")
-  isUsed      Boolean   @default(false) @map("is_used")
-  attempts    Int       @default(0)
-  maxAttempts Int       @default(5) @map("max_attempts")
-  expiresAt   DateTime  @map("expires_at")
-  usedAt      DateTime? @map("used_at")
-  createdAt   DateTime  @default(now()) @map("created_at")
-
-  @@index([email, purpose, isUsed])
-  @@map("user_otps")
+  @@index([user_id], map: "idx_addresses_user")
 }
 
 model AuthSession {
-  id        String    @id @default(uuid())
-  userId    String    @map("user_id")
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId    String    @map("user_id") @db.Uuid
   tokenHash String    @unique @map("token_hash")
-  expiresAt DateTime  @map("expires_at")
-  revokedAt DateTime? @map("revoked_at")
-  createdAt DateTime  @default(now()) @map("created_at")
+  ipAddress String?   @map("ip_address") @db.VarChar(45)
+  userAgent String?   @map("user_agent")
+  expiresAt DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime? @default(now()) @map("created_at") @db.Timestamptz(6)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
+  @@index([tokenHash], map: "idx_sessions_token")
+  @@index([userId], map: "idx_sessions_user")
   @@map("auth_sessions")
 }
 
-model Address {
-  id           String   @id @default(uuid())
-  userId       String
-  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  fullName     String
-  phone        String
-  flatBuilding String   @default("")
-  streetArea   String   @default("")
-  landmark     String?
-  city         String
-  state        String
-  pinCode      String
-  isDefault    Boolean  @default(false)
-  createdAt    DateTime @default(now())
+model blogs {
+  id                     String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title                  String          @db.VarChar(255)
+  slug                   String          @unique @db.VarChar(280)
+  excerpt                String?
+  content                String?
+  featured_image_url     String?
+  featured_image_file_id String?
+  author                 String?         @default("Ditvi Crochet") @db.VarChar(150)
+  author_id              String?         @db.Uuid
+  seo_title              String?         @db.VarChar(255)
+  seo_description        String?
+  canonical_url          String?
+  og_title               String?         @db.VarChar(255)
+  og_description         String?
+  og_image_url           String?
+  status                 product_status? @default(ACTIVE)
+  published_at           DateTime?       @default(now()) @db.Timestamptz(6)
+  created_at             DateTime?       @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime?       @default(now()) @db.Timestamptz(6)
+  user                   User?           @relation(fields: [author_id], references: [id], onUpdate: NoAction)
+
+  @@index([status], map: "idx_blogs_status")
 }
 
-model Category {
-  id          String    @id @default(uuid())
-  name        String    @unique
-  slug        String    @unique
-  description String?
-  imageUrl    String?
-  driveFileId String?
-  products    Product[]
-  createdAt   DateTime  @default(now())
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model cart_items {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  cart_id       String    @db.Uuid
+  product_id    String    @db.Uuid
+  quantity      Int
+  gift_wrap     Boolean   @default(false)
+  personal_note String?
+  created_at    DateTime? @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime? @default(now()) @db.Timestamptz(6)
+  carts         carts     @relation(fields: [cart_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  products      products  @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([cart_id], map: "idx_cart_items_cart")
 }
 
-model Product {
-  id               String           @id @default(uuid())
-  name             String
-  slug             String           @unique
-  shortDescription String
-  description      String
-  price            Float
-  compareAtPrice   Float?
-  rootPrice        Float?
-  auraPrice        Float?
-  divinePrice      Float?
-  energyRitualPrice Float?          @default(150.0)
-  energyRitualDesc String?          @default("Your bracelet will be purified and energized through sacred rituals to enhance protection, confidence, and success energy.")
-  structuredContent Json?
-  sku              String           @unique
-  barcode          String?
-  mpn              String?
-  stockQuantity    Int              @default(20)
-  inStock          Boolean          @default(true)
-  isFeatured       Boolean          @default(false)
-  isBestSeller     Boolean          @default(false)
-  isNewArrival     Boolean          @default(false)
-  isPersonalized   Boolean          @default(false)
-
-  // Astrology & Spiritual Attributes (REHAS Sacred Merchandise)
-  beadSize         String?          @default("8mm")
-  primaryCrystal   String?          
-  associatedChakra String?          
-  rulingPlanet     String?          
-  zodiacSigns      String?          
-  mulankNumber     String?          
-  energizedBy      String?          @default("Blessed & Energized by Vedic Rituals")
-
-  categoryId       String
-  category         Category         @relation(fields: [categoryId], references: [id])
-  primaryImage     String
-  images           ProductImage[]
-  variants         ProductVariant[]
-  reviews          Review[]
-  orderItems       OrderItem[]
-  cartItems        CartItem[]
-  wishlistItems    WishlistItem[]
-
-  // Advanced Product SEO
-  seoTitle         String?
-  seoDescription   String?
-  seoKeywords      String?
-  canonicalUrl     String?
-  ogTitle          String?
-  ogDescription    String?
-  ogImage          String?
-  twitterTitle     String?
-  twitterDescription String?
-  twitterImage     String?
-  indexable        Boolean          @default(true)
-
-  rating           Float            @default(4.9)
-  reviewCount      Int              @default(0)
-
-  createdAt        DateTime         @default(now())
-  updatedAt        DateTime         @updatedAt
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model carts {
+  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id          String?      @unique @db.Uuid
+  guest_token_hash String?      @unique
+  created_at       DateTime?    @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime?    @default(now()) @db.Timestamptz(6)
+  cart_items       cart_items[]
+  user             User?        @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 }
 
-model ProductImage {
-  id          String   @id @default(uuid())
-  productId   String
-  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  url         String
-  driveFileId String?
-  altText     String?
-  isPrimary   Boolean  @default(false)
-  createdAt   DateTime @default(now())
+model categories {
+  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name             String       @db.VarChar(150)
+  slug             String       @unique @db.VarChar(180)
+  description      String?
+  image_file_id    String?
+  image_url        String?
+  parent_id        String?      @db.Uuid
+  seo_title        String?      @db.VarChar(255)
+  seo_description  String?
+  canonical_url    String?
+  is_active        Boolean?     @default(true)
+  sort_order       Int?         @default(0)
+  created_at       DateTime?    @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime?    @default(now()) @db.Timestamptz(6)
+  categories       categories?  @relation("categoriesTocategories", fields: [parent_id], references: [id], onUpdate: NoAction)
+  other_categories categories[] @relation("categoriesTocategories")
+  products         products[]
+
+  @@index([is_active], map: "idx_categories_active")
+  @@index([parent_id], map: "idx_categories_parent")
 }
 
-model ProductVariant {
-  id          String   @id @default(uuid())
-  productId   String
-  product     Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  wristSize   String   
-  beadSize    String?  
-  priceAdjust Float    @default(0)
-  stock       Int      @default(15)
-  sku         String?
+model contact_messages {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String    @db.VarChar(150)
+  email      String    @db.VarChar(255)
+  phone      String?   @db.VarChar(15)
+  subject    String?   @db.VarChar(255)
+  message    String
+  is_read    Boolean?  @default(false)
+  replied_at DateTime? @db.Timestamptz(6)
+  created_at DateTime? @default(now()) @db.Timestamptz(6)
 }
 
-model Cart {
-  id        String     @id @default(uuid())
-  userId    String?    @unique
-  user      User?      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  sessionId String?    @unique
-  items     CartItem[]
-  updatedAt DateTime   @updatedAt
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model coupons {
+  id                   String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  code                 String        @unique @db.VarChar(50)
+  description          String?
+  discount_type        discount_type
+  discount_value       Decimal       @db.Decimal(12, 2)
+  minimum_order_amount Decimal?      @default(0) @db.Decimal(12, 2)
+  maximum_discount     Decimal?      @db.Decimal(12, 2)
+  usage_limit          Int?
+  used_count           Int?          @default(0)
+  starts_at            DateTime?     @db.Timestamptz(6)
+  expires_at           DateTime?     @db.Timestamptz(6)
+  is_active            Boolean?      @default(true)
+  created_at           DateTime?     @default(now()) @db.Timestamptz(6)
+  orders               orders[]
 }
 
-model CartItem {
-  id        String   @id @default(uuid())
-  cartId    String
-  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
-  productId String
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  quantity  Int      @default(1)
-  wristSize String?
-  energized Boolean  @default(true)
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model instagram_posts {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title        String   @db.VarChar(150)
+  post_url     String
+  shortcode    String   @unique @db.VarChar(40)
+  media_type   String   @default("post") @db.VarChar(10)
+  image_url    String?
+  position     Int      @unique
+  is_published Boolean  @default(true)
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime @default(now()) @db.Timestamptz(6)
 }
 
-model Wishlist {
-  id        String         @id @default(uuid())
-  userId    String         @unique
-  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
-  items     WishlistItem[]
+model inventory_movements {
+  id            String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  product_id    String?             @db.Uuid
+  movement_type stock_movement_type
+  quantity      Int
+  reference_id  String?             @db.Uuid
+  note          String?
+  created_at    DateTime?           @default(now()) @db.Timestamptz(6)
+  products      products?           @relation(fields: [product_id], references: [id], onUpdate: NoAction)
+
+  @@index([product_id], map: "idx_inventory_product")
 }
 
-model WishlistItem {
-  id         String   @id @default(uuid())
-  wishlistId String
-  wishlist   Wishlist @relation(fields: [wishlistId], references: [id], onDelete: Cascade)
-  productId  String
-  product    Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  createdAt  DateTime @default(now())
-
-  @@unique([wishlistId, productId])
+model newsletter_subscribers {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email           String    @unique @db.VarChar(255)
+  is_subscribed   Boolean?  @default(true)
+  subscribed_at   DateTime? @default(now()) @db.Timestamptz(6)
+  unsubscribed_at DateTime? @db.Timestamptz(6)
 }
 
-model Order {
-  id                 String      @id @default(uuid())
-  orderNumber        String      @unique
-  userId             String?
-  user               User?       @relation(fields: [userId], references: [id])
-  customerName       String
-  customerEmail      String
-  customerPhone      String
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model order_items {
+  id              String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_id        String    @db.Uuid
+  product_id      String?   @db.Uuid
+  product_name    String    @db.VarChar(255)
+  product_sku     String?   @db.VarChar(100)
+  image_url       String?
+  colors          String[]  @default([])
+  quantity        Int
+  unit_price      Decimal   @db.Decimal(12, 2)
+  gift_wrap       Boolean   @default(false)
+  gift_wrap_price Decimal   @default(0) @db.Decimal(12, 2)
+  personal_note   String?
+  discount_amount Decimal?  @default(0) @db.Decimal(12, 2)
+  tax_amount      Decimal?  @default(0) @db.Decimal(12, 2)
+  total_price     Decimal   @db.Decimal(12, 2)
+  created_at      DateTime? @default(now()) @db.Timestamptz(6)
+  orders          orders    @relation(fields: [order_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  products        products? @relation(fields: [product_id], references: [id], onUpdate: NoAction)
+  reviews         reviews[]
 
-  // Indian Address Details
-  flatBuilding       String
-  streetArea         String
-  landmark           String?
-  city               String
-  state              String
-  pinCode            String
-
-  subtotal           Float
-  discountAmount     Float       @default(0)
-  couponCode         String?
-  shippingFee        Float       @default(0)
-  taxAmount          Float       @default(0)
-  totalAmount        Float
-
-  paymentMethod      String      // "RAZORPAY" | "COD"
-  paymentStatus      String      @default("PENDING") // PENDING, PAID, FAILED, REFUNDED
-  razorpayOrderId    String?
-  razorpayPaymentId  String?
-  razorpaySignature  String?
-
-  shippingStatus     String      @default("PROCESSING") // PROCESSING, SHIPPED, DELIVERED, REFUNDED
-  trackingNumber     String?
-  trackingCourier    String?     @default("Shiprocket Express")
-
-  items              OrderItem[]
-  payments           Payment[]
-  createdAt          DateTime    @default(now())
-  updatedAt          DateTime    @updatedAt
+  @@index([order_id], map: "idx_order_items_order")
 }
 
-model OrderItem {
-  id        String   @id @default(uuid())
-  orderId   String
-  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  productId String
-  product   Product  @relation(fields: [productId], references: [id])
-  quantity  Int
-  price     Float
-  wristSize String?
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model orders {
+  id                  String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_number        String          @unique @db.VarChar(50)
+  user_id             String?         @db.Uuid
+  coupon_id           String?         @db.Uuid
+  customer_name       String          @db.VarChar(150)
+  customer_email      String          @db.VarChar(255)
+  customer_phone      String          @db.VarChar(15)
+  shipping_address    Json
+  billing_address     Json?
+  subtotal            Decimal         @db.Decimal(12, 2)
+  discount_amount     Decimal?        @default(0) @db.Decimal(12, 2)
+  coupon_code         String?         @db.VarChar(50)
+  shipping_amount     Decimal?        @default(0) @db.Decimal(12, 2)
+  tax_amount          Decimal?        @default(0) @db.Decimal(12, 2)
+  total_amount        Decimal         @db.Decimal(12, 2)
+  currency            String          @default("INR") @db.VarChar(3)
+  payment_method      payment_method
+  payment_status      payment_status? @default(PENDING)
+  status              order_status?   @default(PENDING)
+  razorpay_order_id   String?         @db.VarChar(150)
+  razorpay_payment_id String?         @db.VarChar(150)
+  razorpay_signature  String?         @db.VarChar(255)
+  customer_note       String?
+  shipping_provider   String?         @default("Shiprocket Express") @db.VarChar(100)
+  shipping_order_id   String?
+  tracking_number     String?         @db.VarChar(150)
+  tracking_url        String?
+  shipped_at          DateTime?       @db.Timestamptz(6)
+  delivered_at        DateTime?       @db.Timestamptz(6)
+  cancelled_at        DateTime?       @db.Timestamptz(6)
+  created_at          DateTime?       @default(now()) @db.Timestamptz(6)
+  updated_at          DateTime?       @default(now()) @db.Timestamptz(6)
+  order_items         order_items[]
+  coupons             coupons?        @relation(fields: [coupon_id], references: [id], onUpdate: NoAction)
+  user                User?           @relation(fields: [user_id], references: [id], onUpdate: NoAction)
+  payments            payments[]
+  refunds             refunds[]
+
+  @@index([created_at(sort: Desc)], map: "idx_orders_created")
+  @@index([payment_status], map: "idx_orders_payment")
+  @@index([status], map: "idx_orders_status")
+  @@index([user_id], map: "idx_orders_user")
 }
 
-model Payment {
-  id          String   @id @default(uuid())
-  orderId     String
-  order       Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  provider    String   @default("RAZORPAY")
-  paymentId   String
-  amount      Float
-  currency    String   @default("INR")
-  status      String
-  rawResponse String?
-  createdAt   DateTime @default(now())
+model payment_webhook_events {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  provider_event_id String    @unique @db.VarChar(255)
+  event_type        String    @db.VarChar(150)
+  payload           Json
+  processed         Boolean?  @default(false)
+  processed_at      DateTime? @db.Timestamptz(6)
+  error_message     String?
+  created_at        DateTime? @default(now()) @db.Timestamptz(6)
 }
 
-model Coupon {
-  id            String    @id @default(uuid())
-  code          String    @unique
-  discountPct   Float     @default(10) // 10%
-  minOrderValue Float     @default(499)
-  maxDiscount   Float?
-  isActive      Boolean   @default(true)
-  expiresAt     DateTime?
+model payments {
+  id                     String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  order_id               String          @db.Uuid
+  provider               String          @default("RAZORPAY") @db.VarChar(50)
+  razorpay_order_id      String?         @db.VarChar(150)
+  razorpay_payment_id    String?         @unique @db.VarChar(150)
+  amount                 Decimal         @db.Decimal(12, 2)
+  currency               String?         @default("INR") @db.VarChar(3)
+  status                 payment_status? @default(PENDING)
+  payment_method_details Json?           @default("{}")
+  signature_verified     Boolean?        @default(false)
+  created_at             DateTime?       @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime?       @default(now()) @db.Timestamptz(6)
+  orders                 orders          @relation(fields: [order_id], references: [id], onUpdate: NoAction)
+  refunds                refunds[]
+
+  @@index([order_id], map: "idx_payments_order")
 }
 
-model Review {
-  id        String   @id @default(uuid())
-  productId String
-  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
-  userId    String?
-  user      User?    @relation(fields: [userId], references: [id])
-  author    String
-  rating    Int      @default(5)
-  comment   String
-  verified  Boolean  @default(true)
-  createdAt DateTime @default(now())
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model pinterest_posts {
+  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title        String   @db.VarChar(150)
+  post_url     String   @unique
+  position     Int      @unique
+  is_published Boolean  @default(true)
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime @default(now()) @db.Timestamptz(6)
 }
 
-model Blog {
-  id          String   @id @default(uuid())
-  title       String
-  slug        String   @unique
-  summary     String
-  content     String
-  imageUrl    String
-  author      String   @default("Astro Acharya - REHAS")
-  tags        String?
-  published   Boolean  @default(true)
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model product_media {
+  id                     String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  product_id             String     @db.Uuid
+  media_type             media_type @default(IMAGE)
+  url                    String
+  name                   String?    @db.VarChar(255)
+  alt_text               String?    @db.VarChar(255)
+  google_drive_file_id   String?
+  google_drive_folder_id String?
+  position               Int        @default(1)
+  created_at             DateTime?  @default(now()) @db.Timestamptz(6)
+  products               products   @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([product_id, position], map: "product_media_product_position_key")
+  @@index([product_id, media_type], map: "idx_product_media_product")
 }
 
-model NewsletterSubscriber {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  createdAt DateTime @default(now())
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model products {
+  id                    String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  category_id           String?               @db.Uuid
+  name                  String                @db.VarChar(255)
+  slug                  String                @unique @db.VarChar(280)
+  sku                   String                @unique @db.VarChar(100)
+  barcode               String?               @db.VarChar(100)
+  mpn                   String?               @db.VarChar(100)
+  short_description     String?
+  description           String?
+  brand                 String?               @default("Ditvi Crochet") @db.VarChar(150)
+  colors                String[]              @default([])
+  yarn_type             String?               @db.VarChar(100)
+  material              String?               @db.VarChar(100)
+  making_time           String?               @db.VarChar(50)
+  price                 Decimal               @db.Decimal(12, 2)
+  compare_at_price      Decimal?              @db.Decimal(12, 2)
+  cost_price            Decimal?              @db.Decimal(12, 2)
+  gift_wrap_price       Decimal               @default(0) @db.Decimal(12, 2)
+  gift_wrap_description String?               @default("Beautifully packed in an eco-friendly gift box with a handwritten note.")
+  gst_rate              Decimal?              @default(18.0) @db.Decimal(5, 2)
+  hsn_code              String?               @db.VarChar(20)
+  stock_quantity        Int                   @default(0)
+  low_stock_threshold   Int?                  @default(5)
+  status                product_status?       @default(ACTIVE)
+  is_featured           Boolean?              @default(false)
+  is_best_seller        Boolean?              @default(false)
+  is_new_arrival        Boolean?              @default(false)
+  is_personalized       Boolean?              @default(false)
+  weight_grams          Decimal?              @default(100.0) @db.Decimal(10, 2)
+  dimensions            Json?                 @default("{\"unit\": \"cm\"}")
+  primary_image_url     String?
+  structured_content    Json?
+  seo_title             String?               @db.VarChar(255)
+  seo_description       String?
+  seo_keywords          String[]
+  canonical_url         String?
+  indexable             Boolean?              @default(true)
+  og_title              String?               @db.VarChar(255)
+  og_description        String?
+  og_image_file_id      String?
+  og_image_url          String?
+  twitter_title         String?               @db.VarChar(255)
+  twitter_description   String?
+  twitter_image_url     String?
+  rating                Decimal               @default(0) @db.Decimal(3, 2)
+  review_count          Int                   @default(0)
+  published_at          DateTime?             @default(now()) @db.Timestamptz(6)
+  created_at            DateTime?             @default(now()) @db.Timestamptz(6)
+  updated_at            DateTime?             @default(now()) @db.Timestamptz(6)
+  cart_items            cart_items[]
+  inventory_movements   inventory_movements[]
+  order_items           order_items[]
+  product_media         product_media[]
+  categories            categories?           @relation(fields: [category_id], references: [id], onUpdate: NoAction)
+  reviews               reviews[]
+  wishlists             wishlists[]
+
+  @@index([category_id], map: "idx_products_category")
+  @@index([created_at(sort: Desc)], map: "idx_products_created")
+  @@index([is_featured], map: "idx_products_featured")
+  @@index([price], map: "idx_products_price")
+  @@index([status], map: "idx_products_status")
 }
 
-model ShippingConfig {
-  id                    Int     @id @default(1)
-  freeShippingThreshold Float   @default(999.0)
-  flatRate              Float   @default(79.0)
-  codEnabled            Boolean @default(true)
-  codFee                Float   @default(49.0)
-  gstPercentage         Float   @default(18.0)
-  serviceablePinCodes   String?
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model refunds {
+  id                 String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  payment_id         String?        @db.Uuid
+  order_id           String         @db.Uuid
+  razorpay_refund_id String?        @unique @db.VarChar(150)
+  amount             Decimal        @db.Decimal(12, 2)
+  status             refund_status? @default(PENDING)
+  reason             String?
+  created_at         DateTime?      @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime?      @default(now()) @db.Timestamptz(6)
+  orders             orders         @relation(fields: [order_id], references: [id], onUpdate: NoAction)
+  payments           payments?      @relation(fields: [payment_id], references: [id], onDelete: Restrict, onUpdate: NoAction)
 }
 
-model ContactSubmission {
-  id        String   @id @default(uuid())
-  name      String
-  email     String
-  phone     String?
-  subject   String?
-  message   String
-  status    String   @default("UNREAD") // "UNREAD" | "READ" | "REPLIED"
-  createdAt DateTime @default(now())
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model reviews {
+  id                   String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  product_id           String       @db.Uuid
+  user_id              String?      @db.Uuid
+  order_item_id        String?      @db.Uuid
+  author               String       @db.VarChar(150)
+  rating               Int
+  title                String?      @db.VarChar(255)
+  comment              String
+  is_verified_purchase Boolean?     @default(false)
+  is_approved          Boolean?     @default(true)
+  created_at           DateTime?    @default(now()) @db.Timestamptz(6)
+  order_items          order_items? @relation(fields: [order_item_id], references: [id], onUpdate: NoAction)
+  products             products     @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user                 User?        @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
-  @@index([createdAt])
-  @@map("contact_submissions")
+  @@index([product_id], map: "idx_reviews_product")
 }
 
-model WhatsAppClick {
-  id        String   @id @default(uuid())
-  source    String   @default("floating_button") // "floating_button" | "footer" | "product_page" etc.
-  referrer  String?
-  pageUrl   String?
-  createdAt DateTime @default(now())
+model shipping_pincodes {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  pincode            String    @unique @db.VarChar(6)
+  city               String?   @db.VarChar(100)
+  state              String?   @db.VarChar(100)
+  is_serviceable     Boolean?  @default(true)
+  cod_available      Boolean?  @default(true)
+  estimated_min_days Int?      @default(2)
+  estimated_max_days Int?      @default(5)
+  created_at         DateTime? @default(now()) @db.Timestamptz(6)
+}
 
-  @@index([createdAt])
-  @@map("whatsapp_clicks")
+model store_settings {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  setting_key   String    @unique @db.VarChar(150)
+  setting_value Json
+  updated_at    DateTime? @default(now()) @db.Timestamptz(6)
+}
+
+model UserOtp {
+  id          String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  userId      String?     @map("user_id") @db.Uuid
+  email       String      @db.VarChar(255)
+  otpCode     String      @map("otp_code")
+  purpose     otp_purpose @default(PASSWORD_RESET)
+  isUsed      Boolean     @default(false) @map("is_used")
+  attempts    Int         @default(0)
+  maxAttempts Int         @default(5) @map("max_attempts")
+  expiresAt   DateTime    @map("expires_at") @db.Timestamptz(6)
+  usedAt      DateTime?   @map("used_at") @db.Timestamptz(6)
+  createdAt   DateTime?   @default(now()) @map("created_at") @db.Timestamptz(6)
+  user        User?       @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([email, purpose, isUsed], map: "idx_user_otps_lookup")
+  @@index([userId], map: "idx_user_otps_user")
+  @@map("user_otps")
+}
+
+model User {
+  id                String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name              String        @db.VarChar(150)
+  email             String        @unique @db.VarChar(255)
+  phone             String?       @unique @db.VarChar(15)
+  passwordHash      String        @map("password_hash")
+  role              user_role     @default(CUSTOMER)
+  isActive          Boolean       @default(true) @map("is_active")
+  emailVerifiedAt   DateTime?     @map("email_verified_at") @db.Timestamptz(6)
+  passwordChangedAt DateTime?     @map("password_changed_at") @db.Timestamptz(6)
+  createdAt         DateTime?     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime?     @default(now()) @map("updated_at") @db.Timestamptz(6)
+  addresses         addresses[]
+  authSessions      AuthSession[]
+  blogs             blogs[]
+  carts             carts?
+  orders            orders[]
+  reviews           reviews[]
+  userOtps          UserOtp[]
+  wishlists         wishlists[]
+
+  @@index([email], map: "idx_users_email")
+  @@index([role], map: "idx_users_role")
+  @@map("users")
+}
+
+model wishlists {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id    String    @db.Uuid
+  product_id String    @db.Uuid
+  created_at DateTime? @default(now()) @db.Timestamptz(6)
+  products   products  @relation(fields: [product_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  user       User      @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([user_id, product_id])
+  @@index([user_id], map: "idx_wishlist_user")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+/// This model has constraints using non-default deferring rules and requires additional setup for migrations. Visit https://pris.ly/d/constraint-deferring for more info.
+model youtube_posts {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title            String   @db.VarChar(120)
+  youtube_url      String
+  youtube_video_id String   @unique(map: "youtube_posts_video_id_key") @db.VarChar(11)
+  position         Int      @unique
+  is_published     Boolean  @default(true)
+  created_at       DateTime @default(now()) @db.Timestamptz(6)
+  updated_at       DateTime @default(now()) @db.Timestamptz(6)
+}
+
+enum discount_type {
+  PERCENTAGE
+  FIXED
+}
+
+enum media_type {
+  IMAGE
+  VIDEO
+}
+
+enum order_status {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  RETURNED
+}
+
+enum otp_purpose {
+  PASSWORD_RESET
+  EMAIL_VERIFICATION
+  LOGIN_OTP
+}
+
+enum payment_method {
+  RAZORPAY
+  COD
+}
+
+enum payment_status {
+  PENDING
+  AUTHORIZED
+  PAID
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+
+enum product_status {
+  DRAFT
+  ACTIVE
+  ARCHIVED
+}
+
+enum refund_status {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+enum stock_movement_type {
+  PURCHASE
+  SALE
+  RETURN
+  ADJUSTMENT
+  CANCELLATION
+}
+
+enum user_role {
+  CUSTOMER
+  ADMIN
 }

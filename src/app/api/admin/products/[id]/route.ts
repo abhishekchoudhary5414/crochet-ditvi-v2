@@ -10,7 +10,7 @@ export async function GET(
     const { id } = await params;
     const product = await prisma.product.findUnique({
       where: { id },
-      include: { category: true, images: true },
+      include: { category: true, images: true, media: { orderBy: { position: 'asc' } } },
     });
 
     if (!product) {
@@ -76,6 +76,29 @@ export async function PUT(
       stockQuantity: parsedStock,
       inStock: parsedStock > 0,
       primaryImage: body.primaryImage ?? existing.primaryImage,
+      colors: body.colors !== undefined
+        ? (Array.isArray(body.colors) ? body.colors.filter((color: unknown) => typeof color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(color)) : [])
+        : existing.colors,
+      yarnType: body.yarnType !== undefined ? body.yarnType : existing.yarnType,
+      makingTime: body.makingTime !== undefined ? body.makingTime : existing.makingTime,
+      material: body.material !== undefined ? body.material : existing.material,
+      giftWrapPrice: body.giftWrapPrice !== undefined ? Number(body.giftWrapPrice) : existing.giftWrapPrice,
+      giftWrapDesc: body.giftWrapDesc ?? existing.giftWrapDesc,
+      isFeatured: body.isFeatured !== undefined ? Boolean(body.isFeatured) : existing.isFeatured,
+      isBestSeller: body.isBestSeller !== undefined ? Boolean(body.isBestSeller) : existing.isBestSeller,
+      isNewArrival: body.isNewArrival !== undefined ? Boolean(body.isNewArrival) : existing.isNewArrival,
+      isPersonalized: body.isPersonalized !== undefined ? Boolean(body.isPersonalized) : existing.isPersonalized,
+      seoTitle: body.seoTitle !== undefined ? body.seoTitle : existing.seoTitle,
+      seoDescription: body.seoDescription !== undefined ? body.seoDescription : existing.seoDescription,
+      seoKeywords: body.seoKeywords !== undefined ? body.seoKeywords : existing.seoKeywords,
+      canonicalUrl: body.canonicalUrl !== undefined ? body.canonicalUrl : existing.canonicalUrl,
+      ogTitle: body.ogTitle !== undefined ? body.ogTitle : existing.ogTitle,
+      ogDescription: body.ogDescription !== undefined ? body.ogDescription : existing.ogDescription,
+      ogImage: body.ogImage !== undefined ? body.ogImage : existing.ogImage,
+      twitterTitle: body.twitterTitle !== undefined ? body.twitterTitle : existing.twitterTitle,
+      twitterDescription: body.twitterDescription !== undefined ? body.twitterDescription : existing.twitterDescription,
+      twitterImage: body.twitterImage !== undefined ? body.twitterImage : existing.twitterImage,
+      indexable: body.indexable !== undefined ? Boolean(body.indexable) : existing.indexable,
     };
 
     const nextRoot = body.rootPrice !== undefined ? Number(body.rootPrice) : existing.rootPrice;
@@ -100,7 +123,7 @@ export async function PUT(
           energyRitualDesc: nextRitualDesc,
           structuredContent: nextStructured,
         },
-        include: { category: true, images: true },
+        include: { category: true, images: true, media: { orderBy: { position: 'asc' } } },
       });
     } catch (updateErr: any) {
       if (String(updateErr?.message || '').includes('Unknown argument')) {
@@ -131,6 +154,29 @@ export async function PUT(
       } else {
         throw updateErr;
       }
+    }
+
+    if (Array.isArray(body.media)) {
+      await prisma.$transaction(async (tx) => {
+        await tx.productMedia.deleteMany({ where: { productId: id } });
+        await tx.productMedia.createMany({
+          data: body.media
+            .filter((item: any) => item?.url && (item.type === 'image' || item.type === 'video'))
+            .map((item: any, index: number) => ({
+              productId: id,
+              type: item.type,
+              url: String(item.url),
+              fileId: item.fileId ? String(item.fileId) : null,
+              name: item.name ? String(item.name) : null,
+              position: Number.isInteger(item.position) ? item.position : index + 1,
+            })),
+        });
+      });
+
+      updated = await prisma.product.findUnique({
+        where: { id },
+        include: { category: true, images: true, media: { orderBy: { position: 'asc' } } },
+      });
     }
 
     return NextResponse.json({ success: true, product: updated });

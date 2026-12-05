@@ -7,6 +7,7 @@ export async function GET() {
       include: {
         category: true,
         images: true,
+        media: { orderBy: { position: 'asc' } },
         orderItems: {
           select: {
             quantity: true,
@@ -102,6 +103,17 @@ export async function POST(req: Request) {
       twitterDescription,
       twitterImage,
       indexable,
+      colors,
+      yarnType,
+      makingTime,
+      material,
+      giftWrapPrice,
+      giftWrapDesc,
+      isFeatured,
+      isBestSeller,
+      isNewArrival,
+      isPersonalized,
+      media,
     } = body;
 
     let targetCategoryId = categoryId;
@@ -138,18 +150,18 @@ export async function POST(req: Request) {
       zodiacSigns: zodiacSigns || null,
       mulankNumber: mulankNumber || null,
       stockQuantity: parseInt(stockQuantity, 10) || 0,
+      inStock: (parseInt(stockQuantity, 10) || 0) > 0,
       primaryImage: primaryImage || 'https://images.unsplash.com/photo-1611591475847-f8eec4a022b7?auto=format&fit=crop&w=1200&q=80',
-      seoTitle: seoTitle || null,
-      seoDescription: seoDescription || null,
-      seoKeywords: seoKeywords || null,
-      canonicalUrl: canonicalUrl || null,
-      ogTitle: ogTitle || null,
-      ogDescription: ogDescription || null,
-      ogImage: ogImage || null,
-      twitterTitle: twitterTitle || null,
-      twitterDescription: twitterDescription || null,
-      twitterImage: twitterImage || null,
-      indexable: indexable !== undefined ? Boolean(indexable) : true,
+      colors: Array.isArray(colors) ? colors.filter((color) => /^#[0-9A-Fa-f]{6}$/.test(color)) : [],
+      yarnType: yarnType || null,
+      makingTime: makingTime || null,
+      material: material || null,
+      giftWrapPrice: giftWrapPrice !== undefined ? Number(giftWrapPrice) : 0,
+      giftWrapDesc: giftWrapDesc || 'Beautifully packed in an eco-friendly gift box with a handwritten note.',
+      isFeatured: Boolean(isFeatured),
+      isBestSeller: Boolean(isBestSeller),
+      isNewArrival: Boolean(isNewArrival),
+      isPersonalized: Boolean(isPersonalized),
     };
 
     const extraRootPrice = rootPrice ? Number(rootPrice) : null;
@@ -173,7 +185,7 @@ export async function POST(req: Request) {
           energyRitualDesc: extraRitualDesc,
           structuredContent: extraStructured,
         },
-        include: { category: true, images: true },
+        include: { category: true, images: true, media: { orderBy: { position: 'asc' } } },
       });
     } catch (createErr: any) {
       if (String(createErr?.message || '').includes('Unknown argument')) {
@@ -204,6 +216,25 @@ export async function POST(req: Request) {
       } else {
         throw createErr;
       }
+    }
+
+    if (Array.isArray(media) && media.length > 0) {
+      await prisma.productMedia.createMany({
+        data: media
+          .filter((item: any) => item?.url && (item.type === 'image' || item.type === 'video'))
+          .map((item: any, index: number) => ({
+            productId: product.id,
+            type: item.type,
+            url: String(item.url),
+            fileId: item.fileId ? String(item.fileId) : null,
+            name: item.name ? String(item.name) : null,
+            position: Number.isInteger(item.position) ? item.position : index + 1,
+          })),
+      });
+      product = await prisma.product.findUnique({
+        where: { id: product.id },
+        include: { category: true, images: true, media: { orderBy: { position: 'asc' } } },
+      });
     }
 
     return NextResponse.json({ success: true, product });

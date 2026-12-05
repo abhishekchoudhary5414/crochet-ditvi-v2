@@ -51,7 +51,7 @@ export async function sendRegistrationOTP(email: string, name?: string) {
   await prisma.userOtp.updateMany({
     where: {
       email: cleanEmail,
-      purpose: 'REGISTRATION',
+      purpose: 'EMAIL_VERIFICATION',
       isUsed: false,
     },
     data: {
@@ -65,7 +65,7 @@ export async function sendRegistrationOTP(email: string, name?: string) {
     data: {
       email: cleanEmail,
       otpCode: hashedOtp,
-      purpose: 'REGISTRATION',
+      purpose: 'EMAIL_VERIFICATION',
       expiresAt,
     },
   });
@@ -123,7 +123,7 @@ export async function verifyRegistrationOTP({
   const otpRecord = await prisma.userOtp.findFirst({
     where: {
       email: cleanEmail,
-      purpose: 'REGISTRATION',
+      purpose: 'EMAIL_VERIFICATION',
       isUsed: false,
     },
     orderBy: { createdAt: 'desc' },

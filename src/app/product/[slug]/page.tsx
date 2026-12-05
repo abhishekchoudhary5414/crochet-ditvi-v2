@@ -34,6 +34,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
       category: true,
       variants: true,
       images: true,
+      media: { orderBy: { position: 'asc' } },
       reviews: true,
     },
   });
