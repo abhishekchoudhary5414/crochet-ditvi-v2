@@ -125,6 +125,15 @@ const FIELD_ALIASES: Record<string, string> = {
   altText: 'alt_text',
   googleDriveFileId: 'google_drive_file_id',
   googleDriveFolderId: 'google_drive_folder_id',
+  shippingFee: 'shipping_amount',
+  razorpayOrderId: 'razorpay_order_id',
+  razorpayPaymentId: 'razorpay_payment_id',
+  razorpaySignature: 'razorpay_signature',
+  productName: 'product_name',
+  productSku: 'product_sku',
+  unitPrice: 'unit_price',
+  giftWrap: 'gift_wrap',
+  personalNote: 'personal_note',
 };
 
 const QUERY_RELATION_ALIASES: Record<string, string> = {

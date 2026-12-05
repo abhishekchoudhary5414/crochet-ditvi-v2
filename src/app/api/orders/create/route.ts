@@ -75,9 +75,16 @@ export async function POST(req: Request) {
       subtotal += itemTotal;
       orderItemsData.push({
         productId: prod.id,
+        productName: prod.name,
+        productSku: prod.sku,
         quantity: item.quantity,
-        price: unitPrice,
-        wristSize: item.wristSize || 'Medium (7.0 in)',
+        unitPrice,
+        giftWrap: false,
+        giftWrapPrice: 0,
+        personalNote: item.wristSize ? `Size: ${item.wristSize}` : null,
+        discountAmount: 0,
+        taxAmount: 0,
+        totalPrice: itemTotal,
       });
       emailItems.push({
         name: prod.name,
@@ -166,8 +173,28 @@ export async function POST(req: Request) {
         paymentStatus,
         razorpayOrderId,
         shippingStatus: 'PROCESSING',
-        items: {
+        orderItems: {
           create: orderItemsData,
+        },
+        shippingAddress: {
+          flatBuilding,
+          streetArea,
+          landmark: landmark || null,
+          city,
+          state,
+          pinCode,
+          phone: customerPhone,
+          name: customerName,
+        },
+        billingAddress: {
+          flatBuilding,
+          streetArea,
+          landmark: landmark || null,
+          city,
+          state,
+          pinCode,
+          phone: customerPhone,
+          name: customerName,
         },
       },
     });
