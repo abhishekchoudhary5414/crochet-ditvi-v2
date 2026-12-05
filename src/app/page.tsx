@@ -56,13 +56,14 @@ export const metadata: Metadata = {
   },
 };
 
-export const revalidate = 60; // Cache and ISR revalidate every 60 seconds for instant response
+export const revalidate = 30; // Refresh homepage data frequently for newly added/updated products
 
 export default async function HomePage() {
   let categories: any[] = [];
   let bestSellers: any[] = [];
   let newArrivals: any[] = [];
   let blogs: any[] = [];
+  let heroProducts: any[] = [];
 
   const productSelect = {
     id: true,
@@ -81,7 +82,29 @@ export default async function HomePage() {
   try {
     const [cats, bests, news, blogPosts] = await Promise.all([
       prisma.category.findMany({
-        select: { id: true, name: true, slug: true, imageUrl: true, driveFileId: true, description: true },
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          imageUrl: true,
+          driveFileId: true,
+          description: true,
+          products: {
+            where: { inStock: true },
+            select: {
+              id: true,
+              name: true,
+              slug: true,
+              shortDescription: true,
+              price: true,
+              rootPrice: true,
+              primaryImage: true,
+              createdAt: true,
+            },
+            orderBy: { createdAt: 'desc' },
+            take: 1,
+          },
+        },
         take: 8,
       }).catch(() => []),
       prisma.product.findMany({
@@ -102,6 +125,10 @@ export default async function HomePage() {
       }).catch(() => []),
     ]);
     categories = cats;
+    heroProducts = cats
+      .filter((cat: any) => Array.isArray(cat.products) && cat.products.length > 0)
+      .map((cat: any) => ({ category: cat, product: cat.products[0] }))
+      .slice(0, 6);
     bestSellers = bests;
     newArrivals = news;
     blogs = blogPosts;
@@ -124,7 +151,7 @@ export default async function HomePage() {
       {/* Main Content Area Padded Down to Account for Fixed Header */}
       <div style={{ paddingTop: '112px' }}>
         {/* C. Clean, Simple Hero Section */}
-        <HeroSection />
+        <HeroSection heroProducts={heroProducts} />
 
         {/* D. Shop by Category (Horizontal on Mobile) */}
         <Categories categories={categories} />

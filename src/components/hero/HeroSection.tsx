@@ -40,7 +40,7 @@ interface ShowcaseItem {
   alt: string;
 }
 
-const ITEMS: ShowcaseItem[] = [
+const FALLBACK_ITEMS: ShowcaseItem[] = [
   {
     id: 'amigurumi',
     label: 'Amigurumi',
@@ -83,7 +83,6 @@ const ITEMS: ShowcaseItem[] = [
   },
 ];
 
-const COUNT = ITEMS.length;
 const AUTOPLAY_MS = 6000;
 const SWIPE_PX = 60;
 const DRAG_START_PX = 6;
@@ -321,10 +320,10 @@ const BACKDROP = (
 
 const DECK_THREAD = 'M24 412 C 70 330, 10 250, 62 170 S 40 80, 30 52';
 
-function roleOf(pos: number) {
+function roleOf(pos: number, count: number) {
   if (pos === 0) return 'front';
   if (pos === 1) return 'next';
-  if (pos === COUNT - 1 && COUNT > 2) return 'prev';
+  if (pos === count - 1 && count > 2) return 'prev';
   if (pos === 2) return 'back';
   return 'hidden';
 }
@@ -372,7 +371,8 @@ function CrochetHook() {
   );
 }
 
-function Showcase() {
+function Showcase({ items }: { items: ShowcaseItem[] }) {
+  const count = items.length;
   const [active, setActive] = useState(0);
   const [turns, setTurns] = useState(0); // total steps taken, drives the yarn ball roll
   const [wished, setWished] = useState<Record<string, boolean>>({});
@@ -389,7 +389,7 @@ function Showcase() {
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
 
   const go = (index: number, direction = 1) => {
-    setActive(((index % COUNT) + COUNT) % COUNT);
+    setActive(((index % count) + count) % count);
     setTurns((t) => t + direction);
   };
   const next = () => go(active + 1, 1);
@@ -503,8 +503,8 @@ function Showcase() {
         </svg>
 
         {/* Cards: the active one sits in front, neighbours peek out from behind */}
-        {ITEMS.map((item, i) => {
-          const role = roleOf((i - active + COUNT) % COUNT);
+        {items.map((item, i) => {
+          const role = roleOf((i - active + count) % count, count);
           const isFront = role === 'front';
           const isWished = !!wished[item.id];
 
@@ -593,10 +593,10 @@ function Showcase() {
       {/* Progress thread: stitches fill in, then the next card shows */}
       <div className={styles.meta}>
         <span className={styles.metaLabel} aria-live="polite">
-          {ITEMS[active].label}
+          {items[active].label}
         </span>
         <span className={styles.metaCount}>
-          {active + 1} of {COUNT}
+          {active + 1} of {count}
         </span>
       </div>
       <div className={styles.progress} aria-hidden="true">
@@ -616,7 +616,7 @@ function Showcase() {
         </button>
 
         <div className={styles.thumbs} role="tablist" aria-label="Choose a category">
-          {ITEMS.map((item, i) => (
+          {items.map((item, i) => (
             <button
               key={item.id}
               type="button"
@@ -650,7 +650,9 @@ function Showcase() {
    4. HERO SECTION
    ========================================================================== */
 
-export default function HeroSection() {
+export default function HeroSection({ heroProducts = [] }: HeroSectionProps) {
+  const items = heroProducts.length > 0 ? toHeroItems(heroProducts) : FALLBACK_ITEMS;
+
   return (
     <section className={styles.section} aria-labelledby="hero-title">
       {BACKDROP}
@@ -683,7 +685,7 @@ export default function HeroSection() {
           <nav className={styles.cats} aria-label="Shop by category">
             <span className={styles.catsLabel}>Shop by category</span>
             <ul className={styles.catList}>
-              {ITEMS.map(({ id, label, href }) => (
+              {items.map(({ id, label, href }) => (
                 <li key={id}>
                   <Link href={href} className={styles.pill}>
                     {label}
@@ -710,9 +712,39 @@ export default function HeroSection() {
 
         {/* ---------- Right: showcase ---------- */}
         <div className={styles.showcase}>
-          <Showcase />
+          <Showcase items={items} />
         </div>
       </div>
     </section>
   );
+}
+
+interface HeroProduct {
+  category: { id: string; name: string; slug: string };
+  product: {
+    id: string;
+    name: string;
+    slug: string;
+    shortDescription: string;
+    price: number;
+    rootPrice: number | null;
+    primaryImage: string;
+  };
+}
+
+interface HeroSectionProps {
+  heroProducts?: HeroProduct[];
+}
+
+function toHeroItems(heroProducts: HeroProduct[]): ShowcaseItem[] {
+  return heroProducts.map(({ category, product }) => ({
+    id: product.id,
+    label: category.name,
+    title: product.name,
+    note: product.shortDescription || `Latest ${category.name.toLowerCase()} piece`,
+    price: `Starting at ₹${Math.round(product.rootPrice ?? product.price).toLocaleString('en-IN')}`,
+    href: `/product/${product.slug}`,
+    image: product.primaryImage,
+    alt: `${product.name} - ${category.name}`,
+  }));
 }
