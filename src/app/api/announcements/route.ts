@@ -1,52 +1,43 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
+// Rebuild the cached response at most once every 5 minutes, so the database
+// is not hit on every page view and coupon expiry is still checked regularly.
+export const revalidate = 300;
+
+const DEFAULTS = {
+  freeThreshold: 399,
+  couponCode: 'DITVICROCHET10',
+  discountPct: 10,
+} as const;
+
 export async function GET() {
   try {
-    const [shipping, activeCoupon] = await Promise.all([
-      prisma.shippingConfig.findFirst(),
+    const [shipping, coupon] = await Promise.all([
+      prisma.shippingConfig.findFirst({
+        select: { freeShippingThreshold: true },
+      }),
       prisma.coupon.findFirst({
         where: {
           isActive: true,
           OR: [{ expiresAt: null }, { expiresAt: { gt: new Date() } }],
         },
         orderBy: { discountPct: 'desc' },
+        select: { code: true, discountPct: true },
       }),
     ]);
 
-    const freeThreshold = shipping?.freeShippingThreshold ?? 999;
-    const couponCode = activeCoupon?.code ?? 'REHAS10';
-    const discountPct = activeCoupon?.discountPct ?? 10;
-
-    const announcements = [
-      '✨ Ditvi Crochet: Hand-Selected Natural Crystals Consecrated with Vedic Mantras',
-      `🚚 Free Express Doorstep Delivery Across India on Orders Above ₹${freeThreshold}`,
-      `💎 Use Code ${couponCode} for ${discountPct}% Instant Festive Off`,
-      '🛡️ 100% Secured Razorpay (Cards, UPI, NetBanking) Payments',
-      '🕉️ Authentic Gemstone Lab Certification Included with Every Order',
-    ];
-
     return NextResponse.json({
-      freeThreshold,
-      couponCode,
-      discountPct,
-      announcements,
+      freeThreshold: Number(shipping?.freeShippingThreshold ?? DEFAULTS.freeThreshold),
+      couponCode: coupon?.code ?? DEFAULTS.couponCode,
+      discountPct: coupon?.discountPct ?? DEFAULTS.discountPct,
+      // Copy and icons live in AnnouncementBar, which builds the crochet
+      // messages from the values above. An empty array keeps those defaults.
+      announcements: [],
     });
-  } catch (error: any) {
-    return NextResponse.json(
-      {
-        freeThreshold: 999,
-        couponCode: 'REHAS10',
-        discountPct: 10,
-        announcements: [
-          '✨ Ditvi Crochet: Natural Crystals Consecrated with Vedic Mantras',
-          '🚚 Free Express Doorstep Delivery Across India on Orders Above ₹999',
-          '💎 Use Code REHAS10 for 10% Instant Festive Off',
-          '🛡️ 100% Secured Razorpay Payments',
-          '🕉️ Authentic Gemstone Lab Certification Included',
-        ],
-      },
-      { status: 200 }
-    );
+  } catch (error) {
+    console.error('[api/announcements] failed to load', error);
+    // Non-2xx responses are not cached, and the component keeps its defaults.
+    return NextResponse.json({ success: false }, { status: 500 });
   }
 }

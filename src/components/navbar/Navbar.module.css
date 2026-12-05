@@ -899,11 +899,6 @@
     height: 38px;
   }
 
-  /* account lives in the drawer on phones */
-  .actions>a[aria-label='My account'] {
-    display: none;
-  }
-
   .searchSubmit {
     width: 48px;
     padding: 0;
