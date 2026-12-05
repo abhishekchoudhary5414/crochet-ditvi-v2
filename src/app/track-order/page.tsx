@@ -198,16 +198,23 @@ function TrackOrderContent() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState<number | null>(null);
-  const abortRef = useRef<AbortController | null>(null);
+  const mountedRef = useRef(true);
+  const requestRef = useRef(0);
+
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      requestRef.current += 1;
+    };
+  }, []);
 
   const loadOrder = useCallback(
     async (value: string) => {
       const orderNumber = value.trim();
       if (!orderNumber) return;
 
-      abortRef.current?.abort(new DOMException('Track order request superseded', 'AbortError'));
-      const ctrl = new AbortController();
-      abortRef.current = ctrl;
+      const requestId = ++requestRef.current;
 
       setLoading(true);
       setError('');
@@ -217,7 +224,7 @@ function TrackOrderContent() {
       try {
         const res = await fetch(
           `/api/orders/status?orderNumber=${encodeURIComponent(orderNumber)}`,
-          { signal: ctrl.signal }
+          { signal: AbortSignal.timeout(8_000) }
         );
         if (res.status === 401) {
           router.replace('/login');
@@ -225,20 +232,16 @@ function TrackOrderContent() {
         }
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || 'We couldn’t find an order with that number.');
+        if (!mountedRef.current || requestRef.current !== requestId) return;
         setOrder(data.order);
       } catch (err) {
-        if (ctrl.signal.aborted || (err instanceof Error && err.name === 'AbortError')) return;
+        if (!mountedRef.current || requestRef.current !== requestId) return;
         setError((err as Error).message || 'We couldn’t find an order with that number.');
       } finally {
-        if (abortRef.current === ctrl) setLoading(false);
+        if (mountedRef.current && requestRef.current === requestId) setLoading(false);
       }
     },
     [router]
-  );
-
-  useEffect(
-    () => () => abortRef.current?.abort(new DOMException('TrackOrderPage unmounted', 'AbortError')),
-    []
   );
 
   useEffect(() => {
