@@ -203,7 +203,7 @@ function PublicView({ initialPosts, limit = 6 }: { initialPosts?: YoutubePostIte
             .finally(() => {
                 if (!ctl.signal.aborted) setLoading(false);
             });
-        return () => ctl.abort();
+        return () => ctl.abort(new DOMException('YouTube view unmounted', 'AbortError'));
     }, [initialPosts]);
 
     const handlePlay = useCallback((id: string) => setPlayingId(id), []);
@@ -547,7 +547,7 @@ function AdminView({ onActivity }: { onActivity?: YoutubePostProps['onActivity']
             .finally(() => {
                 if (!ctl.signal.aborted) setLoading(false);
             });
-        return () => ctl.abort();
+        return () => ctl.abort(new DOMException('YouTube admin view unmounted', 'AbortError'));
     }, [fail]);
 
     const handleAdd = useCallback(

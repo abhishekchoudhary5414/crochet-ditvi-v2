@@ -161,7 +161,7 @@ export default function AdminLayout({
     window.addEventListener('focus', verifySession);
 
     return () => {
-      controller.abort();
+      controller.abort(new DOMException('Admin layout unmounted', 'AbortError'));
       clearInterval(interval);
       document.removeEventListener('visibilitychange', verifySession);
       window.removeEventListener('focus', verifySession);

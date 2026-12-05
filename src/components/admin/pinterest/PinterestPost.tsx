@@ -218,7 +218,7 @@ function PublicView({ initialPosts, limit = 12 }: { initialPosts?: PinterestPost
             .finally(() => {
                 if (!ctl.signal.aborted) setLoading(false);
             });
-        return () => ctl.abort();
+        return () => ctl.abort(new DOMException('Pinterest view unmounted', 'AbortError'));
     }, [initialPosts]);
 
     const shown = useMemo(() => pins.slice(0, visible), [pins, visible]);
@@ -503,7 +503,7 @@ function AdminView({ onActivity }: { onActivity?: PinterestPostProps['onActivity
             .finally(() => {
                 if (!ctl.signal.aborted) setLoading(false);
             });
-        return () => ctl.abort();
+        return () => ctl.abort(new DOMException('Pinterest admin view unmounted', 'AbortError'));
     }, [fail]);
 
     const handleAdd = useCallback(

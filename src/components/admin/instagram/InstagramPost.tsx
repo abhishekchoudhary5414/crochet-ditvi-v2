@@ -260,7 +260,7 @@ function PublicView({ initialPosts, limit = 8 }: { initialPosts?: InstagramPostI
       .finally(() => {
         if (!ctl.signal.aborted) setLoading(false);
       });
-    return () => ctl.abort();
+    return () => ctl.abort(new DOMException('Instagram view unmounted', 'AbortError'));
   }, [initialPosts]);
 
   const shown = useMemo(() => posts.slice(0, visible), [posts, visible]);
@@ -629,7 +629,7 @@ function AdminView({ onActivity }: { onActivity?: InstagramPostProps['onActivity
       .finally(() => {
         if (!ctl.signal.aborted) setLoading(false);
       });
-    return () => ctl.abort();
+    return () => ctl.abort(new DOMException('Instagram admin view unmounted', 'AbortError'));
   }, [fail]);
 
   const handleAdd = useCallback(
