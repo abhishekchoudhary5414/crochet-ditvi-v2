@@ -24,7 +24,7 @@ let transporter: Transporter | null | undefined;
 function getTransporter(): Transporter | null {
     if (transporter !== undefined) return transporter;
     const host = process.env.SMTP_HOST;
-    const port = parseInt(process.env.SMTP_PORT || '587', 10);
+    const port = parseInt(process.env.SMTP_PORT || '465', 10);
     const user = process.env.SMTP_USER;
     const pass = (process.env.SMTP_PASSWORD || process.env.SMTP_PASS || '').replace(/\s+/g, '');
 
@@ -116,7 +116,7 @@ function summaryRows(rows: Array<[string, string, string?]>) {
 
 async function deliver({ to, subject, html, text, replyTo, fromLabel = BRAND_NAME }: { to: string; subject: string; html: string; text: string; replyTo?: string; fromLabel?: string }) {
     const host = process.env.SMTP_HOST;
-    const configuredPort = parseInt(process.env.SMTP_PORT || '587', 10);
+    const configuredPort = parseInt(process.env.SMTP_PORT || '465', 10);
     const user = process.env.SMTP_USER;
     const pass = (process.env.SMTP_PASSWORD || process.env.SMTP_PASS || '').replace(/\s+/g, '');
 
