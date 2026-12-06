@@ -119,11 +119,15 @@ export async function POST(req: Request) {
       const coupon = await prisma.coupon.findUnique({
         where: { code: couponCode.toUpperCase() },
       });
-      const notExpired = !coupon?.expiresAt || coupon.expiresAt > new Date();
-      if (coupon && coupon.isActive && notExpired && subtotal >= coupon.minOrderValue) {
-        discountAmount = Math.round((subtotal * coupon.discountPct) / 100);
-        if (coupon.maxDiscount && discountAmount > coupon.maxDiscount) {
-          discountAmount = Math.round(coupon.maxDiscount);
+      const notExpired = !(coupon?.expires_at ?? coupon?.expiresAt) || (coupon.expires_at ?? coupon.expiresAt) > new Date();
+      const isActive = coupon?.is_active ?? coupon?.isActive;
+      const minOrderValue = Number(coupon?.minimum_order_amount ?? coupon?.minimumOrderAmount ?? 0);
+      const discountPct = Number(coupon?.discount_value ?? coupon?.discountValue ?? 0);
+      const maxDiscountValue = coupon?.maximum_discount ?? coupon?.maximumDiscount;
+      if (coupon && isActive && notExpired && subtotal >= minOrderValue) {
+        discountAmount = Math.round((subtotal * discountPct) / 100);
+        if (maxDiscountValue != null && discountAmount > Number(maxDiscountValue)) {
+          discountAmount = Math.round(Number(maxDiscountValue));
         }
       }
     }

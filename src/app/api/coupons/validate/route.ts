@@ -22,9 +22,11 @@ export async function GET() {
       offer: preferred
         ? {
             code: preferred.code,
-            discountPct: Number(preferred.discount_value),
-            minOrderValue: Number(preferred.minimum_order_amount || 0),
-            maxDiscount: preferred.maximum_discount == null ? null : Number(preferred.maximum_discount),
+            discountPct: Number(preferred.discount_value ?? preferred.discountValue ?? 0),
+            minOrderValue: Number(preferred.minimum_order_amount ?? preferred.minimumOrderAmount ?? 0),
+            maxDiscount: (preferred.maximum_discount ?? preferred.maximumDiscount) == null
+              ? null
+              : Number(preferred.maximum_discount ?? preferred.maximumDiscount),
           }
         : null,
     });
@@ -54,11 +56,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'This coupon has expired' }, { status: 400 });
     }
 
-    const discountPct = coupon.discount_type === 'FIXED'
-      ? Number(coupon.discount_value)
-      : Number(coupon.discount_value);
-    const minOrderValue = Number(coupon.minimum_order_amount || 0);
-    const maxDiscount = coupon.maximum_discount == null ? null : Number(coupon.maximum_discount);
+    const discountPct = Number(coupon.discount_value ?? coupon.discountValue ?? 0);
+    const minOrderValue = Number(coupon.minimum_order_amount ?? coupon.minimumOrderAmount ?? 0);
+    const maximumDiscount = coupon.maximum_discount ?? coupon.maximumDiscount;
+    const maxDiscount = maximumDiscount == null ? null : Number(maximumDiscount);
 
     if (subtotal < minOrderValue) {
       return NextResponse.json(
@@ -67,7 +68,8 @@ export async function POST(req: Request) {
       );
     }
 
-    let discountAmount = coupon.discount_type === 'FIXED'
+    const discountType = coupon.discount_type ?? coupon.discountType;
+    let discountAmount = discountType === 'FIXED'
       ? discountPct
       : Math.round((subtotal * discountPct) / 100);
     if (maxDiscount !== null && discountAmount > maxDiscount) {

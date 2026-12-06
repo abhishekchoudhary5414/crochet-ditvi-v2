@@ -137,6 +137,10 @@ const FIELD_ALIASES: Record<string, string> = {
   giftWrap: 'gift_wrap',
   personalNote: 'personal_note',
   totalPrice: 'total_price',
+  discountType: 'discount_type',
+  discountValue: 'discount_value',
+  minimumOrderAmount: 'minimum_order_amount',
+  maximumDiscount: 'maximum_discount',
 };
 
 const QUERY_RELATION_ALIASES: Record<string, string> = {

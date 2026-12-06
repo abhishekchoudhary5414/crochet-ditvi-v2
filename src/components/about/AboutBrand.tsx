@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowRight, Heart, Leaf, Sparkles } from 'lucide-react';
 import styles from './AboutBrand.module.css';
 import Logo from '../../../public/logo/logo.png'
+import AboutImage from '../../../public/images/about.png'
 
 /* ---------------------------------------------------------------------------
    EDIT THE TEXT, LINKS AND PHOTOS HERE
@@ -13,7 +14,7 @@ const CONTENT = {
   title: 'Every stitch is made by hand, one piece at a time',
   lead: 'We crochet amigurumi, bags, home decor and wearables in small batches, and we never rush a stitch.',
   body: 'Each piece starts with soft, skin-friendly yarn, chosen for how it feels as much as how it looks. We check every seam, stuff every toy by hand and pack each order with care, so it is ready to gift. Want different shades? Tell us your colours and we will make it yours.',
-  mainImage: { src: '/images/crochet/about-workshop.jpg', alt: 'Hands crocheting a soft toy' },
+  mainImage: { src: AboutImage, alt: 'Hands crocheting a soft toy' },
   smallImage: { src: Logo, alt: 'Ditvi Crochet yarn and handmade brand' },
   badge: { title: 'Made to order', note: 'Your colours, your size' },
   cta: { label: 'Browse the shop', href: '/shop' },
