@@ -2,25 +2,24 @@ import { Metadata } from 'next';
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://crochet.ditvi.org').replace(/\/$/, '');
 export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || 'Ditvi Crochet';
-export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.png`;
+export const DEFAULT_OG_IMAGE = `${SITE_URL}/og-image.webp`;
 
 export const SITE_DESCRIPTION =
-  'Shop handmade crochet products in India: bags, flowers, keychains, amigurumi toys, home decor and custom gifts. Crafted with soft cotton and milk-cotton yarn. Ships across India.';
+  'Shop handmade crochet keychains, flowers, bookmarks, hair accessories, bows and hanging items, carefully handcrafted in India with soft yarn and delivered nationwide.';
 
 export const DEFAULT_KEYWORDS = [
-  'handmade crochet',
-  'crochet products India',
-  'crochet bags',
-  'crochet flowers',
-  'crochet keychains',
-  'amigurumi',
-  'crochet gifts',
-  'custom crochet order',
+  'handmade crochet keychains',
+  'crochet flowers India',
+  'crochet bookmarks',
+  'crochet hair accessories',
+  'crochet bows',
+  'crochet hanging items',
+  'handmade crochet gifts',
   'buy crochet online India',
 ];
 
 // Trim to a search-friendly length without cutting mid-word
-function clip(text: string | undefined, max: number): string {
+export function clip(text: string | undefined, max: number): string {
   const clean = (text || '').replace(/\s+/g, ' ').trim();
   if (clean.length <= max) return clean;
   return clean.slice(0, max - 1).replace(/\s+\S*$/, '') + '…';
@@ -79,9 +78,14 @@ export function buildProductMetadata(product: any): Metadata {
   const ogImg = product.ogImage || product.primaryImage || DEFAULT_OG_IMAGE;
   const twImg = product.twitterImage || product.primaryImage || DEFAULT_OG_IMAGE;
   const pageTitle = clip(product.seoTitle || `${product.name} | Handmade Crochet`, 60);
+  const fallbackDescription = `Shop ${product.name}, a handmade crochet piece from Ditvi Crochet. Made with soft yarn in India and available for delivery across the country.`;
   const pageDescription = clip(
-    product.seoDescription || product.shortDescription || product.description,
+    product.seoDescription || product.shortDescription || product.description || fallbackDescription,
     160
+  );
+  const ogDescription = clip(
+    product.ogDescription || `${product.name} by Ditvi Crochet — handcrafted with soft yarn in India, made to delight and ready to gift.`,
+    125
   );
 
   return {
@@ -91,7 +95,7 @@ export function buildProductMetadata(product: any): Metadata {
     alternates: { canonical: productUrl },
     openGraph: {
       title: product.ogTitle || pageTitle,
-      description: product.ogDescription || pageDescription,
+      description: ogDescription,
       url: productUrl,
       siteName: SITE_NAME,
       locale: 'en_IN',
@@ -101,7 +105,7 @@ export function buildProductMetadata(product: any): Metadata {
     twitter: {
       card: 'summary_large_image',
       title: product.twitterTitle || pageTitle,
-      description: product.twitterDescription || pageDescription,
+      description: product.twitterDescription || ogDescription,
       images: [twImg],
     },
     robots: { index: product.indexable ?? true, follow: true },

@@ -30,14 +30,22 @@ import styles from './Terms.module.css';
 export const metadata: Metadata = {
   title: 'Terms & Conditions | Ditvi Crochet',
   description:
-    'Terms and conditions for ordering handmade crochet from Ditvi Crochet: custom orders, pricing and GST, online payment, delivery, replacements and governing law.',
+    'Review Ditvi Crochet terms for handmade crochet orders, custom requests, pricing, payments, shipping, returns, replacements, cancellations and governing law in India.',
   alternates: { canonical: 'https://crochet.ditvi.org/terms-and-conditions' },
   openGraph: {
     title: 'Terms & Conditions | Ditvi Crochet',
-    description: 'How ordering, custom pieces, delivery and replacements work at Ditvi Crochet.',
+    description: 'Review Ditvi Crochet terms for handmade orders, custom requests, payments, shipping, cancellations and replacements across India.',
     url: 'https://crochet.ditvi.org/terms-and-conditions',
     siteName: 'Ditvi Crochet',
+    locale: 'en_IN',
     type: 'website',
+    images: [{ url: 'https://crochet.ditvi.org/og-image.webp', width: 1200, height: 630, alt: 'Ditvi Crochet terms and conditions' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Terms & Conditions | Ditvi Crochet',
+    description: 'Review Ditvi Crochet terms for handmade orders, custom requests, payments, shipping, cancellations and replacements across India.',
+    images: ['https://crochet.ditvi.org/og-image.webp'],
   },
 };
 

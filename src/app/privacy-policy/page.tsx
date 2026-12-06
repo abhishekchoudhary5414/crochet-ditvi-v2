@@ -31,14 +31,22 @@ import styles from './Privacy.module.css';
 export const metadata: Metadata = {
   title: 'Privacy Policy | Ditvi Crochet',
   description:
-    'How Ditvi Crochet collects, uses and protects your personal information when you order handmade crochet, under the IT Act 2000 and the Digital Personal Data Protection Act of India.',
+    'Learn how Ditvi Crochet collects, uses and protects personal information for handmade crochet orders, customer accounts, payments and delivery under applicable Indian privacy laws.',
   alternates: { canonical: 'https://crochet.ditvi.org/privacy-policy' },
   openGraph: {
     title: 'Privacy Policy | Ditvi Crochet',
-    description: 'What we collect, why we collect it and how we keep it safe.',
+    description: 'Learn how Ditvi Crochet protects personal information for crochet orders, accounts, payments and delivery across India.',
     url: 'https://crochet.ditvi.org/privacy-policy',
     siteName: 'Ditvi Crochet',
+    locale: 'en_IN',
     type: 'website',
+    images: [{ url: 'https://crochet.ditvi.org/og-image.webp', width: 1200, height: 630, alt: 'Ditvi Crochet privacy policy' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Privacy Policy | Ditvi Crochet',
+    description: 'Learn how Ditvi Crochet protects personal information for crochet orders, accounts, payments and delivery across India.',
+    images: ['https://crochet.ditvi.org/og-image.webp'],
   },
 };
 

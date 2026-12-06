@@ -13,7 +13,32 @@ import styles from './InstagramPage.module.css';
 export const metadata: Metadata = {
   title: 'Instagram Posts & Reels | Ditvi Crochet',
   description:
-    'Explore Ditvi Crochet Instagram posts, reels, yarn creations, and behind-the-scenes updates.',
+    'Explore handmade crochet keychains, flowers, bookmarks, hair accessories and bows through Ditvi Crochet Instagram posts, reels and studio updates.',
+  alternates: { canonical: 'https://crochet.ditvi.org/instagram' },
+  openGraph: {
+    title: 'Instagram Crochet Posts & Reels | Ditvi Crochet',
+    description:
+      'Explore handmade crochet keychains, flowers and gifts through Ditvi Crochet Instagram posts and studio reels.',
+    url: 'https://crochet.ditvi.org/instagram',
+    siteName: 'Ditvi Crochet',
+    locale: 'en_IN',
+    type: 'website',
+    images: [
+      {
+        url: 'https://crochet.ditvi.org/og-image.webp',
+        width: 1200,
+        height: 630,
+        alt: 'Ditvi Crochet Instagram handmade creations',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Instagram Crochet Posts & Reels | Ditvi Crochet',
+    description:
+      'Explore handmade crochet keychains, flowers and gifts through Ditvi Crochet Instagram posts and studio reels.',
+    images: ['https://crochet.ditvi.org/og-image.webp'],
+  },
 };
 
 export default function InstagramPage() {

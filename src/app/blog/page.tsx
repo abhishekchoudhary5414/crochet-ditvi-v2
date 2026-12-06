@@ -16,14 +16,22 @@ export const revalidate = 60;
 export const metadata: Metadata = {
   title: 'Crochet Blog: Gift Ideas, Yarn Tips and Care | Ditvi Crochet',
   description:
-    'Read crochet gift ideas, yarn and colour tips, and care guides from Ditvi Crochet, a handmade crochet brand in Indore, India.',
+    'Explore handmade crochet gift ideas, yarn tips and practical care guides from the Ditvi Crochet studio in India.',
   alternates: { canonical: 'https://crochet.ditvi.org/blog' },
   openGraph: {
     title: 'Crochet Blog | Ditvi Crochet',
-    description: 'Gift ideas, yarn tips and care guides from our handmade crochet studio in Indore.',
+    description: 'Explore handmade crochet gift ideas, yarn tips and practical care guides from the Ditvi Crochet studio in India.',
     url: 'https://crochet.ditvi.org/blog',
     siteName: 'Ditvi Crochet',
+    locale: 'en_IN',
     type: 'website',
+    images: [{ url: 'https://crochet.ditvi.org/og-image.webp', width: 1200, height: 630, alt: 'Ditvi Crochet crochet blog and gift ideas' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Crochet Blog | Ditvi Crochet',
+    description: 'Explore handmade crochet gift ideas, yarn tips and practical care guides from the Ditvi Crochet studio in India.',
+    images: ['https://crochet.ditvi.org/og-image.webp'],
   },
 };
 

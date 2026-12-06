@@ -33,7 +33,7 @@ import styles from './About.module.css';
 export const metadata: Metadata = {
   title: 'About Ditvi Crochet | Handmade Crochet in Indore',
   description:
-    'Meet Ditvi Crochet, an Indore-based handmade crochet brand creating keychains, bookmarks, bags, flowers, toys and custom gifts across India.',
+    'Meet the handmade crochet studio behind Ditvi Crochet keychains, flowers, bookmarks, hair accessories and personalised gifts across India.',
   alternates: {
     canonical: 'https://crochet.ditvi.org/about',
   },

@@ -13,7 +13,7 @@ import styles from './ContactPage.module.css';
 export const metadata: Metadata = {
   title: 'Contact Us | Ditvi Crochet',
   description:
-    'Connect with our Vedic guidance team for personalized crystal bracelet consultations, Gotra energization requests, order tracking, and wholesale inquiries.',
+    'Get in touch with Ditvi Crochet for all things handmade. Inquire about custom crochet orders, explore our range of products including keychains, flowers, bookmarks, and hair accessories. We are here to answer your questions and assist with delivery support.',
 };
 
 export default function ContactPage() {

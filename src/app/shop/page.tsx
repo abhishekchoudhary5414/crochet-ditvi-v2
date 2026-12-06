@@ -38,7 +38,23 @@ const DEFAULT_CATEGORIES: any[] = [];
 export const metadata = {
   title: 'Shop Handmade Crochet Online | Ditvi Crochet',
   description:
-    'Shop handmade crochet amigurumi, bags, home decor and wearables. Every piece is crocheted by hand in soft yarn and made to order.',
+    'Shop handmade crochet keychains, flowers, bookmarks, hair accessories, bows and hanging items, crocheted by hand with soft yarn and delivered across India.',
+  alternates: { canonical: 'https://crochet.ditvi.org/shop' },
+  openGraph: {
+    title: 'Shop Handmade Crochet Keychains, Flowers & Gifts | Ditvi Crochet',
+    description: 'Shop handmade crochet keychains, flowers, bookmarks, bows and hanging items, crocheted by hand with soft yarn in India.',
+    url: 'https://crochet.ditvi.org/shop',
+    siteName: 'Ditvi Crochet',
+    locale: 'en_IN',
+    type: 'website',
+    images: [{ url: 'https://crochet.ditvi.org/og-image.webp', width: 1200, height: 630, alt: 'Ditvi Crochet handmade keychains, flowers and gifts' }],
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Shop Handmade Crochet Keychains, Flowers & Gifts | Ditvi Crochet',
+    description: 'Shop handmade crochet keychains, flowers, bookmarks, bows and hanging items, crocheted by hand with soft yarn in India.',
+    images: ['https://crochet.ditvi.org/og-image.webp'],
+  },
 };
 
 const SORT_OPTIONS = [

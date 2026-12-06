@@ -13,7 +13,7 @@ import styles from './PinterestPage.module.css';
 export const metadata: Metadata = {
   title: 'Pinterest Boards & Crochet Inspiration | Ditvi Crochet',
   description:
-    'Explore all Ditvi Crochet Pinterest pins, handmade crochet patterns, yarn colour palettes, and gift inspiration.',
+    'Discover crochet gift ideas, flower designs, bookmark inspiration, hair accessory styles and yarn colour palettes on the Ditvi Crochet Pinterest boards.',
 };
 
 export default function PinterestPage() {

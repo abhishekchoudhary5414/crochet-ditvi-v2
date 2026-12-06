@@ -114,18 +114,37 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const url = `${SITE}/blog/${blog.slug}`;
+  const cleanSummary = String(blog.summary || blog.title).replace(/\s+/g, ' ').trim();
+  const metaDescription = cleanSummary.length > 160
+    ? `${cleanSummary.slice(0, 159).replace(/\s+\S*$/, '')}…`
+    : cleanSummary.length >= 120
+      ? cleanSummary
+      : `${cleanSummary} Read practical crochet ideas, handmade gift inspiration and studio guidance from Ditvi Crochet.`.slice(0, 160);
+  const ogDescription = cleanSummary.length > 125
+    ? `${cleanSummary.slice(0, 124).replace(/\s+\S*$/, '')}…`
+    : cleanSummary.length >= 110
+      ? cleanSummary
+      : `${cleanSummary} Explore gift ideas and handmade guidance from Ditvi Crochet.`.slice(0, 125);
+  const image = blog.imageUrl || `${SITE}/og-image.webp`;
+
   return {
     title: `${blog.title} | Ditvi Crochet`,
-    description: blog.summary ?? undefined,
+    description: metaDescription,
     alternates: { canonical: url },
     openGraph: {
       title: blog.title,
-      description: blog.summary ?? undefined,
+      description: ogDescription,
       url,
       siteName: 'Ditvi Crochet',
       type: 'article',
       publishedTime: new Date(blog.createdAt).toISOString(),
-      images: blog.imageUrl ? [blog.imageUrl] : undefined,
+      images: [{ url: image, width: 1200, height: 630, alt: blog.title }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: blog.title,
+      description: ogDescription,
+      images: [image],
     },
   };
 }

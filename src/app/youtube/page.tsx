@@ -13,7 +13,7 @@ import styles from './YouTubePage.module.css';
 export const metadata: Metadata = {
   title: 'YouTube Videos & Tutorials | Ditvi Crochet',
   description:
-    'Watch all Ditvi Crochet YouTube videos, step-by-step tutorials, yarn unboxings, and behind-the-scenes studio stories.',
+    'Watch Ditvi Crochet tutorials, handmade crochet gifting ideas, yarn showcases and behind-the-scenes studio stories from our crochet-making process.',
 };
 
 export default function YouTubePage() {

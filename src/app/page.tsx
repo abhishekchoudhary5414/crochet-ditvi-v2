@@ -24,7 +24,7 @@ import HowWeWork from '@/components/home/HowWeWork';
 export const metadata: Metadata = {
   title: 'Handmade Crochet Keychains, Flowers & Gifts | Ditvi Crochet',
   description:
-    'Shop handmade crochet keychains, flowers, florals, bookmarks, hair accessories, bows and hanging items crafted in India with soft yarn. Browse ready-made pieces and personalised gifts.',
+    'Shop handmade crochet keychains, flowers, bookmarks, hair accessories, bows and hanging items. Handcrafted in India with soft yarn and delivered nationwide.',
   keywords: [
     'handmade crochet keychains',
     'crochet flowers India',
@@ -41,18 +41,18 @@ export const metadata: Metadata = {
   openGraph: {
     title: 'Handmade Crochet Keychains, Flowers & Gifts | Ditvi Crochet',
     description:
-      'Explore handmade crochet keychains, flowers, florals, bookmarks, hair accessories, bows and hanging items crafted in small batches in India.',
+      'Shop handmade crochet keychains, flowers, bookmarks, bows and hanging items, handcrafted in small batches in India.',
     url: SITE_URL,
     siteName: SITE_NAME,
     locale: 'en_IN',
     type: 'website',
     images: [
       {
-        url: `${SITE_URL}/og-image.png`,
-        secureUrl: `${SITE_URL}/og-image.png`,
+        url: `${SITE_URL}/og-image.webp`,
+        secureUrl: `${SITE_URL}/og-image.webp`,
         width: 1200,
         height: 630,
-        type: 'image/png',
+        type: 'image/webp',
         alt: 'Ditvi Crochet handmade gifts with a Shop Now call to action',
       },
     ],
@@ -61,8 +61,8 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: 'Handmade Crochet Keychains, Flowers & Gifts | Ditvi Crochet',
     description:
-      'Discover handmade crochet keychains, flowers, bookmarks, hair accessories, bows and hanging items made in India and ready to ship.',
-    images: [`${SITE_URL}/og-image.png`],
+      'Shop handmade crochet keychains, flowers, bookmarks, bows and hanging items, handcrafted in small batches in India.',
+    images: [`${SITE_URL}/og-image.webp`],
   },
 };
 

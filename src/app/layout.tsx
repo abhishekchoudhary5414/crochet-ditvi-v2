@@ -13,7 +13,7 @@ import './globals.css';
 
 const SITE_TITLE = 'Handmade Crochet Keychains, Flowers & Gifts | Ditvi Crochet';
 
-const SITE_DESCRIPTION = 'Discover handmade crochet keychains, flowers, florals, bookmarks, hair accessories, bows and hanging items, carefully crafted in India and delivered across the country.';
+const SITE_DESCRIPTION = 'Shop handmade crochet keychains, flowers, bookmarks, hair accessories, bows and hanging items, handcrafted in India and delivered nationwide.';
 
 export const viewport: Viewport = {
   width: 'device-width',
