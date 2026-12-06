@@ -35,6 +35,7 @@ import {
 } from '@/lib/store-sync';
 import CrochetBackground from './CrochetBackground';
 import styles from './AuthPage.module.css';
+import { isValidIndianMobile } from '@/lib/india-localization';
 
 type Mode = 'LOGIN' | 'REGISTER' | 'FORGOT_REQUEST' | 'FORGOT_VERIFY';
 
@@ -218,12 +219,13 @@ function CustomerAuthPage() {
       setError('Please enter your full name.');
       return;
     }
-    if (!email || !email.includes('@')) {
+    const cleanEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
       setError('Please enter a valid email address.');
       return;
     }
-    if (phone && phone.trim().length > 0 && phone.trim().length !== 10) {
-      setError('Mobile number must be exactly 10 digits.');
+    if (phone && phone.trim().length > 0 && !isValidIndianMobile(phone)) {
+      setError('Please enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.');
       return;
     }
     setError(null);
@@ -233,7 +235,7 @@ function CustomerAuthPage() {
       const res = await fetch('/api/auth/register-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, name }),
+        body: JSON.stringify({ email: email.trim().toLowerCase(), name: name.trim(), phone: phone.trim() }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Failed to send OTP');
