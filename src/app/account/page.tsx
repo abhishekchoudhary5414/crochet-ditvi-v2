@@ -359,7 +359,7 @@ export default function AccountPage() {
   const firstName = user?.name?.split(' ')[0] || '';
   const primary = addresses.find((a) => a.isDefault) || addresses[0];
   const shopButton = (
-    <Link href="/shop" className={styles.btn}><ShoppingBag size={16} /> Shop bracelets <ArrowRight size={16} /></Link>
+    <Link href="/shop" className={styles.btn}><ShoppingBag size={16} /> Shop Crochets <ArrowRight size={16} /></Link>
   );
 
   if (loading) {
@@ -548,7 +548,7 @@ export default function AccountPage() {
                     <PageHead
                       title="Your orders"
                       text={`${orders.length} ${orders.length === 1 ? 'order' : 'orders'} so far.`}
-                      action={<Link href="/shop" className={styles.btn}><Sparkles size={16} /> Shop bracelets <ArrowRight size={16} /></Link>}
+                      action={<Link href="/shop" className={styles.btn}><Sparkles size={16} /> Shop Crochets <ArrowRight size={16} /></Link>}
                     />
 
                     {orders.length === 0 ? (

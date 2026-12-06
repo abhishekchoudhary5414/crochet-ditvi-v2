@@ -6,7 +6,7 @@ export async function POST(req: Request) {
   try {
     const formData = await req.formData();
     const file = formData.get('file') as File;
-    const category = (formData.get('category') as string) || 'astrology-bracelets';
+    const category = (formData.get('category') as string) || 'ditvi-crochet-website-uploads';
 
     if (!file) {
       return NextResponse.json({ error: 'No file provided' }, { status: 400 });

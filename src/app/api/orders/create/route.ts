@@ -236,7 +236,7 @@ export async function POST(req: Request) {
         amount: Math.round(calc.total * 100),
         currency: 'INR',
         name: 'Ditvi Crochet',
-        description: `Order ${orderNumber} - Consecrated Astrology Bracelets`,
+        description: `Order ${orderNumber} - Crochet Creations`,
       },
     });
   } catch (error: any) {

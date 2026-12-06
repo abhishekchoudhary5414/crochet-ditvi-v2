@@ -526,7 +526,7 @@ export default function CartPage() {
             <ShoppingBagIcon className={styles.emptyIcon} />
             <h2 className={styles.emptyTitle}>Your Ditvi Crochet Cart is Empty</h2>
             <p className={styles.emptyText}>
-              Explore energized crystal bracelets, Rudraksha, and crochet items crafted for harmony.
+              Explore our collection and add Handmade Crochet creations to your cart..
             </p>
             <Link href="/shop" className={styles.shopBtn}>
               Explore Crochet Items
