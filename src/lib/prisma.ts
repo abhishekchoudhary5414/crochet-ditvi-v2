@@ -107,6 +107,10 @@ const FIELD_ALIASES: Record<string, string> = {
   streetArea: 'address_line2',
   pinCode: 'pincode',
   isDefault: 'is_default',
+  isUsed: 'is_used',
+  usedAt: 'used_at',
+  customerName: 'customer_name',
+  paymentStatus: 'payment_status',
 };
 
 const QUERY_RELATION_ALIASES: Record<string, string> = {
