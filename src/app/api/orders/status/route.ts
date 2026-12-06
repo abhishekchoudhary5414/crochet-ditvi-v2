@@ -11,25 +11,35 @@ export async function GET(req: Request) {
   try {
     const order = await prisma.order.findFirst({
       where: {
-        orderNumber: {
+        order_number: {
           equals: orderNumber,
           mode: 'insensitive',
         },
       },
       select: {
-        orderNumber: true,
-        paymentMethod: true,
-        paymentStatus: true,
-        shippingStatus: true,
-        trackingNumber: true,
-        trackingCourier: true,
-        createdAt: true,
+        order_number: true,
+        payment_method: true,
+        payment_status: true,
+        status: true,
+        tracking_number: true,
+        shipping_provider: true,
+        created_at: true,
       },
     });
     if (!order) return NextResponse.json({ error: 'Order not found' }, { status: 404 });
 
+    const normalizedOrder = {
+      orderNumber: order.orderNumber,
+      paymentMethod: order.paymentMethod,
+      paymentStatus: order.paymentStatus,
+      shippingStatus: order.shippingStatus,
+      trackingNumber: order.trackingNumber,
+      trackingCourier: order.trackingCourier,
+      createdAt: order.createdAt,
+    };
+
     return NextResponse.json(
-      { order },
+      { order: normalizedOrder },
       { headers: { 'Cache-Control': 'private, no-store, max-age=0' } }
     );
   } catch (error: unknown) {

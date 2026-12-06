@@ -27,7 +27,7 @@ export async function POST(req: Request) {
     const updated = await prisma.$transaction(async (tx: any) => {
       const cancelled = await tx.order.update({
         where: { id: orderId },
-        data: { paymentStatus: 'CANCELLED', shippingStatus: 'CANCELLED' },
+        data: { payment_status: 'CANCELLED', status: 'CANCELLED' },
       });
       await recordStatusRelease(tx, orderId, 'CANCELLATION', 'Inventory released by customer cancellation');
       return cancelled;

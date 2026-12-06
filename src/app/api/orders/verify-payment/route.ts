@@ -38,29 +38,29 @@ export async function POST(req: Request) {
     if (!isValid) {
       await prisma.order.update({
         where: { id: orderId },
-        data: { paymentStatus: 'FAILED' },
+        data: { payment_status: 'FAILED' },
       });
       return NextResponse.json({ error: 'Invalid payment signature' }, { status: 400 });
     }
 
-    // Atomically claim the PENDING-to-PAID transition to avoid duplicate emails/restock.
     const paidTransition = await prisma.order.updateMany({
-      where: { id: orderId, paymentStatus: 'PENDING' },
+      where: { id: orderId, payment_status: 'PENDING' },
       data: {
-        paymentStatus: 'PAID',
-        razorpayPaymentId,
-        razorpaySignature,
-        shippingStatus: 'PROCESSING',
+        payment_status: 'PAID',
+        razorpay_payment_id: razorpayPaymentId,
+        razorpay_signature: razorpaySignature,
+        status: 'PROCESSING',
       },
     });
 
     if (paidTransition.count === 0) {
       const alreadyPaid = await prisma.order.findUnique({ where: { id: orderId } });
+      const isPaid = alreadyPaid?.paymentStatus === 'PAID';
       return NextResponse.json({
-        success: alreadyPaid?.paymentStatus === 'PAID',
-        message: alreadyPaid?.paymentStatus === 'PAID' ? 'Payment already verified' : 'Payment could not be confirmed',
+        success: isPaid,
+        message: isPaid ? 'Payment already verified' : 'Payment could not be confirmed',
         order: alreadyPaid,
-      }, { status: alreadyPaid?.paymentStatus === 'PAID' ? 200 : 409 });
+      }, { status: isPaid ? 200 : 409 });
     }
 
     const updatedOrder = await prisma.order.findUnique({ where: { id: orderId } });

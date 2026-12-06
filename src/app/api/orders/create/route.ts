@@ -75,20 +75,20 @@ export async function POST(req: Request) {
       const itemTotal = unitPrice * item.quantity;
       subtotal += itemTotal;
       orderItemsData.push({
-        productId: prod.id,
-        productName: prod.name,
-        productSku: prod.sku,
+        product_id: prod.id,
+        product_name: prod.name,
+        product_sku: prod.sku,
         quantity: item.quantity,
-        unitPrice,
-        giftWrap: Boolean(item.giftWrap),
-        giftWrapPrice: item.giftWrap ? Number(prod.giftWrapPrice || 0) : 0,
+        unit_price: unitPrice,
+        gift_wrap: Boolean(item.giftWrap),
+        gift_wrap_price: item.giftWrap ? Number(prod.giftWrapPrice || 0) : 0,
         colors: item.color ? [item.color] : [],
-        personalNote: [
+        personal_note: [
           item.wristSize ? `Size: ${item.wristSize}` : null,
           item.color ? `Colour: ${item.color}` : null,
         ].filter(Boolean).join(' · ') || null,
-        discountAmount: 0,
-        taxAmount: 0,
+        discount_amount: 0,
+        tax_amount: 0,
         total_price: itemTotal,
       });
       emailItems.push({
@@ -169,11 +169,11 @@ export async function POST(req: Request) {
     const order = await prisma.$transaction(async (tx: any) => {
       const created = await tx.order.create({
         data: {
-          orderNumber,
-          customerName,
-          customerEmail,
-          customerPhone,
-          shippingAddress: {
+          order_number: orderNumber,
+          customer_name: customerName,
+          customer_email: customerEmail,
+          customer_phone: customerPhone,
+          shipping_address: {
             flatBuilding,
             streetArea,
             landmark: landmark || null,
@@ -183,7 +183,7 @@ export async function POST(req: Request) {
             phone: customerPhone,
             name: customerName,
           },
-          billingAddress: {
+          billing_address: {
             flatBuilding,
             streetArea,
             landmark: landmark || null,
@@ -194,16 +194,16 @@ export async function POST(req: Request) {
             name: customerName,
           },
           subtotal,
-          discountAmount,
-          couponCode: couponCode ? couponCode.toUpperCase() : null,
-          shippingFee: calc.shippingFee,
-          taxAmount: calc.taxAmount,
-          totalAmount: calc.total,
-          paymentMethod,
-          paymentStatus,
-          razorpayOrderId,
-          shippingStatus: 'PROCESSING',
-          orderItems: {
+          discount_amount: discountAmount,
+          coupon_code: couponCode ? couponCode.toUpperCase() : null,
+          shipping_amount: calc.shippingFee,
+          tax_amount: calc.taxAmount,
+          total_amount: calc.total,
+          payment_method: paymentMethod,
+          payment_status: paymentStatus,
+          razorpay_order_id: razorpayOrderId,
+          status: 'PROCESSING',
+          order_items: {
             create: orderItemsData,
           },
         },

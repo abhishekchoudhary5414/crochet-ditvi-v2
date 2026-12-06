@@ -66,16 +66,39 @@ const FIELD_ALIASES: Record<string, string> = {
   isPersonalized: 'is_personalized',
   categoryId: 'category_id',
   userId: 'user_id',
+  couponId: 'coupon_id',
+  customerName: 'customer_name',
   customerEmail: 'customer_email',
-  orderNumber: 'order_number',
+  customerPhone: 'customer_phone',
+  shippingAddress: 'shipping_address',
+  billingAddress: 'billing_address',
+  subtotal: 'subtotal',
+  discountAmount: 'discount_amount',
+  couponCode: 'coupon_code',
+  shippingFee: 'shipping_amount',
+  shippingAmount: 'shipping_amount',
+  taxAmount: 'tax_amount',
   totalAmount: 'total_amount',
-  cartId: 'cart_id',
-  guestTokenHash: 'guest_token_hash',
-  wishlistId: 'wishlist_id',
-  orderId: 'order_id',
+  paymentMethod: 'payment_method',
+  paymentStatus: 'payment_status',
+  razorpayOrderId: 'razorpay_order_id',
+  razorpayPaymentId: 'razorpay_payment_id',
+  razorpaySignature: 'razorpay_signature',
+  customerNote: 'customer_note',
+  shippingProvider: 'shipping_provider',
+  shippingStatus: 'status',
+  trackingCourier: 'shipping_provider',
+  trackingNumber: 'tracking_number',
+  trackingUrl: 'tracking_url',
+  shippedAt: 'shipped_at',
+  deliveredAt: 'delivered_at',
+  cancelledAt: 'cancelled_at',
   anonymousVisitorId: 'anonymous_visitor_id',
   firstSeenAt: 'first_seen_at',
   lastSeenAt: 'last_seen_at',
+  startedAt: 'started_at',
+  lastActivityAt: 'last_activity_at',
+  endedAt: 'ended_at',
   landingPage: 'landing_page',
   previousPage: 'previous_page',
   trafficSource: 'traffic_source',
@@ -83,34 +106,19 @@ const FIELD_ALIASES: Record<string, string> = {
   utmMedium: 'utm_medium',
   utmCampaign: 'utm_campaign',
   deviceType: 'device_type',
+  browser: 'browser',
   operatingSystem: 'operating_system',
-  sessionId: 'session_id',
-  visitorId: 'visitor_id',
-  startedAt: 'started_at',
-  lastActivityAt: 'last_activity_at',
-  endedAt: 'ended_at',
   pageUrl: 'page_url',
   pagePath: 'page_path',
   pageTitle: 'page_title',
   viewedAt: 'viewed_at',
   engagementDuration: 'engagement_duration',
+  visitorId: 'visitor_id',
+  sessionId: 'session_id',
   eventName: 'event_name',
   eventData: 'event_data',
   isConversion: 'is_conversion',
-  idempotencyKey: 'idempotency_key',
   occurredAt: 'occurred_at',
-  orderItemId: 'order_item_id',
-  isVerifiedPurchase: 'is_verified_purchase',
-  isApproved: 'is_approved',
-  fullName: 'full_name',
-  flatBuilding: 'address_line1',
-  streetArea: 'address_line2',
-  pinCode: 'pincode',
-  isDefault: 'is_default',
-  isUsed: 'is_used',
-  usedAt: 'used_at',
-  customerName: 'customer_name',
-  paymentStatus: 'payment_status',
 };
 
 const QUERY_RELATION_ALIASES: Record<string, string> = {
@@ -123,6 +131,9 @@ const QUERY_RELATION_ALIASES: Record<string, string> = {
   items: 'cart_items',
   product: 'products',
   inventoryMovements: 'inventory_movements',
+  analyticsSessions: 'analytics_sessions',
+  analyticsPageViews: 'analytics_page_views',
+  analyticsEvents: 'analytics_events',
 };
 
 function translateInput(value: any): any {
@@ -188,6 +199,13 @@ function normalizeOutput(value: any): any {
   if ('created_at' in value) out.createdAt = value.created_at;
   if ('updated_at' in value) out.updatedAt = value.updated_at;
   if ('status' in value) out.shippingStatus = value.status;
+  if ('payment_method' in value) out.paymentMethod = value.payment_method;
+  if ('payment_status' in value) out.paymentStatus = value.payment_status;
+  if ('shipping_amount' in value) out.shippingFee = value.shipping_amount;
+  if ('shipping_amount' in value) out.shippingAmount = value.shipping_amount;
+  if ('shipping_provider' in value) out.trackingCourier = value.shipping_provider;
+  if ('tracking_number' in value) out.trackingNumber = value.tracking_number;
+  if ('tracking_url' in value) out.trackingUrl = value.tracking_url;
   if ('order_items' in value) out.items = normalizeOutput(value.order_items);
   if ('address_line1' in value) out.flatBuilding = value.address_line1;
   if ('address_line2' in value) out.streetArea = value.address_line2;
@@ -201,6 +219,34 @@ function normalizeOutput(value: any): any {
     out.settingKey = value.setting_key;
     out.setting_key = value.setting_key;
   }
+  if ('anonymous_visitor_id' in value) out.anonymousVisitorId = value.anonymous_visitor_id;
+  if ('first_seen_at' in value) out.firstSeenAt = value.first_seen_at;
+  if ('last_seen_at' in value) out.lastSeenAt = value.last_seen_at;
+  if ('started_at' in value) out.startedAt = value.started_at;
+  if ('last_activity_at' in value) out.lastActivityAt = value.last_activity_at;
+  if ('ended_at' in value) out.endedAt = value.ended_at;
+  if ('landing_page' in value) out.landingPage = value.landing_page;
+  if ('previous_page' in value) out.previousPage = value.previous_page;
+  if ('traffic_source' in value) out.trafficSource = value.traffic_source;
+  if ('utm_source' in value) out.utmSource = value.utm_source;
+  if ('utm_medium' in value) out.utmMedium = value.utm_medium;
+  if ('utm_campaign' in value) out.utmCampaign = value.utm_campaign;
+  if ('device_type' in value) out.deviceType = value.device_type;
+  if ('operating_system' in value) out.operatingSystem = value.operating_system;
+  if ('page_url' in value) out.pageUrl = value.page_url;
+  if ('page_path' in value) out.pagePath = value.page_path;
+  if ('page_title' in value) out.pageTitle = value.page_title;
+  if ('viewed_at' in value) out.viewedAt = value.viewed_at;
+  if ('engagement_duration' in value) out.engagementDuration = value.engagement_duration;
+  if ('visitor_id' in value) out.visitorId = value.visitor_id;
+  if ('session_id' in value) out.sessionId = value.session_id;
+  if ('event_name' in value) out.eventName = value.event_name;
+  if ('event_data' in value) out.eventData = value.event_data;
+  if ('is_conversion' in value) out.isConversion = value.is_conversion;
+  if ('occurred_at' in value) out.occurredAt = value.occurred_at;
+  if ('analytics_sessions' in value) out.analyticsSessions = normalizeOutput(value.analytics_sessions);
+  if ('analytics_page_views' in value) out.analyticsPageViews = normalizeOutput(value.analytics_page_views);
+  if ('analytics_events' in value) out.analyticsEvents = normalizeOutput(value.analytics_events);
   return out;
 }
 

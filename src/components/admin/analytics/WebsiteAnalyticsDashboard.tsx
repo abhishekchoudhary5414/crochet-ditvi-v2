@@ -440,6 +440,7 @@ export default function WebsiteAnalyticsDashboard() {
         .sort((a, b) => b.pageViews - a.pageViews)
         .slice(0, 6)
         .map((p) => ({
+          key: p.pagePath || p.pageUrl || p.pageTitle || 'unknown-page',
           name: clip(p.pageTitle || p.pagePath, 20),
           views: p.pageViews,
           bounce: Number(p.bounceRate.toFixed(1)),
@@ -594,7 +595,7 @@ export default function WebsiteAnalyticsDashboard() {
                 <PieChart>
                   <Pie data={devices} dataKey="value" nameKey="name" innerRadius="62%" outerRadius="88%" paddingAngle={3} stroke="none" isAnimationActive={false}>
                     {devices.map((row, i) => (
-                      <Cell key={row.name} fill={COLORS[i % COLORS.length]} />
+                      <Cell key={`${row.name}-${i}`} fill={COLORS[i % COLORS.length]} />
                     ))}
                   </Pie>
                   <Tooltip content={<ChartTip />} />
@@ -609,7 +610,7 @@ export default function WebsiteAnalyticsDashboard() {
               {devices.map((row, i) => {
                 const Icon = DEVICE_ICON[String(row.name).toLowerCase()] ?? Monitor;
                 return (
-                  <li key={row.name}>
+                  <li key={`${row.name}-${i}`}>
                     <span className={styles.legendName}>
                       <Icon size={14} aria-hidden="true" /> {row.name}
                     </span>
@@ -630,7 +631,7 @@ export default function WebsiteAnalyticsDashboard() {
                 <Tooltip content={<ChartTip />} cursor={CURSOR} />
                 <Bar dataKey="value" name="Sessions" radius={[0, 8, 8, 0]} barSize={16} isAnimationActive={false}>
                   {sources.map((row, i) => (
-                    <Cell key={row.name} fill={COLORS[i % COLORS.length]} />
+                    <Cell key={`${row.name}-${i}`} fill={COLORS[i % COLORS.length]} />
                   ))}
                 </Bar>
               </BarChart>
@@ -686,7 +687,7 @@ export default function WebsiteAnalyticsDashboard() {
                 <Tooltip content={<ChartTip />} cursor={CURSOR} />
                 <Bar dataKey="views" name="Views" radius={[0, 8, 8, 0]} barSize={16} isAnimationActive={false}>
                   {topPages.map((row, i) => (
-                    <Cell key={row.name} fill={COLORS[i % COLORS.length]} />
+                    <Cell key={`${row.key}-${i}`} fill={COLORS[i % COLORS.length]} />
                   ))}
                 </Bar>
               </BarChart>
@@ -720,7 +721,7 @@ export default function WebsiteAnalyticsDashboard() {
                   <Tooltip content={<ChartTip />} cursor={CURSOR} />
                   <Bar dataKey="value" name="Events" radius={[6, 6, 0, 0]} isAnimationActive={false}>
                     {events.map((row: any, i: number) => (
-                      <Cell key={row.name} fill={COLORS[i % COLORS.length]} />
+                      <Cell key={`${row.name}-${i}`} fill={COLORS[i % COLORS.length]} />
                     ))}
                   </Bar>
                 </BarChart>

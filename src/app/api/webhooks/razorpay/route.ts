@@ -37,17 +37,17 @@ export async function POST(req: Request) {
 
       if (razorpayOrderId) {
         const existingOrder = await prisma.order.findFirst({
-          where: { razorpayOrderId },
-          include: { orderItems: true },
+          where: { razorpay_order_id: razorpayOrderId },
+          include: { order_items: true },
         });
 
         // Duplicate webhook guard: atomically claim the PENDING-to-PAID transition.
         if (existingOrder && existingOrder.paymentStatus !== 'PAID') {
           const paidTransition = await prisma.order.updateMany({
-            where: { id: existingOrder.id, paymentStatus: 'PENDING' },
+            where: { id: existingOrder.id, payment_status: 'PENDING' },
             data: {
-              paymentStatus: 'PAID',
-              razorpayPaymentId: razorpayPaymentId || existingOrder.razorpayPaymentId,
+              payment_status: 'PAID',
+              razorpay_payment_id: razorpayPaymentId || existingOrder.razorpayPaymentId,
             },
           });
 
@@ -73,8 +73,8 @@ export async function POST(req: Request) {
 
       if (razorpayOrderId) {
         await prisma.order.updateMany({
-          where: { razorpayOrderId, paymentStatus: 'PENDING' },
-          data: { paymentStatus: 'FAILED' },
+          where: { razorpay_order_id: razorpayOrderId, payment_status: 'PENDING' },
+          data: { payment_status: 'FAILED' },
         });
       }
     }

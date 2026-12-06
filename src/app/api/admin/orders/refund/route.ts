@@ -31,7 +31,6 @@ export async function POST(req: Request) {
     let razorpayRefundResult: any = null;
     let refundNotice = '';
 
-    // 1. Process automated refund through Razorpay if requested and not forced offline
     if (order.paymentMethod === 'RAZORPAY' && order.razorpayPaymentId && !forceOfflineRefund) {
       const rzp = getRazorpayClient();
       if (rzp) {
@@ -73,8 +72,8 @@ export async function POST(req: Request) {
     const updated = await prisma.$transaction(async (tx: any) => {
       const refundedOrder = await tx.order.update({
         where: { id: orderId },
-        data: { paymentStatus: 'REFUNDED', shippingStatus: 'REFUNDED' },
-        include: { orderItems: true },
+        data: { payment_status: 'REFUNDED', status: 'REFUNDED' },
+        include: { order_items: true },
       });
       await recordRefundInventory(tx, orderId, returnMap);
       return refundedOrder;
@@ -100,8 +99,8 @@ export async function POST(req: Request) {
       order: updated,
       razorpayRefund: razorpayRefundResult,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error('Refund processing error:', error);
-    return NextResponse.json({ error: error.message || 'Refund failed' }, { status: 500 });
+    return NextResponse.json({ error: 'Refund could not be processed' }, { status: 500 });
   }
 }

@@ -59,10 +59,10 @@ export async function PATCH(req: Request) {
       const updated = await tx.order.update({
         where: { id: orderId },
         data: {
-          ...(shippingStatus ? { shippingStatus } : {}),
-          ...(newPaymentStatus ? { paymentStatus: newPaymentStatus } : {}),
-          ...(trackingNumber ? { trackingNumber: trackingNumber.trim() } : {}),
-          ...(trackingCourier ? { trackingCourier: trackingCourier.trim() } : {}),
+          ...(shippingStatus ? { status: shippingStatus } : {}),
+          ...(newPaymentStatus ? { payment_status: newPaymentStatus } : {}),
+          ...(trackingNumber ? { tracking_number: trackingNumber.trim() } : {}),
+          ...(trackingCourier ? { shipping_provider: trackingCourier.trim() } : {}),
         },
       });
 

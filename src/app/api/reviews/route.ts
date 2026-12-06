@@ -111,20 +111,19 @@ export async function POST(req: Request) {
 
     const deliveredOrder = await prisma.order.findFirst({
       where: {
-        userId: verifiedUserId,
-        shippingStatus: 'DELIVERED',
-        orderItems: {
+        user_id: verifiedUserId,
+        status: 'DELIVERED',
+        order_items: {
           some: {
-            productId,
+            product_id: productId,
           },
         },
       },
-      include: {
-        orderItems: {
-          where: { productId },
-          select: { id: true },
-          take: 1,
-        },
+      select: {
+        id: true,
+        order_number: true,
+        status: true,
+        delivered_at: true,
       },
     });
 
@@ -135,19 +134,25 @@ export async function POST(req: Request) {
       );
     }
 
-    const verifiedOrderItem = deliveredOrder.orderItems?.[0];
+    const verifiedOrderItem = await prisma.orderItem.findFirst({
+      where: {
+        order_id: deliveredOrder.id,
+        product_id: productId,
+      },
+      select: { id: true },
+    });
 
     const newReview = await prisma.review.create({
       data: {
-        productId,
-        userId: verifiedUserId,
-        orderItemId: verifiedOrderItem?.id || null,
+        product_id: productId,
+        user_id: verifiedUserId,
+        order_item_id: verifiedOrderItem?.id || null,
         author: authorName,
         rating: numericRating,
         title: cleanTitle,
         comment: cleanComment,
-        isVerifiedPurchase: true,
-        isApproved: true,
+        is_verified_purchase: true,
+        is_approved: true,
       },
     });
 
@@ -164,7 +169,7 @@ export async function POST(req: Request) {
       where: { id: productId },
       data: {
         rating: newAvg,
-        reviewCount: newCount,
+        review_count: newCount,
       },
     });
 

@@ -20,19 +20,19 @@ export async function GET(req: Request) {
     const { start, end, previousStart, previousEnd } = parseAnalyticsRange(new URL(req.url).searchParams);
 
     const [visitors, previousVisitors, pageViews, previousPageViews, sessions, previousSessions, conversions, previousConversions] = await Promise.all([
-      prisma.analyticsVisitor.count({ where: { lastSeenAt: { gte: start, lte: end } } }),
-      prisma.analyticsVisitor.count({ where: { lastSeenAt: { gte: previousStart, lte: previousEnd } } }),
-      prisma.analyticsPageView.count({ where: { viewedAt: { gte: start, lte: end } } }),
-      prisma.analyticsPageView.count({ where: { viewedAt: { gte: previousStart, lte: previousEnd } } }),
-      prisma.analyticsSession.findMany({ where: { startedAt: { gte: start, lte: end } }, select: { id: true } }),
-      prisma.analyticsSession.findMany({ where: { startedAt: { gte: previousStart, lte: previousEnd } }, select: { id: true } }),
-      prisma.analyticsEvent.findMany({ where: { isConversion: true, occurredAt: { gte: start, lte: end } }, select: { visitorId: true } }),
-      prisma.analyticsEvent.findMany({ where: { isConversion: true, occurredAt: { gte: previousStart, lte: previousEnd } }, select: { visitorId: true } }),
+      prisma.analyticsVisitor.count({ where: { last_seen_at: { gte: start, lte: end } } }),
+      prisma.analyticsVisitor.count({ where: { last_seen_at: { gte: previousStart, lte: previousEnd } } }),
+      prisma.analyticsPageView.count({ where: { viewed_at: { gte: start, lte: end } } }),
+      prisma.analyticsPageView.count({ where: { viewed_at: { gte: previousStart, lte: previousEnd } } }),
+      prisma.analyticsSession.findMany({ where: { started_at: { gte: start, lte: end } }, select: { id: true } }),
+      prisma.analyticsSession.findMany({ where: { started_at: { gte: previousStart, lte: previousEnd } }, select: { id: true } }),
+      prisma.analyticsEvent.findMany({ where: { is_conversion: true, occurred_at: { gte: start, lte: end } }, select: { visitor_id: true } }),
+      prisma.analyticsEvent.findMany({ where: { is_conversion: true, occurred_at: { gte: previousStart, lte: previousEnd } }, select: { visitor_id: true } }),
     ]);
 
     const currentSessionIds = sessions.map((s: any) => s.id);
     const currentViews = currentSessionIds.length
-      ? await prisma.analyticsPageView.findMany({ where: { sessionId: { in: currentSessionIds } }, select: { sessionId: true } })
+      ? await prisma.analyticsPageView.findMany({ where: { session_id: { in: currentSessionIds } }, select: { session_id: true } })
       : [];
     const currentViewCounts = new Map<string, number>();
     for (const view of currentViews as any[]) {
@@ -46,7 +46,7 @@ export async function GET(req: Request) {
 
     const previousSessionIds = previousSessions.map((s: any) => s.id);
     const previousViews = previousSessionIds.length
-      ? await prisma.analyticsPageView.findMany({ where: { sessionId: { in: previousSessionIds } }, select: { sessionId: true } })
+      ? await prisma.analyticsPageView.findMany({ where: { session_id: { in: previousSessionIds } }, select: { session_id: true } })
       : [];
     const previousViewCounts = new Map<string, number>();
     for (const view of previousViews as any[]) {
