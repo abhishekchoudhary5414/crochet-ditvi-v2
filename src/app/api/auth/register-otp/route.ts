@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { sendRegistrationOTP } from '@/lib/registration-otp';
+import { getEmailSendError } from '@/lib/email';
 
 export async function POST(req: Request) {
   try {
@@ -24,11 +25,13 @@ export async function POST(req: Request) {
       process.env.SMTP_USER &&
       (process.env.SMTP_PASSWORD || process.env.SMTP_PASS)
     );
+    const diagnostic = process.env.NODE_ENV === 'production'
+      ? { smtpConfigured, smtpError: getEmailSendError() }
+      : undefined;
+
     return NextResponse.json({
       error: message,
-      diagnostic: process.env.NODE_ENV === 'production'
-        ? { smtpConfigured }
-        : undefined,
+      diagnostic,
     }, { status: 400 });
   }
 }
