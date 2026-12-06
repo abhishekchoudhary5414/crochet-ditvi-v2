@@ -61,6 +61,10 @@ interface OrderItem {
   city: string;
   state: string;
   pinCode: string;
+  addressLine1?: string;
+  addressLine2?: string;
+  shippingAddress?: any;
+  billingAddress?: any;
   subtotal?: number;
   discountAmount?: number;
   couponCode?: string | null;
@@ -177,7 +181,55 @@ const handleImgError = (e: React.SyntheticEvent<HTMLImageElement>) => {
   if (!img.src.includes(FALLBACK_IMAGE)) img.src = FALLBACK_IMAGE;
 };
 
-const addressLine = (o: OrderItem) => [o.flatBuilding, o.streetArea].filter(Boolean).join(', ');
+const addressLine = (o: OrderItem) => {
+  const address = o.shippingAddress && typeof o.shippingAddress === 'object'
+    ? o.shippingAddress
+    : o.billingAddress && typeof o.billingAddress === 'object'
+      ? o.billingAddress
+      : {};
+
+  return [
+    o.flatBuilding,
+    o.streetArea,
+    o.addressLine1,
+    o.addressLine2,
+    address.addressLine1,
+    address.address_line1,
+    address.flatBuilding,
+    address.addressLine2,
+    address.address_line2,
+    address.streetArea,
+  ].filter((value, index, values): value is string =>
+    typeof value === 'string' && value.trim().length > 0 && values.indexOf(value) === index
+  ).join(', ');
+};
+
+const cityFromAddress = (o: OrderItem) => {
+  const address = o.shippingAddress && typeof o.shippingAddress === 'object'
+    ? o.shippingAddress
+    : o.billingAddress && typeof o.billingAddress === 'object'
+      ? o.billingAddress
+      : {};
+  return o.city || address.city || '';
+};
+
+const stateFromAddress = (o: OrderItem) => {
+  const address = o.shippingAddress && typeof o.shippingAddress === 'object'
+    ? o.shippingAddress
+    : o.billingAddress && typeof o.billingAddress === 'object'
+      ? o.billingAddress
+      : {};
+  return o.state || address.state || '';
+};
+
+const pinCodeFromAddress = (o: OrderItem) => {
+  const address = o.shippingAddress && typeof o.shippingAddress === 'object'
+    ? o.shippingAddress
+    : o.billingAddress && typeof o.billingAddress === 'object'
+      ? o.billingAddress
+      : {};
+  return o.pinCode || address.pinCode || address.pincode || address.pin_code || '';
+};
 
 /* ------------------------------------------------------------------ */
 /* Memoised table row                                                  */
@@ -388,7 +440,7 @@ const DetailModal = memo(function DetailModal({ order, onClose, onPrintLabel }: 
               <span>{addressLine(order)}</span>
               {order.landmark && <span>Landmark: {order.landmark}</span>}
               <span>
-                {order.city}, {order.state} — <strong>{order.pinCode}</strong>
+                {cityFromAddress(order)}, {stateFromAddress(order)} — <strong>{pinCodeFromAddress(order)}</strong>
               </span>
               {order.trackingNumber && (
                 <span className={styles.trackingLine}>
@@ -493,9 +545,9 @@ const LabelModal = memo(function LabelModal({ order, onClose }: LabelModalProps)
                 <div className={styles.labelAddressText}>{addressLine(order)}</div>
                 {order.landmark && <div className={styles.labelAddressText}>Landmark: {order.landmark}</div>}
                 <div className={styles.labelAddressText}>
-                  {order.city}, {order.state}
+                  {cityFromAddress(order)}, {stateFromAddress(order)}
                 </div>
-                <div className={styles.labelPinCode}>PIN: {order.pinCode}</div>
+                <div className={styles.labelPinCode}>PIN: {pinCodeFromAddress(order)}</div>
                 <div className={styles.labelAddressText}>
                   <strong>Phone:</strong> {order.customerPhone}
                 </div>
@@ -601,7 +653,33 @@ export default function OrdersSection({ onRefundOrder, onUpdateStatus, filterMod
       const res = await fetch('/api/admin/orders', { signal: controller.signal });
       if (res.ok) {
         const data = await res.json();
-        if (data.orders) setOrders(data.orders);
+        if (data.orders) {
+          const normalized = data.orders.map((order: any) => {
+            const address = order.shippingAddress && typeof order.shippingAddress === 'object'
+              ? order.shippingAddress
+              : order.shipping_address && typeof order.shipping_address === 'object'
+                ? order.shipping_address
+                : {};
+            const billing = order.billingAddress && typeof order.billingAddress === 'object'
+              ? order.billingAddress
+              : order.billing_address && typeof order.billing_address === 'object'
+                ? order.billing_address
+                : {};
+            const source = Object.keys(address).length > 0 ? address : billing;
+
+            return {
+              ...order,
+              shippingAddress: source,
+              flatBuilding: order.flatBuilding ?? order.flatBuildingAddress ?? source.addressLine1 ?? source.address_line1 ?? source.flatBuilding ?? '',
+              streetArea: order.streetArea ?? source.addressLine2 ?? source.address_line2 ?? source.streetArea ?? '',
+              landmark: order.landmark ?? source.landmark ?? '',
+              city: order.city ?? source.city ?? '',
+              state: order.state ?? source.state ?? '',
+              pinCode: order.pinCode ?? order.pincode ?? source.pinCode ?? source.pincode ?? source.pin_code ?? '',
+            };
+          });
+          setOrders(normalized);
+        }
       }
     } catch (err: any) {
       if (err?.name !== 'AbortError') console.error('Error fetching orders:', err);
