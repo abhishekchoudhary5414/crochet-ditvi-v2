@@ -41,28 +41,30 @@ export async function POST(req: Request) {
           include: { orderItems: true },
         });
 
-        // Duplicate webhook guard
+        // Duplicate webhook guard: atomically claim the PENDING-to-PAID transition.
         if (existingOrder && existingOrder.paymentStatus !== 'PAID') {
-          await prisma.order.update({
-            where: { id: existingOrder.id },
+          const paidTransition = await prisma.order.updateMany({
+            where: { id: existingOrder.id, paymentStatus: 'PENDING' },
             data: {
               paymentStatus: 'PAID',
               razorpayPaymentId: razorpayPaymentId || existingOrder.razorpayPaymentId,
             },
           });
 
-          await sendOrderConfirmationEmail({
-            to: existingOrder.customerEmail,
-            customerName: existingOrder.customerName,
-            orderNumber: existingOrder.orderNumber,
-            totalAmount: Number(existingOrder.totalAmount),
-            items: existingOrder.orderItems.map((item: any) => ({
-              name: item.productName,
-              quantity: item.quantity,
-              price: Number(item.unitPrice),
-            })),
-            paymentMethod: existingOrder.paymentMethod,
-          });
+          if (paidTransition.count > 0) {
+            await sendOrderConfirmationEmail({
+              to: existingOrder.customerEmail,
+              customerName: existingOrder.customerName,
+              orderNumber: existingOrder.orderNumber,
+              totalAmount: Number(existingOrder.totalAmount),
+              items: existingOrder.orderItems.map((item: any) => ({
+                name: item.productName,
+                quantity: item.quantity,
+                price: Number(item.unitPrice),
+              })),
+              paymentMethod: existingOrder.paymentMethod,
+            });
+          }
         }
       }
     } else if (event === 'payment.failed') {
