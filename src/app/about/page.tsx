@@ -9,17 +9,25 @@ import WhatsAppFloat from '@/components/whatsapp/WhatsAppFloat';
 import BreadcrumbNav from '@/components/common/BreadcrumbNav';
 import siteConfig from '@/data/site-config.json';
 import {
-  Sparkles,
-  ShieldCheck,
-  Award,
-  HeartHandshake,
-  Compass,
   ArrowRight,
-  MapPin,
-  PhoneCall,
+  BookMarked,
   Clock,
+  Flower2,
+  Gift,
+  HandHeart,
+  Heart,
+  KeyRound,
   Layers,
+  MapPin,
+  MessageCircle,
+  PhoneCall,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Truck,
 } from 'lucide-react';
+import { ChainStitches, CrochetHook, StitchField, YarnBall } from './Decor';
+import { ColourStudio, ProcessTabs } from './AboutClient';
 import styles from './About.module.css';
 
 export const metadata: Metadata = {
@@ -41,294 +49,369 @@ export const metadata: Metadata = {
 
 export const revalidate = 60;
 
+/* ---------- Static content (created once per module load) ---------- */
+
+const CHIPS = ['Keychains', 'Bookmarks', 'Flowers', 'Bags', 'Toys', 'Custom gifts'] as const;
+
+const FACTS = [
+  { label: 'Every piece crocheted by hand', value: 'By hand', Icon: HandHeart },
+  { label: 'Soft, durable yarn with material details listed', value: 'Soft yarn', Icon: Layers },
+  { label: 'Colours and names on many products', value: 'Custom', Icon: Sparkles },
+  { label: 'Delivered by courier across India', value: 'All India', Icon: Truck },
+] as const;
+
+const PILLARS = [
+  {
+    Icon: HandHeart,
+    title: 'Made by a real maker',
+    desc: 'Each piece is crocheted stitch by stitch, so every flower, toy, bag or accessory has a carefully finished handmade character.',
+  },
+  {
+    Icon: Layers,
+    title: 'Soft, carefully chosen yarn',
+    desc: 'We choose comfortable, durable yarns that suit the finished product, with clear material details on every listing.',
+  },
+  {
+    Icon: Sparkles,
+    title: 'Colours made your way',
+    desc: 'Many products can be personalised with your colours, initials or small gift details where customisation is available.',
+  },
+  {
+    Icon: ShieldCheck,
+    title: 'Checked before it ships',
+    desc: 'Stitches, seams, finishing and packaging are checked before each order leaves our workspace.',
+  },
+] as const;
+
+const FALLBACK_COLLECTIONS = [
+  { name: 'Keychains', desc: 'Small crochet charms for bags, keys and return gifts.' },
+  { name: 'Bookmarks', desc: 'Soft, slim bookmarks for readers and book lovers.' },
+  { name: 'Flowers', desc: 'Crochet blooms that never wilt, singly or as bouquets.' },
+  { name: 'Bags and toys', desc: 'Handmade bags and little amigurumi friends.' },
+] as const;
+
+const COLLECTION_ICONS = [KeyRound, BookMarked, Flower2, ShoppingBag, Heart, Gift] as const;
+
+const FAQS = [
+  {
+    q: 'Can I choose my own colours?',
+    a: 'Yes, on many products. Open the product page or message us on WhatsApp with the colours you want, and we will confirm what is possible.',
+  },
+  {
+    q: 'How long does a made-to-order piece take?',
+    a: 'It depends on the size and detail of the piece. We confirm the making time on WhatsApp before you pay.',
+  },
+  {
+    q: 'Do you deliver across India?',
+    a: 'Yes. Finished pieces are packed carefully and sent by courier to addresses across India.',
+  },
+  {
+    q: 'How should I care for crochet items?',
+    a: 'Spot clean or hand wash gently in cool water, then dry flat in the shade. Avoid wringing or hanging wet pieces.',
+  },
+] as const;
+
+const faqJsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: FAQS.map((f) => ({
+    '@type': 'Question',
+    name: f.q,
+    acceptedAnswer: { '@type': 'Answer', text: f.a },
+  })),
+});
+
+/* ---------- Page ---------- */
+
 export default async function AboutPage() {
-  const pillars = [
-    {
-      icon: <Sparkles className={styles.pillarIcon} size={28} />,
-      title: 'Handmade by a Real Maker',
-      desc: 'Each piece is crocheted stitch by stitch, giving every flower, toy, bag or accessory a carefully finished handmade character.',
-    },
-    {
-      icon: <ShieldCheck className={styles.pillarIcon} size={28} />,
-      title: 'Soft, Carefully Selected Yarn',
-      desc: 'We choose comfortable and durable yarns suited to the finished product, with clear material details on every listing.',
-    },
-    {
-      icon: <Layers className={styles.pillarIcon} size={28} />,
-      title: 'Colours Made Your Way',
-      desc: 'Many products can be personalised with your preferred colours, initials or small gift details where customisation is available.',
-    },
-    {
-      icon: <Award className={styles.pillarIcon} size={28} />,
-      title: 'Thoughtful Quality Checks',
-      desc: 'Stitches, seams, finishing and packaging are checked before each order leaves our workspace for delivery across India.',
-    },
-  ];
-
-  const steps = [
-    {
-      step: '01',
-      title: 'Choose the Piece',
-      desc: 'Choose a ready-made crochet keychain, bookmark, flower, toy, bag or personalised gift from the Ditvi Crochet catalogue.',
-    },
-    {
-      step: '02',
-      title: 'Select Colours and Details',
-      desc: 'For made-to-order pieces, confirm the colour, size or personalised name so the making process begins with the right details.',
-    },
-    {
-      step: '03',
-      title: 'Crochet and Finish by Hand',
-      desc: 'Our team crochets, stuffs or assembles the item, then checks the stitches and completes the finishing.',
-    },
-    {
-      step: '04',
-      title: 'Pack and Ship with Care',
-      desc: 'The finished crochet piece is inspected, carefully packed and handed to the courier for delivery across India.',
-    },
-  ];
-
-  let dbCategories: Array<{
-    id: string;
-    name: string;
-    slug: string;
-    description: string | null;
-    _count: { products: number };
-  }> = [];
+  let collections: Array<{ name: string; desc: string; tag: string; href: string }> = [];
 
   try {
-    dbCategories = await prisma.category.findMany({
-      include: { _count: { select: { products: true } } },
+    const rows = await prisma.category.findMany({
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        description: true,
+        _count: { select: { products: true } },
+      },
       orderBy: { createdAt: 'asc' },
-      take: 8,
+      take: 6,
+    });
+
+    collections = rows.map((c: {
+      name: string;
+      slug: string;
+      description: string | null;
+      _count?: { products?: number };
+    }) => {
+      const n = c._count?.products ?? 0;
+      return {
+        name: c.name,
+        tag: `${n} ${n === 1 ? 'product' : 'products'}`,
+        desc: c.description || 'Handmade crochet pieces made with soft yarn.',
+        href: `/shop?category=${c.slug}`,
+      };
     });
   } catch {
-    dbCategories = [];
+    collections = [];
   }
 
-  const categories = dbCategories.map((c) => ({
-    name: c.name,
-    tag: `${c._count?.products ?? 0} ${c._count?.products === 1 ? 'Product' : 'Products'}`,
-    desc:
-      c.description ||
-      'Handmade crochet keychains, bookmarks, flowers, bags, toys and custom gifts made with soft yarn.',
-    href: `/shop?category=${c.slug}`,
-  }));
+  if (collections.length === 0) {
+    collections = FALLBACK_COLLECTIONS.map((c) => ({ ...c, tag: 'Browse', href: '/shop' }));
+  }
+
+  const { contact } = siteConfig;
+  const waBase = `https://wa.me/${contact.whatsappNumber}`;
+  const waCustom = `${waBase}?text=${encodeURIComponent('Hi Ditvi Crochet! I would like to enquire about a custom crochet product.')}`;
 
   return (
     <div className={styles.aboutWrapper}>
+      <StitchField />
       <AnnouncementBar />
       <Navbar />
 
       <main className={styles.mainContainer}>
-        {/* Breadcrumb Navigation */}
-        <div className={styles.breadcrumbWrapper}>
-          <BreadcrumbNav
-            items={[
-              { label: 'Home', href: '/' },
-              { label: 'About Ditvi Crochet', href: '/about' },
-            ]}
-          />
-        </div>
+        <BreadcrumbNav
+          items={[
+            { label: 'Home', href: '/' },
+            { label: 'About Ditvi Crochet', href: '/about' },
+          ]}
+        />
 
-        {/* Hero Section */}
-        <section className={styles.heroSection}>
-          <div className={styles.heroContent}>
-            <div className={styles.sacredBadge}>
-              <Sparkles size={14} color="var(--secondary)" />
-              <span>Handmade in Indore · Delivered Across India</span>
-            </div>
-            <h1 className={styles.heroTitle}>
-              Handmade Crochet, Made <br className={styles.desktopBr} />
-              With Care and Colour
+        {/* Hero */}
+        <section className={styles.hero} aria-labelledby="about-hero-title">
+          <div className={styles.heroText}>
+            <p className={styles.heroBadge}>
+              <MapPin size={14} aria-hidden="true" />
+              <span>Handmade in Indore, delivered across India</span>
+            </p>
+            <h1 id="about-hero-title" className={styles.heroTitle}>
+              Crochet gifts, stitched by hand in Indore
             </h1>
             <p className={styles.heroSubtitle}>
-              Welcome to <strong>Ditvi Crochet</strong>. We are an Indore-based handmade crochet brand creating keychains, bookmarks, flowers, bags, toys and thoughtful custom gifts.
+              Ditvi Crochet makes keychains, bookmarks, flowers, bags, toys and custom gifts, one stitch at a time.
             </p>
+
             <div className={styles.heroButtons}>
               <Link href="/shop" className={styles.primaryBtn}>
-                <span>Explore Crochet Products</span>
-                <ArrowRight size={16} />
+                <ShoppingBag size={18} aria-hidden="true" />
+                <span>Shop crochet</span>
               </Link>
               <Link href="/contact" className={styles.secondaryBtn}>
-                <span>Ask for a Custom Piece</span>
+                <span>Ask for a custom piece</span>
+                <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
+
+            <ul className={styles.chips} aria-label="What we make">
+              {CHIPS.map((c) => (
+                <li key={c} className={styles.chip}>
+                  {c}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className={styles.heroArt}>
+            <YarnBall />
+            <CrochetHook className={styles.heroHook} />
+          </div>
+          <ChainStitches count={18} className={styles.heroChain} />
+        </section>
+
+        {/* Story */}
+        <section className={styles.story} aria-labelledby="about-story-title">
+          <div className={styles.storyCopy}>
+            <h2 id="about-story-title" className={styles.sectionHeading}>
+              Why we crochet
+            </h2>
+            <p className={styles.bodyText}>
+              Ditvi Crochet began with a simple idea: make useful, joyful and thoughtful gifts by hand. Every piece
+              starts with soft yarn and a clear design, then grows one stitch at a time.
+            </p>
+            <p className={styles.bodyText}>
+              We make ready-to-ship products and made-to-order pieces for birthdays, book lovers, return gifts and
+              everyday use. Colour choices and personal details help each gift feel special.
+            </p>
+            <p className={styles.bodyText}>
+              From a small keychain to a full gift set, every product is checked for neat stitching, finishing and
+              careful packing before it is delivered.
+            </p>
+
+            <div className={styles.location}>
+              <MapPin size={22} className={styles.locationIcon} aria-hidden="true" />
+              <div>
+                <h3 className={styles.locationTitle}>Made in Vijay Nagar, Indore</h3>
+                <p className={styles.locationText}>
+                  Our studio ships handmade crochet gifts with custom colour options to customers across India.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <ul className={styles.facts}>
+            {FACTS.map(({ Icon, label, value }) => (
+              <li key={value} className={styles.fact}>
+                <span className={styles.factIcon}>
+                  <Icon size={22} aria-hidden="true" />
+                </span>
+                <span className={styles.factValue}>{value}</span>
+                <span className={styles.factLabel}>{label}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Pillars */}
+        <section aria-labelledby="about-pillars-title">
+          <div className={styles.sectionHeader}>
+            <h2 id="about-pillars-title" className={styles.sectionHeadingCenter}>
+              What goes into every piece
+            </h2>
+            <p className={styles.sectionSub}>Thoughtful yarn, careful stitching and a handmade finish.</p>
+          </div>
+
+          <ul className={styles.pillarsGrid}>
+            {PILLARS.map(({ Icon, title, desc }) => (
+              <li key={title} className={styles.pillarCard}>
+                <span className={styles.pillarIconWrap}>
+                  <Icon size={26} aria-hidden="true" />
+                </span>
+                <h3 className={styles.pillarTitle}>{title}</h3>
+                <p className={styles.pillarDesc}>{desc}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Colour studio (interactive) */}
+        <section className={styles.studioSection} aria-labelledby="about-studio-title">
+          <CrochetHook className={styles.studioHook} />
+          <div className={styles.sectionHeader}>
+            <h2 id="about-studio-title" className={styles.sectionHeadingCenter}>
+              Try a colour on a crochet piece
+            </h2>
+            <p className={styles.sectionSub}>
+              Pick a shape and a shade, then send us the combination you like.
+            </p>
+          </div>
+          <ColourStudio whatsappNumber={contact.whatsappNumber} />
+        </section>
+
+        {/* Process (interactive) */}
+        <section aria-labelledby="about-process-title">
+          <div className={styles.sectionHeader}>
+            <h2 id="about-process-title" className={styles.sectionHeadingCenter}>
+              From yarn to finished piece
+            </h2>
+            <p className={styles.sectionSub}>The simple, careful process behind every order.</p>
+          </div>
+          <ProcessTabs />
+        </section>
+
+        {/* Collections */}
+        <section aria-labelledby="about-collections-title">
+          <div className={styles.sectionHeader}>
+            <h2 id="about-collections-title" className={styles.sectionHeadingCenter}>
+              Find the piece you love
+            </h2>
+            <p className={styles.sectionSub}>Browse our crochet collections.</p>
+          </div>
+
+          <div className={styles.collectionGrid}>
+            {collections.map((c, i) => {
+              const Icon = COLLECTION_ICONS[i % COLLECTION_ICONS.length];
+              return (
+                <Link key={c.href + c.name} href={c.href} className={styles.collectionCard}>
+                  <span className={styles.collectionIcon}>
+                    <Icon size={22} aria-hidden="true" />
+                  </span>
+                  <span className={styles.collectionTag}>{c.tag}</span>
+                  <h3 className={styles.collectionName}>{c.name}</h3>
+                  <p className={styles.collectionDesc}>{c.desc}</p>
+                  <span className={styles.collectionLink}>
+                    <span>View collection</span>
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </span>
+                </Link>
+              );
+            })}
           </div>
         </section>
 
-        {/* Our Crochet Story */}
-        <section className={styles.storySection}>
-          <div className={styles.storyGrid}>
-            <div className={styles.storyCard}>
-              <span className={styles.storyTag}>Our Crochet Story</span>
-              <h2 className={styles.sectionHeading}>The Purpose Behind Ditvi Crochet</h2>
-              <p className={styles.storyText}>
-                Ditvi Crochet began with a simple idea: to make useful, joyful and thoughtful gifts by hand. Every piece starts with soft yarn and a clear design, then grows one stitch at a time.
-              </p>
-              <p className={styles.storyText}>
-                We create ready-made products and made-to-order pieces for birthdays, book lovers, return gifts and everyday use. Colour choices and personal details help each gift feel special.
-              </p>
-              <p className={styles.storyText}>
-                From a small keychain to a crochet gift set, every product is checked for neat stitching, finishing and careful packing before it is delivered.
-              </p>
+        {/* FAQ (native details, no JS) */}
+        <section className={styles.faqSection} aria-labelledby="about-faq-title">
+          <div className={styles.sectionHeader}>
+            <h2 id="about-faq-title" className={styles.sectionHeadingCenter}>
+              Questions before you order
+            </h2>
+          </div>
+          <div className={styles.faqList}>
+            {FAQS.map((f) => (
+              <details key={f.q} className={styles.faqItem}>
+                <summary className={styles.faqQuestion}>
+                  <span>{f.q}</span>
+                  <ArrowRight size={18} className={styles.faqChevron} aria-hidden="true" />
+                </summary>
+                <p className={styles.faqAnswer}>{f.a}</p>
+              </details>
+            ))}
+          </div>
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faqJsonLd }} />
+        </section>
 
-              <div className={styles.heritageHighlight}>
-                <Compass size={22} className={styles.highlightIcon} />
+        {/* Studio & contact */}
+        <section className={styles.contactSection} aria-labelledby="about-contact-title">
+          <div>
+            <h2 id="about-contact-title" className={styles.sectionHeading}>
+              Talk to the studio
+            </h2>
+            <p className={styles.bodyText}>
+              Our studio is in Vijay Nagar, Indore, Madhya Pradesh. Contact us for product questions, custom colours,
+              made-to-order pieces and delivery support.
+            </p>
+
+            <ul className={styles.contactList}>
+              <li className={styles.contactRow}>
+                <MapPin size={20} className={styles.contactIcon} aria-hidden="true" />
                 <div>
-                  <h4 className={styles.highlightTitle}>Handmade in Indore</h4>
-                  <p className={styles.highlightText}>
-                    Based in Vijay Nagar, Indore, Ditvi Crochet serves customers across India with handmade crochet gifts and custom colour options.
-                  </p>
+                  <strong>Studio location</strong>
+                  <span>{contact.address.fullAddress}</span>
                 </div>
-              </div>
-            </div>
-
-            <div className={styles.storyVisual}>
-              <div className={styles.statBoxGrid}>
-                <div className={styles.statBox}>
-                  <span className={styles.statNum}>100%</span>
-                  <span className={styles.statLabel}>Hand-Crocheted by Hand</span>
+              </li>
+              <li className={styles.contactRow}>
+                <PhoneCall size={20} className={styles.contactIcon} aria-hidden="true" />
+                <div>
+                  <strong>WhatsApp</strong>
+                  <a href={waBase} target="_blank" rel="noopener noreferrer" className={styles.contactLink}>
+                    {contact.phone}
+                  </a>
                 </div>
-                <div className={styles.statBox}>
-                  <span className={styles.statNum}>Soft</span>
-                  <span className={styles.statLabel}>Comfortable Quality Yarn</span>
+              </li>
+              <li className={styles.contactRow}>
+                <Clock size={20} className={styles.contactIcon} aria-hidden="true" />
+                <div>
+                  <strong>Support hours</strong>
+                  <span>{contact.hours}</span>
                 </div>
-                <div className={styles.statBox}>
-                  <span className={styles.statNum}>Custom</span>
-                  <span className={styles.statLabel}>Colours and Personal Details</span>
-                </div>
-                <div className={styles.statBox}>
-                  <span className={styles.statNum}>India</span>
-                  <span className={styles.statLabel}>Pan-India Delivery</span>
-                </div>
-              </div>
-            </div>
+              </li>
+            </ul>
           </div>
-        </section>
 
-        {/* Core Pillars */}
-        <section className={styles.pillarsSection}>
-          <div className={styles.sectionHeaderCenter}>
-            <span className={styles.sectionEyebrow}>Our Craft</span>
-            <h2 className={styles.sectionHeadingCenter}>The Four Pillars of Ditvi Crochet</h2>
-            <p className={styles.sectionSubCenter}>
-              Thoughtful yarn, careful stitching and a handmade finish for every product.
+          <aside className={styles.callout}>
+            <ChainStitches count={9} className={styles.calloutChain} />
+            <Heart size={30} className={styles.calloutIcon} aria-hidden="true" />
+            <h3 className={styles.calloutTitle}>Custom crochet made for you</h3>
+            <p className={styles.calloutText}>
+              Need a specific colour, size or gift? Tell us what you have in mind and we will confirm the options and
+              making time.
             </p>
-          </div>
-
-          <div className={styles.pillarsGrid}>
-            {pillars.map((p, idx) => (
-              <div key={idx} className={styles.pillarCard}>
-                <div className={styles.pillarIconWrap}>{p.icon}</div>
-                <h3 className={styles.pillarTitle}>{p.title}</h3>
-                <p className={styles.pillarDesc}>{p.desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Consecration Ritual Flow */}
-        <section className={styles.processSection}>
-          <div className={styles.sectionHeaderCenter}>
-            <span className={styles.sectionEyebrow}>How It Is Made</span>
-            <h2 className={styles.sectionHeadingCenter}>From Yarn to Finished Piece</h2>
-            <p className={styles.sectionSubCenter}>
-              The simple, careful process behind every handmade Ditvi Crochet product.
-            </p>
-          </div>
-
-          <div className={styles.stepsGrid}>
-            {steps.map((st, i) => (
-              <div key={i} className={styles.stepCard}>
-                <span className={styles.stepNumber}>{st.step}</span>
-                <h3 className={styles.stepTitle}>{st.title}</h3>
-                <p className={styles.stepDesc}>{st.desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Sacred Categories Overview */}
-        <section className={styles.categoriesSection}>
-          <div className={styles.sectionHeaderCenter}>
-            <span className={styles.sectionEyebrow}>Crochet Collections</span>
-            <h2 className={styles.sectionHeadingCenter}>Find the Piece You Love</h2>
-            <p className={styles.sectionSubCenter}>
-              Explore handmade keychains, bookmarks, flowers, bags, toys and custom gifts.
-            </p>
-          </div>
-
-          <div className={styles.categoryGrid}>
-            {categories.map((c, idx) => (
-              <Link key={idx} href={c.href} className={styles.catCard}>
-                <span className={styles.catTag}>{c.tag}</span>
-                <h3 className={styles.catName}>{c.name}</h3>
-                <p className={styles.catDesc}>{c.desc}</p>
-                <div className={styles.catLink}>
-                  <span>Explore Collection</span>
-                  <ArrowRight size={14} />
-                </div>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* Studio Info */}
-        <section className={styles.contactSanctumSection}>
-          <div className={styles.sanctumGrid}>
-            <div>
-              <span className={styles.storyTag}>Ditvi Crochet Studio</span>
-              <h2 className={styles.sectionHeading}>Visit or Inquire With Our Studio</h2>
-              <p className={styles.storyText}>
-                Our studio is in Vijay Nagar, Indore, Madhya Pradesh. Contact our team for product questions, custom colours, made-to-order pieces and delivery support.
-              </p>
-
-              <div className={styles.contactDetails}>
-                <div className={styles.contactDetailRow}>
-                  <MapPin size={20} className={styles.contactDetailIcon} />
-                  <div>
-                    <strong>Studio Location:</strong>
-                    <span>{siteConfig.contact.address.fullAddress}</span>
-                  </div>
-                </div>
-
-                <div className={styles.contactDetailRow}>
-                  <PhoneCall size={20} className={styles.contactDetailIcon} />
-                  <div>
-                    <strong>WhatsApp Helpline:</strong>
-                    <a href={`https://wa.me/${siteConfig.contact.whatsappNumber}`} target="_blank" rel="noreferrer" className={styles.helplineLink}>
-                      {siteConfig.contact.phone}
-                    </a>
-                  </div>
-                </div>
-
-                <div className={styles.contactDetailRow}>
-                  <Clock size={20} className={styles.contactDetailIcon} />
-                  <div>
-                    <strong>Customer Support:</strong>
-                    <span>{siteConfig.contact.hours}</span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div className={styles.calloutBox}>
-              <HeartHandshake size={32} className={styles.calloutIcon} />
-              <h3 className={styles.calloutTitle}>Custom Crochet Made for You</h3>
-              <p className={styles.calloutText}>
-                Looking for a specific colour, size or handmade gift? Tell Ditvi Crochet what you need and our team will help confirm the options and making time.
-              </p>
-              <Link
-                href={`https://wa.me/${siteConfig.contact.whatsappNumber}?text=${encodeURIComponent('Hi Ditvi Crochet! I would like to enquire about a custom crochet product.')}`}
-                target="_blank"
-                className={styles.calloutBtn}
-              >
-                <span>Consult Crochet Options on WhatsApp</span>
-                <ArrowRight size={16} />
-              </Link>
-            </div>
-          </div>
+            <a href={waCustom} target="_blank" rel="noopener noreferrer" className={styles.calloutBtn}>
+              <MessageCircle size={18} aria-hidden="true" />
+              <span>Chat on WhatsApp</span>
+            </a>
+          </aside>
         </section>
       </main>
 
