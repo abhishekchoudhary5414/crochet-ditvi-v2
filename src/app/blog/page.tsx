@@ -36,16 +36,15 @@ export default async function BlogListingPage() {
     // Select only what the listing needs to keep the payload and memory small.
     const rows = await prisma.blog.findMany({
       where: { status: 'ACTIVE' },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { created_at: 'desc' },
       select: {
         id: true,
         slug: true,
         title: true,
-        summary: true,
-        imageUrl: true,
+        excerpt: true,
+        featured_image_url: true,
         author: true,
-        tags: true,
-        createdAt: true,
+        created_at: true,
       },
     });
 
@@ -53,24 +52,19 @@ export default async function BlogListingPage() {
       id: string;
       slug: string;
       title: string;
-      summary: string | null;
-      imageUrl: string | null;
+      excerpt: string | null;
+      featured_image_url: string | null;
       author: string | null;
-      tags: string | null;
-      createdAt: Date | string;
+      created_at: Date | string;
     }) => ({
       id: b.id,
       slug: b.slug,
       title: b.title,
-      summary: b.summary ?? '',
-      imageUrl: b.imageUrl ?? '',
+      summary: b.excerpt ?? '',
+      imageUrl: b.featured_image_url ?? '',
       author: b.author ?? 'Ditvi Crochet',
-      dateLabel: dateFormat.format(new Date(b.createdAt)),
-      tags: (b.tags ?? '')
-        .split(',')
-        .map((t: string) => t.trim())
-        .filter(Boolean)
-        .slice(0, 3),
+      dateLabel: dateFormat.format(new Date(b.created_at)),
+      tags: ['Crochet Guides'],
     }));
   } catch (err) {
     console.error('Error fetching blogs in BlogListingPage:', err);
