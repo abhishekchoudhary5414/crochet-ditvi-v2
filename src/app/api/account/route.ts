@@ -36,21 +36,21 @@ export async function GET() {
         name: true,
         email: true,
         phone: true,
-        createdAt: true,
+        created_at: true,
         addresses: {
           select: {
             id: true,
-            fullName: true,
+            full_name: true,
             phone: true,
-            flatBuilding: true,
-            streetArea: true,
+            address_line1: true,
+            address_line2: true,
             landmark: true,
             city: true,
             state: true,
-            pinCode: true,
-            isDefault: true,
+            pincode: true,
+            is_default: true,
           },
-          orderBy: [{ isDefault: 'desc' }, { createdAt: 'desc' }],
+          orderBy: [{ is_default: 'desc' }, { created_at: 'desc' }],
         },
       },
     });
@@ -64,31 +64,31 @@ export async function GET() {
     // 2. Fetch recent orders directly by indexed userId & lean fields
     const orders = await prisma.order.findMany({
       where: {
-        OR: [{ userId }, { customerEmail: user.email }],
+        OR: [{ user_id: userId }, { customer_email: user.email }],
       },
       select: {
         id: true,
-        orderNumber: true,
-        totalAmount: true,
-        shippingStatus: true,
-        createdAt: true,
-        orderItems: {
+        order_number: true,
+        total_amount: true,
+        status: true,
+        created_at: true,
+        order_items: {
           select: {
             id: true,
-            productId: true,
+            product_id: true,
             quantity: true,
-            product: {
+            products: {
               select: {
                 id: true,
                 name: true,
-                primaryImage: true,
+                primary_image_url: true,
                 slug: true,
               },
             },
           },
         },
       },
-      orderBy: { createdAt: 'desc' },
+      orderBy: { created_at: 'desc' },
       take: 15,
     });
 

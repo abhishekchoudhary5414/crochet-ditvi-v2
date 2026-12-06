@@ -66,7 +66,9 @@ const FIELD_ALIASES: Record<string, string> = {
   isPersonalized: 'is_personalized',
   categoryId: 'category_id',
   userId: 'user_id',
-  productId: 'product_id',
+  customerEmail: 'customer_email',
+  orderNumber: 'order_number',
+  totalAmount: 'total_amount',
   cartId: 'cart_id',
   guestTokenHash: 'guest_token_hash',
   wishlistId: 'wishlist_id',
@@ -100,6 +102,11 @@ const FIELD_ALIASES: Record<string, string> = {
   orderItemId: 'order_item_id',
   isVerifiedPurchase: 'is_verified_purchase',
   isApproved: 'is_approved',
+  fullName: 'full_name',
+  flatBuilding: 'address_line1',
+  streetArea: 'address_line2',
+  pinCode: 'pincode',
+  isDefault: 'is_default',
 };
 
 const QUERY_RELATION_ALIASES: Record<string, string> = {
