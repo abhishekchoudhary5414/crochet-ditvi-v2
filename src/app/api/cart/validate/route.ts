@@ -27,7 +27,6 @@ export async function POST(req: Request) {
         price: true,
         compareAtPrice: true,
         primaryImage: true,
-        inStock: true,
         stockQuantity: true,
         structuredContent: true,
       },
@@ -58,7 +57,7 @@ export async function POST(req: Request) {
         image: item.image || p.primaryImage,
         unitPrice,
         price: unitPrice,
-        inStock: p.inStock,
+        inStock: (p.stockQuantity ?? 0) > 0,
         maxStock: p.stockQuantity,
       };
     });

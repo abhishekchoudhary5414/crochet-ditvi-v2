@@ -1,9 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter } from 'next/navigation';
 import {
   Mail,
   Lock,
@@ -27,7 +27,12 @@ import Navbar from '@/components/navbar/Navbar';
 import Footer from '@/components/footer/Footer';
 import WhatsAppFloat from '@/components/whatsapp/WhatsAppFloat';
 import siteConfig from '@/data/site-config.json';
-import { clearLocalStoreOnLogout, mergeLocalStoreWithServer } from '@/lib/store-sync';
+import {
+  clearLocalStoreOnLogout,
+  mergeLocalStoreWithServer,
+  setCartOwner,
+  setWishlistOwner,
+} from '@/lib/store-sync';
 import CrochetBackground from './CrochetBackground';
 import styles from './AuthPage.module.css';
 
@@ -104,14 +109,7 @@ function StrengthStitches({ password }: { password: string }) {
 
 function CustomerAuthPage() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const tabParam = searchParams.get('tab');
-  const rawRedirect = searchParams.get('redirect');
-  const redirectTarget =
-    rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
-      ? rawRedirect
-      : null;
-  const [mode, setMode] = useState<Mode>(tabParam === 'register' ? 'REGISTER' : 'LOGIN');
+  const [mode, setMode] = useState<Mode>('LOGIN');
   const [user, setUser] = useState<AuthUser | null>(null);
   const [checkingSession, setCheckingSession] = useState(true);
 
@@ -161,7 +159,7 @@ function CustomerAuthPage() {
           const data = await res.json();
           if (data.user) {
             setUser(data.user);
-            window.location.replace(redirectTarget || '/account');
+            window.location.replace(getLoginRedirect() || '/account');
             return;
           }
         }
@@ -173,6 +171,21 @@ function CustomerAuthPage() {
     }
     loadMe();
   }, []);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tabParam = params.get('tab');
+
+    if (tabParam === 'register') setMode('REGISTER');
+  }, []);
+
+  function getLoginRedirect(): string | null {
+    if (typeof window === 'undefined') return null;
+    const rawRedirect = new URLSearchParams(window.location.search).get('redirect');
+    return rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//')
+      ? rawRedirect
+      : null;
+  }
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
@@ -188,8 +201,10 @@ function CustomerAuthPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Sign in failed');
       setUser(data.user);
+      setCartOwner(data.user?.id || null);
+      setWishlistOwner(data.user?.id || null);
       await mergeLocalStoreWithServer();
-      window.location.replace(redirectTarget || '/account');
+      window.location.replace(getLoginRedirect() || '/account');
     } catch (err: unknown) {
       setError(getErrorMessage(err, 'Sign in failed'));
     } finally {
@@ -279,9 +294,11 @@ function CustomerAuthPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'Registration failed');
       setUser(data.user);
+      setCartOwner(data.user?.id || null);
+      setWishlistOwner(data.user?.id || null);
       await mergeLocalStoreWithServer();
       // Successful account creation ALWAYS redirects to /account
-      window.location.replace(redirectTarget || '/account');
+      window.location.replace(getLoginRedirect() || '/account');
     } catch (err: unknown) {
       setError(getErrorMessage(err, 'Registration failed'));
     } finally {
@@ -924,9 +941,5 @@ function CustomerAuthPage() {
 }
 
 export default function LoginPage() {
-  return (
-    <Suspense fallback={<div className={styles.suspenseFallback} />}>
-      <CustomerAuthPage />
-    </Suspense>
-  );
+  return <CustomerAuthPage />;
 }

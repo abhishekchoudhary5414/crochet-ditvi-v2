@@ -62,6 +62,7 @@ const FIELD_ALIASES: Record<string, string> = {
   userId: 'user_id',
   productId: 'product_id',
   cartId: 'cart_id',
+  guestTokenHash: 'guest_token_hash',
   wishlistId: 'wishlist_id',
   orderId: 'order_id',
   imageUrl: 'image_url',

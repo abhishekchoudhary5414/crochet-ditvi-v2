@@ -26,8 +26,11 @@ const CART_KEY = 'ditvi-crochet_cart';
 const WISHLIST_KEY = 'ditvi-crochet_wishlist';
 const CART_EVENT = 'ditvi-crochet_cart_updated';
 const WISHLIST_EVENT = 'ditvi-crochet_wishlist_updated';
+const CART_OWNER_KEY = 'ditvi-crochet_cart_owner';
+const WISHLIST_OWNER_KEY = 'ditvi-crochet_wishlist_owner';
 
 let activeSyncPromise: Promise<void> | null = null;
+let pendingCartWrite: Promise<unknown[] | null> | null = null;
 
 function readStorage<T>(key: string): T[] {
   if (typeof window === 'undefined') return [];
@@ -49,30 +52,107 @@ function writeStorage<T>(key: string, eventName: string, items: T[]): void {
   }
 }
 
-async function pushToServer(endpoint: string, method: 'PUT' | 'POST', items: unknown[]): Promise<unknown[] | null> {
-  try {
-    const res = await fetch(endpoint, {
-      method,
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ items }),
-    });
-    if (!res.ok) return null;
-    const data = await res.json();
-    return Array.isArray(data?.items) ? data.items : null;
-  } catch {
-    return null;
+export function setCartOwner(userId: string | null): void {
+  if (typeof window === 'undefined') return;
+  const previousOwner = localStorage.getItem(CART_OWNER_KEY);
+
+  if (userId) {
+    if (previousOwner && previousOwner !== userId) {
+      localStorage.removeItem(CART_KEY);
+      window.dispatchEvent(new Event(CART_EVENT));
+    }
+    localStorage.setItem(CART_OWNER_KEY, userId);
+  } else {
+    localStorage.removeItem(CART_OWNER_KEY);
   }
+}
+
+export function setWishlistOwner(userId: string | null): void {
+  if (typeof window === 'undefined') return;
+  if (userId) localStorage.setItem(WISHLIST_OWNER_KEY, userId);
+  else localStorage.removeItem(WISHLIST_OWNER_KEY);
+}
+
+export function getCartOwner(): string | null {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem(CART_OWNER_KEY);
+}
+
+async function pushToServer(endpoint: string, method: 'PUT' | 'POST', items: unknown[]): Promise<unknown[] | null> {
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    try {
+      const res = await fetch(endpoint, {
+        method,
+        credentials: 'same-origin',
+        keepalive: true,
+        cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ items }),
+      });
+      if (!res.ok) {
+        if (attempt === 0) continue;
+        return null;
+      }
+      const data = await res.json();
+      return Array.isArray(data?.items) ? data.items : null;
+    } catch {
+      if (attempt === 0) continue;
+      return null;
+    }
+  }
+  return null;
 }
 
 export function getCart(): CartItem[] {
   return readStorage<CartItem>(CART_KEY);
 }
 
+export async function saveCartToServer(items: CartItem[]): Promise<CartItem[] | null> {
+  const result = await pushToServer('/api/cart', 'PUT', items);
+  return result as CartItem[] | null;
+}
+
 export function setCart(items: CartItem[], syncToServer = true): void {
-  writeStorage(CART_KEY, CART_EVENT, items);
+  const normalizedItems = items.map((item) => ({
+    ...item,
+    tier: (item.tier || 'root').toLowerCase(),
+    ritual: Boolean(item.ritual),
+    wristSize: item.wristSize?.trim() || undefined,
+  }));
+  writeStorage(CART_KEY, CART_EVENT, normalizedItems);
   if (syncToServer && typeof window !== 'undefined') {
-    void pushToServer('/api/cart', 'PUT', items);
+    const write = () => pushToServer('/api/cart', 'PUT', normalizedItems);
+    pendingCartWrite = pendingCartWrite
+      ? pendingCartWrite.catch(() => null).then(write)
+      : write();
+
+    void pendingCartWrite.then(async (serverItems) => {
+      if (serverItems) {
+        writeStorage(CART_KEY, CART_EVENT, serverItems as CartItem[]);
+        return;
+      }
+
+      // Retry once from the database if the first write response failed.
+      try {
+        const retryRes = await fetch('/api/cart', {
+          credentials: 'same-origin',
+          cache: 'no-store',
+        });
+        if (retryRes.ok) {
+          const retryData = await retryRes.json();
+          if (retryData?.authenticated && Array.isArray(retryData.items)) {
+            writeStorage(CART_KEY, CART_EVENT, retryData.items as CartItem[]);
+          }
+        }
+      } catch {
+        // Keep local cache as fallback.
+      }
+    });
   }
+}
+
+export async function waitForCartWrite(): Promise<void> {
+  if (pendingCartWrite) await pendingCartWrite;
 }
 
 export function addToCart(newItem: CartItem): CartItem[] {
@@ -96,10 +176,22 @@ export function addToCart(newItem: CartItem): CartItem[] {
       quantity: (Number(next[matchIdx].quantity) || 1) + addQty,
     };
   } else {
-    next.push({ ...newItem, quantity: addQty, price: newItem.unitPrice });
+    next.push({
+      ...newItem,
+      tier: (newItem.tier || 'root').toLowerCase(),
+      ritual: Boolean(newItem.ritual),
+      wristSize: newItem.wristSize?.trim() || undefined,
+      quantity: addQty,
+      price: newItem.unitPrice,
+    });
   }
 
-  setCart(next, true);
+  setCart(next.map((item) => ({
+    ...item,
+    tier: (item.tier || 'root').toLowerCase(),
+    ritual: Boolean(item.ritual),
+    wristSize: item.wristSize?.trim() || undefined,
+  })), true);
   return next;
 }
 
@@ -158,15 +250,29 @@ export async function syncStoreFromServer(): Promise<void> {
 
   activeSyncPromise = (async () => {
     try {
-      const [cartRes, wishlistRes] = await Promise.all([
+      await waitForCartWrite();
+
+      const [cartRes, wishlistRes, meRes] = await Promise.all([
         fetch('/api/cart', { cache: 'no-store' }),
         fetch('/api/wishlist', { cache: 'no-store' }),
+        fetch('/api/auth/me', { cache: 'no-store' }),
       ]);
+
+      let authenticatedUserId: string | null = null;
+      if (meRes.ok) {
+        const meData = await meRes.json();
+        authenticatedUserId = meData?.user?.id || null;
+      }
 
       if (cartRes.ok) {
         const cartData = await cartRes.json();
-        if (cartData?.authenticated && Array.isArray(cartData.items)) {
-          writeStorage(CART_KEY, CART_EVENT, cartData.items);
+        if (cartData?.authenticated === false) {
+          // Guest cart stays local until login; do not erase it with an empty server cart.
+        } else if (cartData?.authenticated && Array.isArray(cartData.items)) {
+          const serverItems = cartData.items as CartItem[];
+          if (authenticatedUserId) setCartOwner(authenticatedUserId);
+          // DB is authoritative for authenticated users. localStorage is only a cache.
+          writeStorage(CART_KEY, CART_EVENT, serverItems);
         }
       }
 
@@ -217,6 +323,8 @@ export function clearLocalStoreOnLogout(): void {
   try {
     localStorage.removeItem(CART_KEY);
     localStorage.removeItem(WISHLIST_KEY);
+    localStorage.removeItem(CART_OWNER_KEY);
+    localStorage.removeItem(WISHLIST_OWNER_KEY);
     window.dispatchEvent(new Event(CART_EVENT));
     window.dispatchEvent(new Event(WISHLIST_EVENT));
   } catch {

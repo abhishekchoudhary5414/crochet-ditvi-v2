@@ -22,7 +22,9 @@ async function getUserId() {
 export async function GET() {
   const userId = await getUserId();
   if (!userId) {
-    return NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+    const response = NextResponse.json({ error: 'Authentication required' }, { status: 401 });
+    response.cookies.delete('customer_token');
+    return response;
   }
 
   try {
@@ -54,7 +56,9 @@ export async function GET() {
     });
 
     if (!user) {
-      return NextResponse.json({ error: 'Account not found' }, { status: 404 });
+      const response = NextResponse.json({ error: 'Account not found' }, { status: 404 });
+      response.cookies.delete('customer_token');
+      return response;
     }
 
     // 2. Fetch recent orders directly by indexed userId & lean fields

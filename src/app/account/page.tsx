@@ -210,7 +210,7 @@ export default function AccountPage() {
         cache: 'no-store',
         headers: { Accept: 'application/json' },
       });
-      if (res.status === 401) {
+      if (res.status === 401 || res.status === 404) {
         localStorage.removeItem(CACHE_KEY);
         setData(null);
         router.replace('/login');

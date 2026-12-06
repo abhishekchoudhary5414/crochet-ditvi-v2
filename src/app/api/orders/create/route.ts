@@ -84,7 +84,7 @@ export async function POST(req: Request) {
         personalNote: item.wristSize ? `Size: ${item.wristSize}` : null,
         discountAmount: 0,
         taxAmount: 0,
-        totalPrice: itemTotal,
+        total_price: itemTotal,
       });
       emailItems.push({
         name: prod.name,
@@ -94,11 +94,16 @@ export async function POST(req: Request) {
     }
 
     // Shipping config
-    const shippingConfig = await prisma.shippingConfig.findFirst();
-    const freeShippingThreshold = shippingConfig?.freeShippingThreshold ?? 999;
-    const flatRate = shippingConfig?.flatRate ?? 79;
-    const codFee = shippingConfig?.codFee ?? 49;
-    const codEnabled = shippingConfig?.codEnabled ?? true;
+    const shippingConfig = await prisma.store_settings.findUnique({
+      where: { setting_key: 'shipping_config' },
+    });
+    const shippingValue =
+      (shippingConfig?.setting_value as Record<string, unknown> | null) ?? {};
+    const freeShippingThreshold = Number(shippingValue.freeShippingThreshold ?? 999);
+    const flatRate = Number(shippingValue.flatRate ?? 79);
+    const codFee = Number(shippingValue.codFee ?? 49);
+    const codEnabled = shippingValue.codEnabled !== false;
+    const gstPercentage = Number(shippingValue.gstPercentage ?? 18);
 
     if (paymentMethod === 'COD' && !codEnabled) {
       return NextResponse.json({ error: 'Cash on Delivery is currently disabled' }, { status: 400 });
@@ -126,6 +131,7 @@ export async function POST(req: Request) {
       flatRate,
       freeShippingThreshold,
       codFee,
+      gstPercentage,
     });
 
     const orderNumber = `Ditvi Crochet-IN-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;

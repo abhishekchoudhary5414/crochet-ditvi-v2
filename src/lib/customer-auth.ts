@@ -4,6 +4,8 @@ import jwt from 'jsonwebtoken';
 const CUSTOMER_TOKEN_COOKIE = 'customer_token';
 const JWT_SECRET = process.env.JWT_SECRET || 'ditvi-crochet_admin_jwt_secret_token_2026';
 
+export const GUEST_CART_COOKIE = 'guest_cart_token';
+
 export interface CustomerTokenPayload {
   userId: string;
   email: string;

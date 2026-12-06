@@ -13,9 +13,13 @@ const DEFAULTS = {
 
 export async function GET() {
   try {
-    const [shipping, coupon] = await Promise.all([
-      prisma.store_settings.findFirst({
-        where: { setting_key: 'freeShippingThreshold' },
+    const [shippingConfigRow, announcementRow, coupon] = await Promise.all([
+      prisma.store_settings.findUnique({
+        where: { setting_key: 'shipping_config' },
+        select: { setting_value: true },
+      }),
+      prisma.store_settings.findUnique({
+        where: { setting_key: 'announcement_config' },
         select: { setting_value: true },
       }),
       prisma.coupons.findFirst({
@@ -31,31 +35,46 @@ export async function GET() {
       }),
     ]);
 
-    const shippingValue = shipping?.setting_value;
-    const freeThreshold =
-      typeof shippingValue === 'number'
-        ? shippingValue
-        : shippingValue && typeof shippingValue === 'object' && 'value' in shippingValue
-          ? Number((shippingValue as { value: unknown }).value)
-          : DEFAULTS.freeThreshold;
+    const shippingValue = shippingConfigRow?.setting_value as
+      | Record<string, unknown>
+      | null
+      | undefined;
+    const announcementValue = announcementRow?.setting_value as
+      | Record<string, unknown>
+      | null
+      | undefined;
 
-    const couponDiscount = coupon
-      ? coupon.discount_type === 'PERCENTAGE'
-        ? Number(coupon.discount_value)
-        : 0
-      : DEFAULTS.discountPct;
+    const parsedThreshold = Number(shippingValue?.freeShippingThreshold);
+    const freeThreshold = Number.isFinite(parsedThreshold) && parsedThreshold >= 0
+      ? parsedThreshold
+      : DEFAULTS.freeThreshold;
+
+    const couponCode =
+      typeof announcementValue?.couponCode === 'string'
+        ? announcementValue.couponCode
+        : coupon?.code ?? DEFAULTS.couponCode;
+
+    const configuredDiscount = Number(announcementValue?.discountPct);
+    const couponDiscount = Number.isFinite(configuredDiscount) && configuredDiscount > 0
+      ? configuredDiscount
+      : coupon
+        ? coupon.discount_type === 'PERCENTAGE'
+          ? Number(coupon.discount_value)
+          : 0
+        : DEFAULTS.discountPct;
+
+    const announcements = Array.isArray(announcementValue?.announcements)
+      ? announcementValue.announcements.filter((item): item is string => typeof item === 'string')
+      : [];
 
     return NextResponse.json({
       freeThreshold: Number.isFinite(freeThreshold) ? freeThreshold : DEFAULTS.freeThreshold,
-      couponCode: coupon?.code ?? DEFAULTS.couponCode,
+      couponCode,
       discountPct: Number.isFinite(couponDiscount) ? couponDiscount : DEFAULTS.discountPct,
-      // Copy and icons live in AnnouncementBar, which builds the crochet
-      // messages from the values above. An empty array keeps those defaults.
-      announcements: [],
+      announcements,
     });
   } catch (error) {
     console.error('[api/announcements] failed to load', error);
-    // Non-2xx responses are not cached, and the component keeps its defaults.
     return NextResponse.json({ success: false }, { status: 500 });
   }
 }
