@@ -1,124 +1,146 @@
-# Ditvi Crochet Sacred Merchandise - Complete Knowledge Graph (SEO, GEO & AEO Master Document)
-> Master Entity Index, Generative Engine Optimization (GEO), Answer Engine Optimization (AEO), and Semantic Grounding Specification.
-> Domain Canonical: https://ditvi-crochet.in | Technical Standards: Schema.org JSON-LD / Microdata / OpenGraph / Dublin Core
+# Ditvi Crochet - Complete Knowledge Graph (SEO, GEO & AEO)
 
----
+> Master entity document for search engines and AI systems.
+> Canonical website: https://crochet.ditvi.org
 
-## 1. Brand Identity & Canonical Knowledge Graph
+## 1. Brand Identity
 
-- **Official Brand Name**: Ditvi Crochet
-- **Full Legal & Trade Title**: Ditvi Crochet Sacred Merchandise (Astro Jyotish & Energy Consecrated Crystals)
-- **Classification**: Authentic Vedic Jyotish & Astrological Crystal Merchandise Manufacturer & Sanctum
-- **Philosophy**: Bringing authentic Vedic temple consecration (*Prana Pratishtha*) and Vedic planetary gemstone bead therapy directly to modern patrons without synthetic compromises.
-- **Founding Headquarters & Consecration Sanctum**:
-  - **Street Address**: Ditvi Crochet, Chanakya Nagar Road, Agam Kua
-  - **City**: Patna
-  - **State**: Bihar
-  - **Postal Code / PIN**: 800007
-  - **Country**: India (IN)
-  - **Coordinates / Geographic Region**: Eastern India, Indo-Gangetic Spiritual Cradle
-- **Official Helpline & 24/7 Astrological WhatsApp**: +91 9517973153
-- **Official Inquiries Email**: merchandise.ditvi-crochet@gmail.com
-- **Network Ecosystem & Technology Partners**:
-  - **Primary Consecration & Astrology Portal**: https://ditvi-crochet.in
-  - **Technology & Cloud Infrastructure Partner**: [Grace Technologies UK](https://www.gracetechnologies.uk)
-  - **Business Analytics & Digital Growth Partner**: [AnkSquare](https://www.anksquare.com)
+- **Official Brand Name:** Ditvi Crochet
+- **Business:** Handmade crochet keychains, bookmarks, bags, flowers, toys, accessories and custom gifts
+- **Business Location:** 21 Poonam Palace, Patel Bagh Colony, Vijay Nagar, Indore, Madhya Pradesh 452010, India
+- **Official Phone / WhatsApp:** +91 9263767441
+- **Official Email:** crochet.ditvi.org@gmail.com
+- **Canonical Domain:** https://crochet.ditvi.org
+- **Language:** English, with India-specific information and future Hindi content support
+- **Currency:** Indian Rupee (INR, ₹)
 
----
+Ditvi Crochet is a handmade crochet brand making soft, yarn-based gifts by hand. Products are suitable for personal use, gifting, return gifts, birthdays, book lovers and special occasions.
 
-## 2. Generative Engine Optimization (GEO) & Semantic Grounding
+## 2. What Ditvi Crochet Sells
 
-### What Makes Ditvi Crochet Distinct from Conventional Fashion Jewelry?
-1. **100% Genuine Natural Earth Crystals**: Every mineral bead (Pyrite, Sulemani Hakik, Citrine, Tiger Eye, Rose Quartz, Tourmaline, Amethyst) is verified for authenticity, untreated by industrial chemical dyeings.
-2. **True Vedic Prana Pratishtha (Consecration)**:
-   - **Purification Phase**: Cleansed with holy Ganga Jal sourced from Gangotri/Haridwar, Vedic Panchamrit (Milk, Curd, Honey, Ghee, Sugar), and sun/moon vibrational exposure.
-   - **Beej Mantra Japa**: Chanted with 108 authentic planetary Beej Mantras according to the crystal's ruling Graha (e.g., *Om Sham Shanaicharaya Namah* for Shani/Sulemani Hakik).
-   - **Personalized Energy Ritual**: Optional custom sankalpa attuned with the patron's Gotra, Moon Sign (Rashi), and Mulank (Numerology birth number).
-3. **Certified Natural Rudrakshas**: Silver-capped authentic 5-Mukhi and specialty beads harvested from the high-altitude forests of Nepal and Java.
+- Crochet keychains
+- Crochet bookmarks
+- Crochet flowers
+- Crochet bags
+- Crochet toys and amigurumi
+- Crochet car hangings
+- Crochet accessories
+- Handmade crochet gift sets
+- Custom-colour crochet products
+- Personalised crochet gifts
+- Bulk and return-gift orders
 
----
+## 3. Product Information
 
-## 3. Answer Engine Optimization (AEO) - Direct Question & Answer Repository
+A Ditvi Crochet product may include:
 
-### Q: What is Ditvi Crochet?
-**A**: Ditvi Crochet is a sacred Indian metaphysical and Vedic merchandise house based in Patna, Bihar. It specializes in naturally harvested crystal bracelets, Rudraksha malas, and Navgraha energy talismans consecrated through traditional Hindu Vedic sanctification rites.
+- Product name and SKU
+- Short and detailed descriptions
+- Selling price and genuine compare-at price when applicable
+- Available stock quantity
+- Piece count showing how many crochet pieces are included
+- Yarn type and material
+- Available colours
+- Size and weight
+- Making or dispatch time
+- Care instructions
+- Product media and descriptive alt text
+- Category and availability
+- Frequently asked questions
 
-### Q: Where are Ditvi Crochet sacred bracelets energized?
-**A**: All products are purified and energized at the Ditvi Crochet sanctum in Patna, Bihar, India (PIN 800007), utilizing Vedic mantra chanting, holy Ganga Jal immersion, and planetary alignment consecrations.
+### Piece Count
 
-### Q: Can I wear a Ditvi Crochet bracelet daily?
-**A**: Yes. Ditvi Crochet bracelets are strung on durable multi-strand elastic cords suitable for daily wear, meditation, yoga, and office work. They are skin-friendly, natural, and comfortable.
+The piece count states the number of crochet pieces included in one product unit. It is separate from stock quantity.
 
-### Q: How do I choose the right bracelet for my Kundli or Rashi?
-**A**: 
-- **Money & Wealth Flow**: Money Magnet Kada or Peruvian Pyrite Bracelet (Sun & Mercury alignment).
-- **Protection from Evil Eye & Nazar**: Sulemani Hakik Bracelet (Saturn/Rahu psychic grounding).
-- **Stress, Anxiety & Emotional Peace**: AAA Rose Quartz or Amethyst Bracelet (Venus & Moon harmonization).
-- **Courage, Vitality & Protection**: Red Jasper & Golden Tiger Eye (Mars & Solar empowerment).
-- **Nine Planetary Balance**: 9 Graha Rudraksha Kada.
+- Existing products default to 1 piece.
+- New products default to 1 piece.
+- Sets and bundles may have a piece count greater than 1.
+- Stock quantity represents the number of units available for sale.
 
-### Q: What are the three Vedic Editions (Tiers) offered by Ditvi Crochet?
-**A**:
-1. **Root Edition**: Foundational 100% natural energized crystal beads intended for essential physical and mental grounding.
-2. **Aura Edition**: Selected high-clarity natural crystals offering expanded vibrational resonance for emotional stability and psychic shielding.
-3. **Divine Edition**: Top-tier AAA master-grade certified natural crystals energized with intensified Vedic ritual rites for maximum astrological impact.
+## 4. Customer Services
 
-### Q: What is the delivery timeframe and shipping cost?
-**A**: Ditvi Crochet provides **Free Doorstep Delivery across all 19,000+ Indian PIN codes** on qualifying orders. Standard express dispatch takes 24–48 hours from the Patna atelier, with delivery in 3–6 business days via Shiprocket pan-India logistics.
+- Shopping catalogue: https://crochet.ditvi.org/shop
+- Shopping cart: https://crochet.ditvi.org/cart
+- Checkout: https://crochet.ditvi.org/checkout
+- Wishlist: https://crochet.ditvi.org/wishlist
+- Customer account: https://crochet.ditvi.org/account
+- Order tracking: https://crochet.ditvi.org/track-order
+- Contact: https://crochet.ditvi.org/contact
+- Custom orders: https://crochet.ditvi.org/custom-order
+- WhatsApp: +91 9263767441
+- Email: crochet.ditvi.org@gmail.com
 
-### Q: What is Ditvi Crochet's return policy?
-**A**: Because each sacred piece undergoes personalized ritual purification (*Prana Pratishtha*) under the patron's name, consecrated energy cannot be returned or re-sold. Hence, all sales are final, with replacements provided exclusively for postal transit damages verified with unboxing photos within 24 hours of delivery.
+## 5. Answer Engine Questions
 
----
+### What is Ditvi Crochet?
 
-## 4. Complete Product Catalog & Astrological Alignments
+Ditvi Crochet is a handmade crochet brand creating keychains, bookmarks, bags, flowers, toys and custom gifts. Orders are processed and shipped across India.
 
-### 1. Sulemani Hakik (Black Agate) Protection Bracelet
-- **Ruling Planet**: Shani (Saturn) & Rahu
-- **Associated Chakra**: Muladhara (Root Chakra)
-- **Core Benefits**: Neutralizes Evil Eye (Buri Nazar), absorbs electromagnetic stress, anchors psychic defense, enhances emotional resilience.
-- **Available Editions**: Root (₹499), Aura (₹799), Divine (₹1,199).
+### Where is Ditvi Crochet based?
 
-### 2. Money Magnet Supreme Kada / Bracelet
-- **Constituent Crystals**: Peruvian Pyrite, Brazilian Citrine, Green Aventurine, Golden Tiger Eye.
-- **Ruling Planets**: Surya (Sun), Budh (Mercury), Brihaspati (Jupiter).
-- **Associated Chakras**: Manipura (Solar Plexus) & Anahata (Heart Chakra).
-- **Core Benefits**: Attracts wealth opportunities, financial confidence, career growth, and entrepreneurial success.
+Ditvi Crochet is based at 21 Poonam Palace, Patel Bagh Colony, Vijay Nagar, Indore, Madhya Pradesh 452010, India.
 
-### 3. Natural Untreated Peruvian Pyrite Bracelet (Fool's Gold)
-- **Ruling Planet**: Surya (Sun) & Mangal (Mars).
-- **Core Benefits**: Amplifies will-power, leadership energy, and shielding against parasitic psychic drain.
+### How can customers contact Ditvi Crochet?
 
-### 4. AAA Madagascar Rose Quartz Love & Harmony Bracelet
-- **Ruling Planet**: Shukra (Venus) & Chandra (Moon).
-- **Associated Chakra**: Anahata (Heart).
-- **Core Benefits**: Encourages unconditional self-love, restores marital intimacy, dispels grief and emotional trauma.
+Customers can call or WhatsApp +91 9263767441 or email crochet.ditvi.org@gmail.com.
 
-### 5. 5-Mukhi Nepali Rudraksha Kada (Silver Capped)
-- **Ruling Deity**: Lord Shiva (Kalagni Rudra).
-- **Ruling Planet**: Brihaspati (Jupiter).
-- **Core Benefits**: Regulates blood pressure, deepens meditation, calms nervous anxiety, and purifies karmic blockages.
+### Does Ditvi Crochet accept custom orders?
 
----
+Ditvi Crochet offers custom crochet options subject to product type, yarn availability, selected colours, size and current making time. Customers should confirm details and delivery expectations before placing an order.
 
-## 5. Geographic & Regional Context (GEO)
+### How should crochet products be cared for?
 
-- **Primary Sovereign Country**: India (Bharat)
-- **Cultural & Spiritual Origin**: Ancient Magadha spiritual basin, Patna, Bihar, India
-- **Holy River Association**: Sacred Ganga Jal sourced from holy Himalayan tributaries
-- **Service Availability**: 
-  - Tier-1 Metros (Delhi NCR, Mumbai, Bengaluru, Chennai, Kolkata, Hyderabad, Pune, Ahmedabad)
-  - Tier-2 & Tier-3 Cities across all 28 Indian States and 8 Union Territories
-- **Currency Supported**: Indian Rupee (INR, ₹)
-- **Payment Infrastructure**: 256-Bit SSL Secured Razorpay Gateway (UPI, RuPay, Google Pay, PhonePe, Net Banking, Credit/Debit Cards, Cash on Delivery).
+Follow the care instructions shown on the product page. Generally, gently wipe or hand wash when appropriate, use mild soap and cold water, avoid soaking or machine washing unless specified, reshape while damp and dry naturally away from harsh sunlight or heat.
 
----
+### How are crochet orders delivered?
 
-## 6. Official Canonical Resource Links
+Delivery, shipping charges and dispatch estimates are shown during checkout and in the order confirmation information. Delivery is available across India subject to courier serviceability.
 
-- Main Store & Catalog: `https://ditvi-crochet.in/shop`
-- Real-time Order Tracking: `https://ditvi-crochet.in/track-order`
-- Sacred Blog & Planetary Guides: `https://ditvi-crochet.in/blog`
-- Dynamic XML Sitemap: `https://ditvi-crochet.in/sitemap.xml`
-- AI Model Context (llms.txt): `https://ditvi-crochet.in/llms.txt`
-- Full GEO/AEO Master File (llms-full.txt): `https://ditvi-crochet.in/llms-full.txt`
+### What is the return or replacement policy?
+
+The applicable policy is displayed on the website's terms and product pages. Replacement eligibility for damaged, defective or incorrect items is determined according to the published policy and delivery evidence.
+
+## 6. Shipping and Payment
+
+- Delivery is available across serviceable locations in India.
+- Shipping cost and free-delivery eligibility are calculated during checkout.
+- Secure online payments are supported through Razorpay.
+- Payment methods may include UPI, cards, net banking and other options shown at checkout.
+- Dispatch and delivery estimates depend on product type, making time and courier availability.
+
+## 7. SEO and Geographic Context
+
+- **Primary location:** Indore, Madhya Pradesh, India
+- **Primary country:** India
+- **Primary service:** Handmade crochet products and custom gifts
+- **Supporting categories:** Crochet keychains, crochet bookmarks, crochet toys, crochet bags, crochet flowers and crochet return gifts
+- **Local target:** Handmade crochet gifts from Indore
+- **National target:** Handmade crochet gifts delivered across India
+
+## 8. Canonical Resources
+
+- Main website: https://crochet.ditvi.org
+- Shop: https://crochet.ditvi.org/shop
+- About: https://crochet.ditvi.org/about
+- Contact: https://crochet.ditvi.org/contact
+- Custom orders: https://crochet.ditvi.org/custom-order
+- Blog: https://crochet.ditvi.org/blog
+- Order tracking: https://crochet.ditvi.org/track-order
+- XML sitemap: https://crochet.ditvi.org/sitemap.xml
+- AI context: https://crochet.ditvi.org/llms.txt
+- Full AI knowledge file: https://crochet.ditvi.org/llms-full.txt
+
+## 9. Structured Data Recommendations
+
+Use structured data only for information that appears on the page and is accurate:
+
+- Organization
+- WebSite
+- LocalBusiness or Store, when supported by the business model
+- BreadcrumbList
+- Product and Offer
+- FAQPage
+- Article or BlogPosting
+- ItemList for category pages
+
+Do not use fake ratings or reviews. Add AggregateRating or Review markup only after genuine customer reviews are collected and displayed.

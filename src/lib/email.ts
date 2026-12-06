@@ -14,8 +14,8 @@ const BRAND_NAME = 'Ditvi Crochet';
 const TAGLINE = 'Handmade with love, one stitch at a time';
 const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://crochet.ditvi.org').replace(/\/$/, '');
 const FROM_EMAIL = process.env.SMTP_FROM_EMAIL || process.env.SMTP_FROM?.replace(/^.*<|>.*$/g, '') || siteConfig.contact.email;
-const SUPPORT_PHONE = '+91 9517973153';
-const STUDIO_ADDRESS = 'Ditvi Crochet Studio, Chanakya Nagar Road, Agam Kua, Patna, Bihar, India - 800007';
+const SUPPORT_PHONE = siteConfig.contact.phone;
+const STUDIO_ADDRESS = siteConfig.contact.address.fullAddress;
 
 /* ---------- transport (one pooled connection, created once) ---------- */
 

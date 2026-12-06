@@ -1,31 +1,31 @@
 {
   "brand": {
     "name": "Ditvi Crochet",
-    "subName": "Crochet Items",
-    "tagline": "Vedic Astrology & Energy Handcrafted Crochet Items",
-    "description": "A portal of authentic cosmic wisdom, Vedic astrology alignment, and energized natural crystal bracelets. Consecrated with sacred beeja mantras for prosperity, protection, and spiritual evolution.",
+    "subName": "Handmade Crochet",
+    "tagline": "Handmade Crochet Bags, Flowers, Toys & Gifts in India",
+    "description": "Ditvi Crochet creates handmade crochet bags, flowers, toys, keychains, bookmarks and custom gifts with soft yarn, careful finishing and delivery across India.",
     "logo": "/logo/logo.png",
-    "gstin": "08AABCR1234F1Z9"
+    "gstin": ""
   },
   "contact": {
-    "phone": "+91 9517973153",
-    "rawPhone": "919517973153",
-    "whatsappNumber": "919517973153",
-    "email": "crochet items.ditvi@gmail.com",
-    "hours": "24 Hours (Daily)",
+    "phone": "+91 9263767441",
+    "rawPhone": "919263767441",
+    "whatsappNumber": "919263767441",
+    "email": "crochet.ditvi.org@gmail.com",
+    "hours": "WhatsApp replies within 24 hours",
     "address": {
-      "centerName": "Ditvi Crochet Sacred Center",
-      "street": "Chanakya Nagar Road, Agam Kua",
-      "city": "Patna",
-      "state": "Bihar",
-      "pinCode": "800007",
+      "centerName": "Ditvi Crochet",
+      "street": "21 Poonam Palace, Patel Bagh Colony, Vijay Nagar",
+      "city": "Indore",
+      "state": "Madhya Pradesh",
+      "pinCode": "452010",
       "country": "India",
-      "fullAddress": "Ditvi Crochet, Chanakya Nagar Road, Agam Kua, Patna, Bihar, India - 800007"
+      "fullAddress": "21 Poonam Palace, Patel Bagh Colony, Vijay Nagar, Indore, Madhya Pradesh 452010, India"
     }
   },
   "socials": {
-    "instagram": "https://www.instagram.com/ditvi-crochet.in",
-    "whatsapp": "https://wa.me/919517973153?text=Pranam%20Ditvi Crochet%20Team!%20I%20would%20like%20guidance%20on%20choosing%20the%20right%20energized%20astrology%20crystal%20bracelet.",
-    "website": "https://ditvi-crochet.in"
+    "instagram": "https://www.instagram.com/ditvicrochet",
+    "whatsapp": "https://wa.me/919263767441?text=Hi%20Ditvi%20Crochet!%20I%20would%20like%20help%20choosing%20a%20handmade%20crochet%20product.",
+    "website": "https://crochet.ditvi.org"
   }
 }

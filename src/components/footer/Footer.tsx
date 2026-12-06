@@ -75,10 +75,10 @@ const LINK_GROUPS: LinkGroup[] = [
 ];
 
 export default function Footer(): React.JSX.Element {
-  const fullAddress = 'Ditvi Crochet, Chanakya Nagar Road, Agam Kua, Patna, Bihar, India - 800007';
-  const phoneNumber = '+91 9517973153';
-  const rawPhone = '919517973153';
-  const hours = 'Open 24 hours';
+  const fullAddress = siteConfig.contact.address.fullAddress;
+  const phoneNumber = siteConfig.contact.phone;
+  const rawPhone = siteConfig.contact.rawPhone;
+  const hours = siteConfig.contact.hours;
 
   const [openId, setOpenId] = useState<string | null>(null);
   const [showTop, setShowTop] = useState(false);
