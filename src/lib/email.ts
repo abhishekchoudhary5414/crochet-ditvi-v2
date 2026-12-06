@@ -20,7 +20,7 @@ const STUDIO_ADDRESS = 'Ditvi Crochet Studio, Chanakya Nagar Road, Agam Kua, Pat
 /* ---------- transport (one pooled connection, created once) ---------- */
 
 let transporter: Transporter | null | undefined;
-let lastEmailSendError: { code: string; responseCode: number | null } | null = null;
+let lastEmailSendError: { code: string; responseCode: number | null; syscall: string | null; message: string | null } | null = null;
 
 function getTransporter(): Transporter | null {
     if (transporter !== undefined) return transporter;
@@ -156,10 +156,12 @@ async function deliver({ to, subject, html, text, replyTo, fromLabel = BRAND_NAM
             });
             return true;
         } catch (err) {
-            const smtpError = err as { code?: string; responseCode?: number };
+            const smtpError = err as { code?: string; responseCode?: number; syscall?: string; message?: string };
             lastEmailSendError = {
                 code: smtpError.code || 'SMTP_SEND_FAILED',
                 responseCode: smtpError.responseCode ?? null,
+                syscall: smtpError.syscall ?? null,
+                message: smtpError.message ? smtpError.message.slice(0, 200) : null,
             };
             console.error(`Email error on SMTP port ${port} (${subject}):`, lastEmailSendError);
         } finally {
