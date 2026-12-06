@@ -30,6 +30,11 @@ export async function POST(req: Request) {
     }
 
     const cleanEmail = email.trim().toLowerCase();
+    const cleanPhone = String(phone || '').replace(/\D/g, '').slice(-10) || null;
+
+    if (cleanPhone && cleanPhone.length !== 10) {
+      return NextResponse.json({ error: 'Mobile number must be exactly 10 digits.' }, { status: 400 });
+    }
 
     // Verify OTP first
     await verifyRegistrationOTP({
@@ -45,12 +50,22 @@ export async function POST(req: Request) {
       );
     }
 
+    if (cleanPhone) {
+      const existingPhone = await prisma.user.findUnique({ where: { phone: cleanPhone } });
+      if (existingPhone) {
+        return NextResponse.json(
+          { error: 'This mobile number is already linked to another account. Please sign in or use another number.' },
+          { status: 409 }
+        );
+      }
+    }
+
     const passwordHash = await bcrypt.hash(password, 10);
     const user = await prisma.user.create({
       data: {
         name: name.trim(),
         email: cleanEmail,
-        phone: phone?.trim() || null,
+        phone: cleanPhone,
         passwordHash,
         role: 'CUSTOMER',
       },
@@ -93,6 +108,24 @@ export async function POST(req: Request) {
 
     return response;
   } catch (error: any) {
+    const meta = error?.meta || {};
+    const target = Array.isArray(meta.target) ? meta.target.join(',') : String(meta.target || '');
+
+    if (error?.code === 'P2002') {
+      if (target.includes('phone')) {
+        return NextResponse.json(
+          { error: 'This mobile number is already linked to another account. Please sign in or use another number.' },
+          { status: 409 }
+        );
+      }
+      if (target.includes('email')) {
+        return NextResponse.json(
+          { error: 'An account with this email already exists. Please sign in.' },
+          { status: 409 }
+        );
+      }
+    }
+
     return NextResponse.json({ error: error.message || 'Registration failed' }, { status: 400 });
   }
 }
