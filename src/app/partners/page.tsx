@@ -70,7 +70,7 @@ export default function PartnersPage() {
           <h1 className={styles.title}>Strategic Partners &amp; Canonical Network</h1>
           <p className={styles.subtitle}>
             Ditvi Crochet collaborates with global technology innovators and authoritative platforms to deliver 
-            uncompromising digital performance, verified security, and authentic Vedic spiritual crochet items.
+            uncompromising digital performance, verified security, and authentic handmade crochet products.
           </p>
         </section>
 

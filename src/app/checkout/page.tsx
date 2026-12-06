@@ -353,7 +353,7 @@ const OrderItemRow = memo(function OrderItemRow({ item }: { item: CheckoutItem }
           Qty: {item.quantity || 1}
           {item.wristSize ? ` · ${item.wristSize}` : ''}
           {item.tier ? ` · ${item.tier.toUpperCase()}` : ''}
-          {item.ritual ? ' · Energized' : ''}
+          {item.ritual ? ' · Handmade Customisation' : ''}
           {item.color ? ` · ${item.color}` : ''}
           {item.giftWrap ? ' · Gift Wrapped' : ''}
         </div>
@@ -790,7 +790,7 @@ function CheckoutContent() {
             amount: data.razorpay.amount,
             currency: 'INR',
             name: 'Ditvi Crochet',
-            description: data.razorpay.description || 'Sacred Energy Bracelets',
+            description: data.razorpay.description || 'Handmade Crochet Products',
             image: FALLBACK_IMAGE,
             order_id: data.razorpay.orderId,
             prefill: { name, email, contact: phone },
@@ -971,9 +971,9 @@ function CheckoutContent() {
 
         <header className={styles.hero}>
           <div className={styles.heroText}>
-            <h1 className={styles.pageTitle}>Sacred Express Checkout</h1>
+            <h1 className={styles.pageTitle}>Secure Crochet Checkout</h1>
             <p className={styles.pageSub}>
-              Complete your order with Mantra-energized dispatch across India.
+              Complete your order and arrange handmade crochet delivery across India.
             </p>
           </div>
           <ol className={styles.steps} aria-label="Checkout progress">
@@ -1001,10 +1001,10 @@ function CheckoutContent() {
             <ShoppingBagIcon className={styles.emptyIcon} />
             <h2 className={styles.emptyTitle}>No Items Selected for Checkout</h2>
             <p className={styles.emptyText}>
-              Explore our sacred crystal bracelets and add items to your cart to proceed.
+              Explore our handmade crochet keychains, flowers, bookmarks, hair accessories and gifts, then add items to your cart.
             </p>
             <Link href="/shop" className={styles.btnPrimary}>
-              Browse Sacred Collection
+              Browse Crochet Collection
             </Link>
           </div>
         ) : (
@@ -1424,8 +1424,7 @@ function CheckoutContent() {
 
                 <div className={styles.trustFoot}>
                   <div>
-                    <LockOutlinedIcon fontSize="inherit" /> 256-bit SSL encrypted · Authentic Vedic
-                    Consecrated Crystals
+                    <LockOutlinedIcon fontSize="inherit" /> 256-bit SSL encrypted · Secure handmade crochet checkout
                   </div>
                   <div>
                     <LocalShippingOutlinedIcon fontSize="inherit" /> Estimated Delivery: 3 – 5 business
