@@ -46,10 +46,12 @@ const LINK_GROUPS: LinkGroup[] = [
     title: 'Shop',
     links: [
       { label: 'All crochet items', href: '/shop' },
-      { label: 'Amigurumi & toys', href: '/shop?category=amigurumi' },
-      { label: 'Bags & accessories', href: '/shop?category=bags' },
-      { label: 'Home decor', href: '/shop?category=decor' },
-      { label: 'Custom orders', href: '/custom-order' },
+      { label: 'Key Chains', href: '/shop?category=handmade-crochet-keychains-768&page=1' },
+      { label: 'Floral', href: '/shop?category=handmade-crochet-floral-706&page=1' },
+      { label: 'Hair Accessories', href: '/shop?category=handmade-hair-accessories-458&page=1' },
+      { label: 'Book Marks', href: '/shop?category=handmade-crochet-bookmarks-112&page=1' },
+      { label: 'Hanging Items', href: '/shop?category=handmade-crochet-hanging-accessories-524&page=1' },
+      { label: 'Custom orders', href: '/contact' },
     ],
   },
   {

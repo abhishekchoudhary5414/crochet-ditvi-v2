@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from 'next';
+import { Suspense } from 'react';
 import Script from 'next/script';
 import StoreSync from '@/components/common/StoreSync';
+import AnalyticsTracker from '@/components/common/AnalyticsTracker';
 import {
   SITE_NAME,
   SITE_URL,
@@ -102,6 +104,9 @@ export default function RootLayout({
       </head>
       <body>
         <StoreSync />
+        <Suspense fallback={null}>
+          <AnalyticsTracker />
+        </Suspense>
         {children}
         <Script
           src="https://checkout.razorpay.com/v1/checkout.js"

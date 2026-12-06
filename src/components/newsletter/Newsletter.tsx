@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { BadgeCheck, Bell, Check, Copy, Gift, Heart, MessageCircle, Sparkles } from 'lucide-react';
+import { trackConversion } from '@/lib/analytics-tracker';
 import styles from './Newsletter.module.css';
 
 /* ---------------------------------------------------------------------------
@@ -86,6 +87,7 @@ export default function Newsletter() {
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(CHANNEL_URL);
+      void trackConversion('whatsapp_channel_link_copied', { channelUrl: CHANNEL_URL });
       setCopied(true);
       if (timer.current) clearTimeout(timer.current);
       timer.current = setTimeout(() => setCopied(false), 2200);

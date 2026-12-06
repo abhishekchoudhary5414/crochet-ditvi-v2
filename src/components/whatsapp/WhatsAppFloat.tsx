@@ -4,6 +4,7 @@ import React from 'react';
 import WhatsAppIcon from '@mui/icons-material/WhatsApp';
 import siteConfig from '@/data/site-config.json';
 import styles from './WhatsAppFloat.module.css';
+import { trackConversion } from '@/lib/analytics-tracker';
 
 interface WhatsAppFloatProps {
   phoneNumber?: string;
@@ -23,6 +24,8 @@ export default function WhatsAppFloat({
         pageUrl: typeof window !== 'undefined' ? window.location.href : '',
         referrer: typeof document !== 'undefined' ? document.referrer : '',
       };
+
+      trackConversion('whatsapp_floating_button_click', payload);
 
       if (typeof navigator !== 'undefined' && navigator.sendBeacon) {
         const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });

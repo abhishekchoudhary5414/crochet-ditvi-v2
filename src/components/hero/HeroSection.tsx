@@ -15,7 +15,7 @@ const CONTENT = {
   title: 'Handmade crochet that feels as warm as it looks',
   text: 'Amigurumi, bags, home decor and wearables, made in small batches with soft, skin-friendly yarn. Pick a ready piece or ask for your own colours.',
   primary: { label: 'Shop crochet', href: '/shop' },
-  secondary: { label: 'Order a custom piece', href: '/custom-order' },
+  secondary: { label: 'Order a custom piece', href: '/contact' },
 };
 
 const PROMISES = [

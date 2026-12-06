@@ -23,6 +23,7 @@ import AnnouncementBar from '@/components/announcement-bar/AnnouncementBar';
 import Navbar from '@/components/navbar/Navbar';
 import Footer from '@/components/footer/Footer';
 import WhatsAppFloat from '@/components/whatsapp/WhatsAppFloat';
+import { trackConversion } from '@/lib/analytics-tracker';
 
 import {
   INDIAN_STATES_AND_UTS,
@@ -812,6 +813,7 @@ function CheckoutContent() {
                   const vData = await verifyRes.json();
                   throw new Error(vData.error || 'Payment verification failed');
                 }
+                trackConversion('checkout_completed', { orderNumber: order.orderNumber, paymentMethod: 'RAZORPAY' }, `checkout:${order.orderNumber}:razorpay`);
                 clearAfterOrder();
                 router.push(`/order-confirmed?orderNumber=${order.orderNumber}`);
               } catch (verifyErr: any) {
@@ -857,10 +859,12 @@ function CheckoutContent() {
             const vData = await verifyRes.json();
             throw new Error(vData.error || 'Payment verification failed');
           }
+          trackConversion('checkout_completed', { orderNumber: order.orderNumber, paymentMethod: 'RAZORPAY' }, `checkout:${order.orderNumber}:razorpay`);
           clearAfterOrder();
           router.push(`/order-confirmed?orderNumber=${order.orderNumber}`);
         }
       } else {
+        trackConversion('checkout_completed', { orderNumber: order.orderNumber, paymentMethod: 'COD' }, `checkout:${order.orderNumber}:cod`);
         clearAfterOrder();
         router.push(`/order-confirmed?orderNumber=${order.orderNumber}&cod=true`);
       }

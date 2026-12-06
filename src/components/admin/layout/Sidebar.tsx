@@ -133,7 +133,7 @@ const NAV: readonly NavGroup[] = [
   {
     title: 'Insights & Settings',
     items: [
-      { label: 'Sales Analytics', section: 'analytics', icon: TrendingUp },
+      { label: 'Analytics', section: 'analytics', icon: TrendingUp },
       { label: 'Notifications', section: 'notifications', icon: Bell },
       { label: 'Account', section: 'account', icon: UserRound },
       { label: 'Shop Settings', section: 'settings', icon: Settings },

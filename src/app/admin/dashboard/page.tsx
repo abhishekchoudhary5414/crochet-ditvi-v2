@@ -520,7 +520,7 @@ export default function AdminDashboardMainPage() {
       case 'pinterest':
         return { title: 'Pinterest Pins', breadcrumb: 'Ditvi / Crochet Items / Pinterest Posts' };
       case 'analytics':
-        return { title: 'Store Sales Analytics', breadcrumb: 'Ditvi / Crochet Items / Analytics' };
+        return { title: 'Website Analytics', breadcrumb: 'Ditvi / Crochet Items / Website Analytics' };
       case 'notifications':
         return { title: 'Notifications & Activity', breadcrumb: 'Ditvi / Crochet Items / Notifications' };
       case 'account':

@@ -22,8 +22,8 @@ export default function BlogSection({ blogs }: BlogSectionProps) {
     <section id="blog" className={styles.section}>
       <div className={styles.container}>
         <div className={styles.header}>
-          <span className={styles.subtitle}>Sacred Astrology Wisdom</span>
-          <h2 className={styles.title}>Vedic Crystal Knowledge & Rituals</h2>
+          <span className={styles.subtitle}>Handmade Crochet</span>
+          <h2 className={styles.title}>Latest Blog Posts</h2>
         </div>
 
         <div className={styles.grid}>

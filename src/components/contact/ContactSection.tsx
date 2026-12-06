@@ -6,6 +6,7 @@ import { Send, CheckCircle, AlertCircle, Phone, Mail, MapPin, Clock, MessageCirc
 import siteConfig from '@/data/site-config.json';
 import styles from './ContactSection.module.css';
 import BreadcrumbNav from '@/components/common/BreadcrumbNav';
+import { trackConversion } from '@/lib/analytics-tracker';
 
 const DEFAULT_SUBJECT = 'Custom Crochet Order';
 
@@ -93,6 +94,7 @@ export default function ContactSection() {
       });
 
       if (res.ok) {
+        void trackConversion('contact_form_submitted', { subject: formData.subject });
         setStatus('success');
         setFormData({ name: '', email: '', phone: '', subject: DEFAULT_SUBJECT, message: '' });
       } else {

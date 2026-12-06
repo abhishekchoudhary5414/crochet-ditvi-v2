@@ -518,6 +518,86 @@ model youtube_posts {
   updated_at       DateTime @default(now()) @db.Timestamptz(6)
 }
 
+model analytics_visitors {
+  id                   String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  anonymous_visitor_id String                 @unique @db.VarChar(80)
+  first_seen_at        DateTime               @default(now()) @db.Timestamptz(6)
+  last_seen_at         DateTime               @default(now()) @db.Timestamptz(6)
+  created_at           DateTime               @default(now()) @db.Timestamptz(6)
+  analytics_sessions   analytics_sessions[]
+  analytics_page_views analytics_page_views[]
+  analytics_events     analytics_events[]
+
+  @@index([last_seen_at(sort: Desc)], map: "idx_analytics_visitors_last_seen")
+}
+
+model analytics_sessions {
+  id               String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  visitor_id       String                 @db.Uuid
+  session_id       String                 @unique @db.VarChar(80)
+  landing_page     String
+  previous_page    String?
+  referrer         String?
+  traffic_source   String                 @default("Direct") @db.VarChar(40)
+  utm_source       String?                @db.VarChar(100)
+  utm_medium       String?                @db.VarChar(100)
+  utm_campaign     String?                @db.VarChar(100)
+  device_type      String                 @default("Desktop") @db.VarChar(20)
+  browser          String                 @default("Unknown") @db.VarChar(80)
+  operating_system String                 @default("Unknown") @db.VarChar(80)
+  country          String?                @db.VarChar(100)
+  started_at       DateTime               @default(now()) @db.Timestamptz(6)
+  last_activity_at DateTime               @default(now()) @db.Timestamptz(6)
+  ended_at         DateTime?
+  visitor          analytics_visitors     @relation(fields: [visitor_id], references: [id], onDelete: Cascade)
+  page_views       analytics_page_views[]
+  events           analytics_events[]
+
+  @@index([visitor_id], map: "idx_analytics_sessions_visitor")
+  @@index([started_at(sort: Desc)], map: "idx_analytics_sessions_started")
+  @@index([traffic_source], map: "idx_analytics_sessions_source")
+}
+
+model analytics_page_views {
+  id                  String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  visitor_id          String             @db.Uuid
+  session_id          String             @db.Uuid
+  page_url            String
+  page_path           String             @db.VarChar(500)
+  page_title          String             @default("") @db.VarChar(300)
+  referrer            String?
+  viewed_at           DateTime           @default(now()) @db.Timestamptz(6)
+  engagement_duration Int                @default(0)
+  idempotency_key     String?            @unique @db.VarChar(160)
+  visitor             analytics_visitors @relation(fields: [visitor_id], references: [id], onDelete: Cascade)
+  session             analytics_sessions @relation(fields: [session_id], references: [id], onDelete: Cascade)
+
+  @@index([visitor_id], map: "idx_analytics_page_views_visitor")
+  @@index([session_id], map: "idx_analytics_page_views_session")
+  @@index([viewed_at(sort: Desc)], map: "idx_analytics_page_views_viewed")
+  @@index([page_path], map: "idx_analytics_page_views_path")
+}
+
+model analytics_events {
+  id              String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  visitor_id      String             @db.Uuid
+  session_id      String             @db.Uuid
+  event_name      String             @db.VarChar(100)
+  page_path       String             @db.VarChar(500)
+  event_data      Json?
+  is_conversion   Boolean            @default(false)
+  idempotency_key String?            @db.VarChar(160)
+  occurred_at     DateTime           @default(now()) @db.Timestamptz(6)
+  visitor         analytics_visitors @relation(fields: [visitor_id], references: [id], onDelete: Cascade)
+  session         analytics_sessions @relation(fields: [session_id], references: [id], onDelete: Cascade)
+
+  @@unique([idempotency_key], map: "uq_analytics_event_idempotency")
+  @@index([visitor_id], map: "idx_analytics_events_visitor")
+  @@index([session_id], map: "idx_analytics_events_session")
+  @@index([event_name], map: "idx_analytics_events_name")
+  @@index([occurred_at(sort: Desc)], map: "idx_analytics_events_occurred")
+}
+
 enum discount_type {
   PERCENTAGE
   FIXED
