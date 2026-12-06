@@ -251,6 +251,9 @@ export default function PrivacyPolicyPage() {
                   <strong>Account activity:</strong> your cart, wishlist and order history if you create an account.
                 </li>
               </ul>
+              <p className={styles.paragraph}>
+                <strong>No-refund policy:</strong> this policy applies to every ready-made and custom product sold by Ditvi Crochet. Refunds are not available for change of mind or confirmed custom specifications. Replacement may be offered for damage, defects or incorrect items received within the published replacement period.
+              </p>
             </section>
 
             <section id="info-use" className={styles.block} aria-labelledby="info-use-title">

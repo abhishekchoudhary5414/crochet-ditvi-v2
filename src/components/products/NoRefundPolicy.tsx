@@ -41,7 +41,7 @@ const CUSTOM_POINTS = [
   { title: 'Made just for you', text: 'Your colors, size or stitched name make the piece one of a kind, so it cannot be sold to anyone else.' },
   { title: 'Cannot be undone', text: 'Once the yarn is cut and stitched into your design, the work cannot be reversed or reused.' },
   { title: 'Time and materials committed', text: 'We start your piece as soon as the order is confirmed, using yarn set aside for you.' },
-  { title: 'No refunds on finished custom pieces', text: 'Completed custom orders are non-refundable. The only exception is damage in shipping, covered above.' },
+  { title: 'No refunds on every product', text: 'This no-refund policy applies to ready-made products and finished custom pieces. Only damage, defects or incorrect items are eligible for replacement.' },
 ];
 
 export default function NoRefundPolicy() {
@@ -87,7 +87,7 @@ export default function NoRefundPolicy() {
               <ChevronDown size={20} className={styles.chevron} aria-hidden="true" />
             </summary>
             <div className={styles.accordionBody}>
-              <p className={styles.blockText}>We do not offer refunds on crochet purchases. All sales are final unless we say otherwise on the product page.</p>
+              <p className={styles.blockText}>Ditvi Crochet follows a no-refund policy for every product. All sales are final for ready-made and custom crochet purchases. We provide replacement only for confirmed damage, defect or incorrect items during delivery.</p>
             </div>
           </details>
 

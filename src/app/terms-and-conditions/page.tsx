@@ -57,7 +57,7 @@ const GLANCE = [
   { Icon: IndianRupee, title: 'GST included', text: 'Prices are MRP, inclusive of GST.' },
   { Icon: CreditCard, title: 'Pay online', text: 'Secure payment through Razorpay.' },
   { Icon: Truck, title: '2 to 5 days', text: 'Typical delivery after dispatch.' },
-  { Icon: RotateCcw, title: '7-day replacement', text: 'For damaged or wrong items.' },
+  { Icon: RotateCcw, title: '7-day replacement', text: 'For damaged or wrong items; no refund on custom pieces.' },
 ] as const;
 
 /* ---------- Static SVG decor (server-rendered, no JS) ---------- */
@@ -251,6 +251,11 @@ export default function TermsAndConditionsPage() {
                   <strong>Materials:</strong> yarn details are listed on each product page. Colours may look slightly
                   different on different screens.
                 </li>
+                <li>
+                  <strong>No refunds:</strong> completed custom or personalized pieces are made especially for you and
+                  cannot be cancelled or refunded after making begins. Ready-made items are not eligible for a refund
+                  unless they arrive damaged, defective or incorrect.
+                </li>
               </ul>
             </section>
 
@@ -292,8 +297,10 @@ export default function TermsAndConditionsPage() {
             <section id="returns" className={styles.block} aria-labelledby="returns-title">
               <SectionHead n={6} id="returns" Icon={RotateCcw} title="Replacements and damage claims" />
               <p className={styles.paragraph}>
-                If your piece arrives damaged, defective or different from what you ordered, we will replace it. The
-                replacement window is 7 days from delivery, and the item should be unused and in its original packaging.
+                If your piece arrives damaged, defective or different from what you ordered, we will replace it rather
+                than issue a refund. The replacement window is 7 days from delivery, and the item should be unused and
+                in its original packaging. General refunds are not available for change of mind, colour preference or
+                custom specifications already confirmed.
               </p>
 
               <div className={styles.callout}>
