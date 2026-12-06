@@ -89,12 +89,14 @@ export default function ProductDetailClient({
 
   const [selectedMediaIdx, setSelectedMediaIdx] = useState(0);
 
-  const dbColors: string[] = Array.isArray(product.colors)
-    ? product.colors
-        .map((color: unknown) => String(color).trim())
-        .filter((color: string) => /^#[0-9A-Fa-f]{3}([0-9A-Fa-f]{3})?$/.test(color))
-    : [];
-  const usedColors = dbColors;
+  const dbColors: string[] = Array.from(new Set([
+    ...(Array.isArray(product.colors) ? product.colors : []),
+    ...(Array.isArray(sc.colors) ? sc.colors : []),
+    ...(Array.isArray(sc.colorOptions) ? sc.colorOptions : []),
+  ]))
+    .map((color: unknown) => String(color).trim())
+    .filter((color: string) => /^#[0-9A-Fa-f]{3}([0-9A-Fa-f]{3})?$/.test(color));
+  const usedColors = dbColors.length > 0 ? dbColors : ['#B5835A'];
   const productSize =
     (typeof sc.specifications?.size === 'string' && sc.specifications.size.trim()) ||
     (typeof product.beadSize === 'string' && product.beadSize.trim()) ||
@@ -513,7 +515,7 @@ export default function ProductDetailClient({
             </label>
           )}
 
-          {/* Colours, Size & Piece Count Used by this Product (read-only DB attributes) */}
+          {/* Colours, Piece Count & Size Used by this Product (read-only DB attributes) */}
           {(usedColors.length > 0 || productSize || Number(product.pieceCount) > 0) && (
             <div className={styles.productOptionsInfo}>
               {usedColors.length > 0 && (
@@ -532,16 +534,18 @@ export default function ProductDetailClient({
                   </div>
                 </div>
               )}
+              <div>
+                <span className={styles.sectionLabel}>Piece Count</span>
+                <span className={styles.productSizeValue}>
+                  {Math.max(1, Number(product.pieceCount) || 1)} Piece{Math.max(1, Number(product.pieceCount) || 1) === 1 ? '' : 's'}
+                </span>
+              </div>
               {productSize && (
                 <div>
                   <span className={styles.sectionLabel}>Product Size</span>
                   <span className={styles.productSizeValue}>{productSize}</span>
                 </div>
               )}
-              <div>
-                <span className={styles.sectionLabel}>Piece Count</span>
-                <span className={styles.productSizeValue}>{Math.max(1, Number(product.pieceCount) || 1)} Piece{Number(product.pieceCount) === 1 ? '' : 's'}</span>
-              </div>
             </div>
           )}
 

@@ -900,34 +900,31 @@
 /* Read-only product attributes */
 .productOptionsInfo {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(120px, 0.5fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: end;
   gap: 0.85rem;
   margin-bottom: 0.85rem;
 }
 
-.colorUsedDot {
-  --option-color: var(--border);
-  width: 38px;
-  height: 38px;
-  border-radius: 9999px;
-  border: 2px solid var(--surface);
-  background: var(--option-color);
-  box-shadow: 0 0 0 1px var(--border);
-  display: inline-block;
+.productOptionsInfo > div {
+  min-width: 0;
 }
 
-.productSizeValue {
-  display: inline-flex;
-  align-items: center;
+.productOptionsInfo .colorRow {
   min-height: 38px;
-  padding: 0.55rem 0.95rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  color: var(--text-primary);
-  font-size: 0.86rem;
-  font-weight: 700;
+  margin-bottom: 0;
+  align-items: flex-end;
+}
+
+.productOptionsInfo > div:nth-child(2),
+.productOptionsInfo > div:nth-child(3) {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.productOptionsInfo > div:last-child {
+  grid-column: auto;
 }
 
 @media (max-width: 991px) {
@@ -1325,4 +1322,26 @@ button:focus-visible {
     animation: none !important;
     transition: none !important;
   }
+}
+
+.colorUsedDot {
+  --option-color: #B5835A;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  border-radius: 9999px;
+  border: 2px solid var(--surface);
+  background: var(--option-color);
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.colorUsedDot:hover {
+  transform: scale(1.06);
+}
+
+.colorUsedDotActive {
+  box-shadow: 0 0 0 3px var(--primary);
+  transform: scale(1.06);
 }
