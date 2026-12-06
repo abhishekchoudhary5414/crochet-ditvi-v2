@@ -66,10 +66,15 @@ function ShopProductCard({
   const available = stockQuantity === undefined || stockQuantity > 0;
   const lowStock =
     stockQuantity !== undefined && stockQuantity > 0 && stockQuantity <= LOW_STOCK_LIMIT;
-  const discountPct =
-    compareAtPrice && compareAtPrice > price
-      ? Math.round(((compareAtPrice - price) / compareAtPrice) * 100)
+  const sellingPrice = Number(price) || 0;
+  const originalPrice = compareAtPrice == null ? null : Number(compareAtPrice);
+  const validOriginalPrice =
+    originalPrice !== null && Number.isFinite(originalPrice) && originalPrice > sellingPrice
+      ? originalPrice
       : null;
+  const discountPct = validOriginalPrice
+    ? Math.max(1, Math.round(((validOriginalPrice - sellingPrice) / validOriginalPrice) * 100))
+    : null;
   const productHref = `/product/${slug}`;
   const shortDescription = description?.trim() || '';
 
@@ -98,12 +103,12 @@ function ShopProductCard({
       id,
       name,
       slug,
-      unitPrice: price,
-      price,
+      unitPrice: sellingPrice,
+      price: sellingPrice,
       image: primaryImage ?? '',
       quantity: 1,
     });
-  }, [id, name, slug, price, primaryImage]);
+  }, [id, name, slug, sellingPrice, primaryImage]);
 
   const handleWishlist = useCallback(
     (e: MouseEvent) => {
@@ -114,11 +119,11 @@ function ShopProductCard({
         name,
         slug,
         image: primaryImage ?? '',
-        price,
+        price: sellingPrice,
       });
       setIsWishlisted(wishlisted);
     },
-    [id, name, slug, primaryImage, price]
+    [id, name, slug, primaryImage, sellingPrice]
   );
 
   // Cart icon: add and stay on the page
@@ -241,10 +246,10 @@ function ShopProductCard({
         </div>
 
         <div className={styles.priceRow}>
-          <span className={styles.price}>₹{inr.format(price)}</span>
-          {discountPct && compareAtPrice && (
+          <span className={styles.price}>₹{inr.format(sellingPrice)}</span>
+          {discountPct && validOriginalPrice && (
             <>
-              <span className={styles.mrp}>₹{inr.format(compareAtPrice)}</span>
+              <span className={styles.mrp}>₹{inr.format(validOriginalPrice)}</span>
               <span className={styles.save}>Save {discountPct}%</span>
             </>
           )}

@@ -450,10 +450,10 @@ export default async function ShopPage({ searchParams }: ShopPageProps) {
                     slug={p.slug}
                     name={p.name}
                     price={p.price}
-                    compareAtPrice={p.compare_at_price}
+                    compareAtPrice={p.compareAtPrice}
                     primaryImage={p.primaryImage}
                     rating={p.rating}
-                    reviewCount={p.review_count}
+                    reviewCount={p.reviewCount}
                     category={p.categorySlug || null}
                     isBestSeller={p.is_best_seller}
                     stockQuantity={p.stockQuantity}
