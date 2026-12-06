@@ -22,8 +22,8 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  // Protect /account and /track-order routes
-  if (pathname === '/account' || pathname === '/track-order') {
+  // Protect the customer account route; track-order is public.
+  if (pathname === '/account') {
     const customerToken = request.cookies.get('customer_token')?.value;
     if (!customerToken) {
       return NextResponse.redirect(new URL('/login', request.url));

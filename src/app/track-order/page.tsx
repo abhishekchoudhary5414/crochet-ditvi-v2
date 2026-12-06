@@ -10,7 +10,7 @@ import {
   useState,
   type FormEvent,
 } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
   AlertCircle,
@@ -189,7 +189,6 @@ const CopyButton = memo(function CopyButton({ value, label }: { value: string; l
 /* ---------- page ---------- */
 
 function TrackOrderContent() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const initialOrder = searchParams.get('orderNumber') || '';
 
@@ -221,27 +220,31 @@ function TrackOrderContent() {
       setOrder(null);
       setSelected(null);
 
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 8_000);
+
       try {
         const res = await fetch(
           `/api/orders/status?orderNumber=${encodeURIComponent(orderNumber)}`,
-          { signal: AbortSignal.timeout(8_000) }
+          { signal: controller.signal, cache: 'no-store' }
         );
-        if (res.status === 401) {
-          router.replace('/login');
-          return;
-        }
         const data = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(data.error || 'We couldn’t find an order with that number.');
         if (!mountedRef.current || requestRef.current !== requestId) return;
         setOrder(data.order);
       } catch (err) {
         if (!mountedRef.current || requestRef.current !== requestId) return;
-        setError((err as Error).message || 'We couldn’t find an order with that number.');
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          setError('The tracking request timed out. Please try again.');
+        } else {
+          setError((err as Error).message || 'We couldn’t find an order with that number.');
+        }
       } finally {
+        window.clearTimeout(timeoutId);
         if (mountedRef.current && requestRef.current === requestId) setLoading(false);
       }
     },
-    [router]
+    []
   );
 
   useEffect(() => {
@@ -340,7 +343,7 @@ function TrackOrderContent() {
                 className={styles.searchInput}
                 value={orderQuery}
                 onChange={(e) => setOrderQuery(e.target.value)}
-                placeholder="e.g. DITVI-IN-333997-592"
+                placeholder="e.g. Ditvi Crochet-IN-333997-592"
                 autoComplete="off"
                 spellCheck={false}
               />

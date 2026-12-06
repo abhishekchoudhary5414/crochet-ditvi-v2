@@ -585,8 +585,7 @@ export default function AccountPage() {
                                     <div className={styles.itemBtns}>
                                       <Link
                                         className={`${styles.btn} ${styles.btnGhost} ${styles.smallBtn}`}
-                                        href="/track-order"
-                                        onClick={() => sessionStorage.setItem('ditvi-crochet_track_order_num', order.orderNumber)}
+                                        href={`/track-order?orderNumber=${encodeURIComponent(order.orderNumber)}`}
                                       >
                                         Track order <ArrowRight size={14} />
                                       </Link>
