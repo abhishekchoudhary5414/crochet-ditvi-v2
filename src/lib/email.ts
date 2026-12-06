@@ -23,18 +23,19 @@ let transporter: Transporter | null | undefined;
 
 function getTransporter(): Transporter | null {
     if (transporter !== undefined) return transporter;
-    const host = process.env.SMTP_HOST;
-    const port = parseInt(process.env.SMTP_PORT || '465', 10);
-    const user = process.env.SMTP_USER;
-    const pass = (process.env.SMTP_PASSWORD || process.env.SMTP_PASS || '').replace(/\s+/g, '');
+    const cleanEnv = (value: string | undefined) => (value || '').trim().replace(/^['"]|['"]$/g, '').trim();
+    const host = cleanEnv(process.env.SMTP_HOST);
+    const configuredPort = parseInt(cleanEnv(process.env.SMTP_PORT) || '465', 10);
+    const user = cleanEnv(process.env.SMTP_USER);
+    const pass = cleanEnv(process.env.SMTP_PASSWORD || process.env.SMTP_PASS).replace(/\s+/g, '');
 
     transporter =
         !host || !user || !pass || host.includes('example.com')
             ? null
             : nodemailer.createTransport({
                 host,
-                port,
-                secure: port === 465,
+                port: configuredPort,
+                secure: configuredPort === 465,
                 pool: true,
                 maxConnections: 3,
                 auth: { user, pass },
@@ -115,10 +116,11 @@ function summaryRows(rows: Array<[string, string, string?]>) {
 /* ---------- sending ---------- */
 
 async function deliver({ to, subject, html, text, replyTo, fromLabel = BRAND_NAME }: { to: string; subject: string; html: string; text: string; replyTo?: string; fromLabel?: string }) {
-    const host = process.env.SMTP_HOST;
-    const configuredPort = parseInt(process.env.SMTP_PORT || '465', 10);
-    const user = process.env.SMTP_USER;
-    const pass = (process.env.SMTP_PASSWORD || process.env.SMTP_PASS || '').replace(/\s+/g, '');
+    const cleanEnv = (value: string | undefined) => (value || '').trim().replace(/^['"]|['"]$/g, '').trim();
+    const host = cleanEnv(process.env.SMTP_HOST);
+    const configuredPort = parseInt(cleanEnv(process.env.SMTP_PORT) || '465', 10);
+    const user = cleanEnv(process.env.SMTP_USER);
+    const pass = cleanEnv(process.env.SMTP_PASSWORD || process.env.SMTP_PASS).replace(/\s+/g, '');
 
     if (!host || !user || !pass || host.includes('example.com')) {
         if (process.env.NODE_ENV !== 'production') {
