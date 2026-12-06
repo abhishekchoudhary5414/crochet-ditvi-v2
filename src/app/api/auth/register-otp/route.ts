@@ -19,6 +19,16 @@ export async function POST(req: Request) {
     });
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : 'Failed to send registration OTP.';
-    return NextResponse.json({ error: message }, { status: 400 });
+    const smtpConfigured = Boolean(
+      process.env.SMTP_HOST &&
+      process.env.SMTP_USER &&
+      (process.env.SMTP_PASSWORD || process.env.SMTP_PASS)
+    );
+    return NextResponse.json({
+      error: message,
+      diagnostic: process.env.NODE_ENV === 'production'
+        ? { smtpConfigured }
+        : undefined,
+    }, { status: 400 });
   }
 }
