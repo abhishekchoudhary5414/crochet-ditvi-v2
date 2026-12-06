@@ -71,73 +71,94 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { productId, rating, comment, author, orderNumber } = body;
+    const { productId, rating, comment, title } = body;
 
-    if (!productId) {
+    if (!verifiedUserId) {
+      return NextResponse.json({ error: 'Please log in to submit a review.' }, { status: 401 });
+    }
+
+    if (!productId || typeof productId !== 'string') {
       return NextResponse.json({ error: 'Product ID is required' }, { status: 400 });
     }
-    if (!rating || rating < 1 || rating > 5) {
-      return NextResponse.json({ error: 'Rating must be between 1 and 5' }, { status: 400 });
-    }
-    if (!comment || comment.trim().length < 5) {
-      return NextResponse.json({ error: 'Comment must be at least 5 characters long' }, { status: 400 });
+
+    const numericRating = Number(rating);
+    if (!Number.isInteger(numericRating) || numericRating < 1 || numericRating > 5) {
+      return NextResponse.json({ error: 'Rating must be a whole number between 1 and 5' }, { status: 400 });
     }
 
-    // STRICT VERIFICATION: ONLY customers who received and had the product DELIVERED can review
-    let deliveredOrder: any = null;
+    const cleanComment = typeof comment === 'string' ? comment.trim() : '';
+    if (cleanComment.length < 5 || cleanComment.length > 2000) {
+      return NextResponse.json({ error: 'Review text must be between 5 and 2000 characters' }, { status: 400 });
+    }
 
-    if (verifiedUserId) {
-      deliveredOrder = await prisma.order.findFirst({
-        where: {
-          userId: verifiedUserId,
-          shippingStatus: 'DELIVERED',
-          items: {
-            some: { productId },
+    const cleanTitle = typeof title === 'string' ? title.trim().slice(0, 150) : '';
+
+    const product = await prisma.product.findUnique({
+      where: { id: productId },
+      select: { id: true },
+    });
+    if (!product) {
+      return NextResponse.json({ error: 'Product not found' }, { status: 404 });
+    }
+
+    const existingReview = await prisma.review.findFirst({
+      where: { product_id: productId, user_id: verifiedUserId },
+      select: { id: true },
+    });
+    if (existingReview) {
+      return NextResponse.json({ error: 'You have already reviewed this product.' }, { status: 409 });
+    }
+
+    const deliveredOrder = await prisma.order.findFirst({
+      where: {
+        userId: verifiedUserId,
+        shippingStatus: 'DELIVERED',
+        orderItems: {
+          some: {
+            productId,
           },
         },
-      });
-    }
-
-    if (!deliveredOrder && orderNumber) {
-      deliveredOrder = await prisma.order.findFirst({
-        where: {
-          orderNumber: String(orderNumber).trim(),
-          shippingStatus: 'DELIVERED',
-          items: {
-            some: { productId },
-          },
+      },
+      include: {
+        orderItems: {
+          where: { productId },
+          select: { id: true },
+          take: 1,
         },
-      });
-    }
+      },
+    });
 
     if (!deliveredOrder) {
       return NextResponse.json(
-        {
-          error:
-            'Only verified patrons who have purchased and received this product (order marked as DELIVERED) can submit a review. Please access your delivered order under Account Management to write a review.',
-        },
+        { error: 'You can only review this product after purchasing it and receiving a delivered order.' },
         { status: 403 }
       );
     }
 
+    const verifiedOrderItem = deliveredOrder.orderItems?.[0];
+
     const newReview = await prisma.review.create({
       data: {
         productId,
-        userId: verifiedUserId || deliveredOrder.userId || null,
-        author: author || authorName || deliveredOrder.customerName || 'Verified Patron',
-        rating: Number(rating),
-        comment: comment.trim(),
-        verified: true,
+        userId: verifiedUserId,
+        orderItemId: verifiedOrderItem?.id || null,
+        author: authorName,
+        rating: numericRating,
+        title: cleanTitle,
+        comment: cleanComment,
+        isVerifiedPurchase: true,
+        isApproved: true,
       },
     });
 
-    // Recalculate product rating & reviewCount
     const allReviews = await prisma.review.findMany({
-      where: { productId },
+      where: { product_id: productId, is_approved: true },
       select: { rating: true },
     });
     const newCount = allReviews.length;
-    const newAvg = Number((allReviews.reduce((sum: number, r: any) => sum + r.rating, 0) / newCount).toFixed(1));
+    const newAvg = newCount > 0
+      ? Number((allReviews.reduce((sum: number, r: any) => sum + r.rating, 0) / newCount).toFixed(1))
+      : 0;
 
     await prisma.product.update({
       where: { id: productId },

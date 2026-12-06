@@ -37,6 +37,7 @@ const aliases: Record<string, string> = {
   productMedia: 'product_media',
   refund: 'refunds',
   review: 'reviews',
+  reviews: 'reviews',
   shippingPincode: 'shipping_pincodes',
   shippingConfig: 'store_settings',
   storeSetting: 'store_settings',
@@ -96,6 +97,9 @@ const FIELD_ALIASES: Record<string, string> = {
   isConversion: 'is_conversion',
   idempotencyKey: 'idempotency_key',
   occurredAt: 'occurred_at',
+  orderItemId: 'order_item_id',
+  isVerifiedPurchase: 'is_verified_purchase',
+  isApproved: 'is_approved',
 };
 
 const QUERY_RELATION_ALIASES: Record<string, string> = {
