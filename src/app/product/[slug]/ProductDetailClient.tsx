@@ -131,17 +131,12 @@ export default function ProductDetailClient({
   const activeTierPrice = activeTierObj?.price ?? Number(product.price || 0);
   const activeTierComparePrice = activeTierObj?.comparePrice ?? Number(product.compareAtPrice || 0);
 
-  // Energy Activation Ritual strictly from DB
-  const hasRitual = Boolean(
-    product.energyRitualPrice !== null &&
-    product.energyRitualPrice !== undefined &&
-    Number(product.energyRitualPrice) > 0 &&
-    product.energyRitualDesc
-  );
-  const ritualPrice = hasRitual ? Number(product.energyRitualPrice) : 0;
-  const [includeRitual, setIncludeRitual] = useState(false);
-
-  const finalUnitPrice = activeTierPrice + (includeRitual ? ritualPrice : 0);
+  // Optional gift wrap, loaded strictly from the product database
+  const giftWrapPrice = Number(product.giftWrapPrice ?? 0);
+  const giftWrapDescription = String(product.giftWrapDescription ?? product.giftWrapDesc ?? '').trim();
+  const hasGiftWrap = giftWrapPrice > 0;
+  const [includeGiftWrap, setIncludeGiftWrap] = useState(false);
+  const finalUnitPrice = activeTierPrice + (includeGiftWrap ? giftWrapPrice : 0);
 
   const [quantity, setQuantity] = useState(1);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
@@ -174,11 +169,11 @@ export default function ProductDetailClient({
       slug: product.slug,
       image: activeMedia?.url || product.primaryImage,
       tier: selectedTier,
-      ritual: includeRitual,
       wristSize: '',
       color: usedColors.join(', '),
       unitPrice: finalUnitPrice,
       quantity,
+      giftWrap: includeGiftWrap,
     });
     setActionFeedback(`Added ${quantity} × ${product.name} to your Cart!`);
     setTimeout(() => setActionFeedback(null), 3500);
@@ -213,11 +208,11 @@ export default function ProductDetailClient({
         sku: product.sku,
         image: activeMedia?.url || product.primaryImage,
         tier: selectedTier,
-        ritual: includeRitual,
         wristSize: '',
         color: usedColors.join(', '),
         unitPrice: finalUnitPrice,
         quantity,
+        giftWrap: includeGiftWrap,
       };
       localStorage.setItem(
         'ditvi-crochet_checkout_session',
@@ -456,7 +451,7 @@ export default function ProductDetailClient({
               {activeTierComparePrice > activeTierPrice && (
                 <>
                   <span className={styles.comparePrice}>
-                    {formatINR((activeTierComparePrice + (includeRitual ? ritualPrice : 0)) * quantity)}
+                    {formatINR((activeTierComparePrice + (includeGiftWrap ? giftWrapPrice : 0)) * quantity)}
                   </span>
                   <span className={styles.saveBadge}>
                     SAVE {Math.round(((activeTierComparePrice - activeTierPrice) / activeTierComparePrice) * 100)}%
@@ -494,23 +489,23 @@ export default function ProductDetailClient({
           )}
 
           {/* Optional add-on (only if configured in DB) */}
-          {hasRitual && (
-            <label className={`${styles.ritualCard} ${includeRitual ? styles.ritualCardActive : ''}`}>
+          {hasGiftWrap && (
+            <label className={`${styles.giftWrapCard} ${includeGiftWrap ? styles.giftWrapCardActive : ''}`}>
               <input
                 type="checkbox"
-                checked={includeRitual}
-                onChange={(e) => setIncludeRitual(e.target.checked)}
-                className={styles.ritualCheckbox}
+                checked={includeGiftWrap}
+                onChange={(e) => setIncludeGiftWrap(e.target.checked)}
+                className={styles.giftWrapCheckbox}
               />
               <div style={{ flex: 1 }}>
-                <div className={styles.ritualHeader}>
-                  <span className={styles.ritualTitle}>
+                <div className={styles.giftWrapHeader}>
+                  <span className={styles.giftWrapTitle}>
                     <CrochetFlower size={18} />
-                    Add Special Add-on
+                    Gift Wrap
                   </span>
-                  <span className={styles.ritualPrice}>+ {formatINR(ritualPrice)}</span>
+                  <span className={styles.giftWrapPrice}>+ {formatINR(giftWrapPrice)}</span>
                 </div>
-                <p className={styles.ritualDesc}>{product.energyRitualDesc}</p>
+                {giftWrapDescription && <p className={styles.giftWrapDesc}>{giftWrapDescription}</p>}
               </div>
             </label>
           )}

@@ -70,7 +70,7 @@ export async function POST(req: Request) {
           { status: 400 }
         );
       }
-      const unitPrice = computeUnitPrice(prod, item.tier, Boolean(item.ritual));
+      const unitPrice = computeUnitPrice(prod, item.tier, Boolean(item.ritual), Boolean(item.giftWrap));
       const itemTotal = unitPrice * item.quantity;
       subtotal += itemTotal;
       orderItemsData.push({
@@ -79,8 +79,8 @@ export async function POST(req: Request) {
         productSku: prod.sku,
         quantity: item.quantity,
         unitPrice,
-        giftWrap: false,
-        giftWrapPrice: 0,
+        giftWrap: Boolean(item.giftWrap),
+        giftWrapPrice: item.giftWrap ? Number(prod.giftWrapPrice || 0) : 0,
         colors: item.color ? [item.color] : [],
         personalNote: [
           item.wristSize ? `Size: ${item.wristSize}` : null,

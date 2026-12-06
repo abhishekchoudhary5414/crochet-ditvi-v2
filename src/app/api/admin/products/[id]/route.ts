@@ -13,7 +13,7 @@ export async function GET(
     const { id } = await params;
     const product = await prisma.product.findUnique({
       where: { id },
-      include: { category: true, media: { orderBy: { position: 'asc' } } },
+      include: { categories: true, product_media: { orderBy: { position: 'asc' } } },
     });
 
     if (!product) {
@@ -50,7 +50,6 @@ export async function PUT(
     const baseUpdate = {
       name: limitedText(body.name ?? existing.name, 255),
       sku: limitedText(body.sku ?? existing.sku, 100),
-      categoryId: body.categoryId ?? existing.categoryId,
       shortDescription: limitedText(body.shortDescription ?? existing.shortDescription, 500),
       description: body.description ?? existing.description,
       price: body.price !== undefined ? Number(body.price) : existing.price,
@@ -90,8 +89,13 @@ export async function PUT(
 
     let updated = await prisma.product.update({
       where: { id },
-      data: baseUpdate,
-      include: { category: true, media: { orderBy: { position: 'asc' } } },
+      data: {
+        ...baseUpdate,
+        ...(body.categoryId
+          ? { categories: { connect: { id: body.categoryId } } }
+          : {}),
+      },
+      include: { categories: true, product_media: { orderBy: { position: 'asc' } } },
     });
 
     if (Array.isArray(body.media)) {
@@ -115,7 +119,7 @@ export async function PUT(
 
       updated = await prisma.product.findUnique({
         where: { id },
-        include: { category: true, media: { orderBy: { position: 'asc' } } },
+        include: { categories: true, product_media: { orderBy: { position: 'asc' } } },
       }) as any;
     }
 

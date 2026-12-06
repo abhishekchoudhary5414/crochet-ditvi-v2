@@ -161,7 +161,7 @@ export async function POST(req: Request) {
       sku: cleanSku,
       barcode: limitedText(barcode, 100) || null,
       mpn: limitedText(mpn, 100) || null,
-      categoryId: targetCategoryId,
+      categories: { connect: { id: targetCategoryId } },
       stockQuantity: parseInt(stockQuantity, 10) || 0,
       pieceCount: Math.max(1, parseInt(pieceCount, 10) || 1),
       primaryImageUrl: primaryImage || 'https://images.unsplash.com/photo-1611591475847-f8eec4a022b7?auto=format&fit=crop&w=1200&q=80',
@@ -193,7 +193,7 @@ export async function POST(req: Request) {
     try {
       product = await prisma.product.create({
         data: baseData as any,
-        include: { category: true, media: { orderBy: { position: 'asc' } } },
+        include: { categories: true, product_media: { orderBy: { position: 'asc' } } },
       });
     } catch (createErr: any) {
       throw createErr;

@@ -13,6 +13,7 @@ export interface CartItem {
   quantity: number;
   inStock?: boolean;
   maxStock?: number;
+  giftWrap?: boolean;
 }
 
 export interface WishlistItem {
@@ -119,6 +120,7 @@ export function setCart(items: CartItem[], syncToServer = true): void {
     tier: (item.tier || 'root').toLowerCase(),
     ritual: Boolean(item.ritual),
     wristSize: item.wristSize?.trim() || undefined,
+    giftWrap: Boolean(item.giftWrap),
   }));
   writeStorage(CART_KEY, CART_EVENT, normalizedItems);
   if (syncToServer && typeof window !== 'undefined') {
@@ -163,7 +165,8 @@ export function addToCart(newItem: CartItem): CartItem[] {
       (c.productId === newItem.productId || c.id === newItem.productId || c.slug === newItem.slug) &&
       (c.tier || 'root') === (newItem.tier || 'root') &&
       Boolean(c.ritual) === Boolean(newItem.ritual) &&
-      (c.wristSize || '') === (newItem.wristSize || '')
+      (c.wristSize || '') === (newItem.wristSize || '') &&
+      Boolean(c.giftWrap) === Boolean(newItem.giftWrap)
   );
 
   const next = [...existing];
@@ -181,6 +184,7 @@ export function addToCart(newItem: CartItem): CartItem[] {
       ...newItem,
       tier: (newItem.tier || 'root').toLowerCase(),
       ritual: Boolean(newItem.ritual),
+      giftWrap: Boolean(newItem.giftWrap),
       wristSize: newItem.wristSize?.trim() || undefined,
       quantity: addQty,
       price: newItem.unitPrice,

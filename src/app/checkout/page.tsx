@@ -49,6 +49,7 @@ interface CheckoutItem {
   tier?: string;
   ritual?: boolean;
   color?: string;
+  giftWrap?: boolean;
 }
 
 interface UserInfo {
@@ -354,6 +355,7 @@ const OrderItemRow = memo(function OrderItemRow({ item }: { item: CheckoutItem }
           {item.tier ? ` · ${item.tier.toUpperCase()}` : ''}
           {item.ritual ? ' · Energized' : ''}
           {item.color ? ` · ${item.color}` : ''}
+          {item.giftWrap ? ' · Gift Wrapped' : ''}
         </div>
       </div>
       <div className={styles.itemPrice}>{formatINR(getItemUnitPrice(item) * getQty(item))}</div>
@@ -756,6 +758,7 @@ function CheckoutContent() {
             wristSize: it.wristSize || DEFAULT_WRIST,
             tier: it.tier || 'root',
             ritual: Boolean(it.ritual),
+            giftWrap: Boolean(it.giftWrap),
           })),
         }),
       });

@@ -7,6 +7,7 @@ export interface PriceableProduct {
   auraPrice?: number | null;
   divinePrice?: number | null;
   energyRitualPrice?: number | null;
+  giftWrapPrice?: number | null;
   structuredContent?: unknown;
   primaryImage: string;
   inStock: boolean;
@@ -14,9 +15,10 @@ export interface PriceableProduct {
 }
 
 export function computeUnitPrice(
-  product: Pick<PriceableProduct, 'price' | 'rootPrice' | 'auraPrice' | 'divinePrice' | 'energyRitualPrice'>,
+  product: Pick<PriceableProduct, 'price' | 'rootPrice' | 'auraPrice' | 'divinePrice' | 'energyRitualPrice' | 'giftWrapPrice'>,
   tier?: string | null,
-  ritual?: boolean
+  ritual?: boolean,
+  giftWrap?: boolean
 ): number {
   const normalizedTier = (tier || 'root').toLowerCase();
   let basePrice = product.price;
@@ -30,7 +32,8 @@ export function computeUnitPrice(
   }
 
   const ritualAddon = ritual ? product.energyRitualPrice || 150 : 0;
-  return basePrice + ritualAddon;
+  const giftWrapAddon = giftWrap ? Number(product.giftWrapPrice || 0) : 0;
+  return basePrice + ritualAddon + giftWrapAddon;
 }
 
 const TIER_SEPARATOR = '|tier:';

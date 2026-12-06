@@ -1345,3 +1345,65 @@ button:focus-visible {
   box-shadow: 0 0 0 3px var(--primary);
   transform: scale(1.06);
 }
+
+/* Optional Gift Wrap */
+.giftWrapCard {
+  background: var(--secondary-light);
+  border: 1.5px dashed var(--secondary);
+  border-radius: var(--radius-md);
+  padding: 1rem 1.15rem;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.85rem;
+  transition: all 0.2s;
+}
+
+.giftWrapCardActive {
+  background: color-mix(in srgb, var(--secondary) 18%, var(--surface));
+  border-style: solid;
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--secondary) 24%, transparent);
+}
+
+.giftWrapCheckbox {
+  appearance: auto;
+  -webkit-appearance: checkbox;
+  width: 22px;
+  height: 22px;
+  min-width: 22px;
+  accent-color: var(--primary);
+  margin: 1px 0 0;
+  cursor: pointer;
+  opacity: 1;
+  z-index: 2;
+}
+
+.giftWrapHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin-bottom: 0.25rem;
+}
+
+.giftWrapTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+
+.giftWrapPrice {
+  color: var(--primary);
+  font-size: 0.82rem;
+  font-weight: 800;
+}
+
+.giftWrapDesc {
+  font-size: 0.785rem;
+  color: var(--text-primary);
+  line-height: 1.45;
+  margin: 0;
+}
