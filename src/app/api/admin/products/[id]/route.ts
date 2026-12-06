@@ -43,6 +43,10 @@ export async function PUT(
       ? parseInt(body.stockQuantity, 10)
       : existing.stockQuantity;
 
+    const parsedPieceCount = body.pieceCount !== undefined
+      ? Math.max(1, parseInt(body.pieceCount, 10) || 1)
+      : existing.pieceCount;
+
     const baseUpdate = {
       name: limitedText(body.name ?? existing.name, 255),
       sku: limitedText(body.sku ?? existing.sku, 100),
@@ -54,6 +58,7 @@ export async function PUT(
         ? body.compareAtPrice ? Number(body.compareAtPrice) : null
         : existing.compareAtPrice,
       stockQuantity: parsedStock,
+      pieceCount: parsedPieceCount,
       primaryImageUrl: body.primaryImage ?? existing.primaryImageUrl,
       colors: body.colors !== undefined
         ? (Array.isArray(body.colors)

@@ -513,8 +513,8 @@ export default function ProductDetailClient({
             </label>
           )}
 
-          {/* Colours & Size Used by this Product (read-only DB attributes) */}
-          {(usedColors.length > 0 || productSize) && (
+          {/* Colours, Size & Piece Count Used by this Product (read-only DB attributes) */}
+          {(usedColors.length > 0 || productSize || Number(product.pieceCount) > 0) && (
             <div className={styles.productOptionsInfo}>
               {usedColors.length > 0 && (
                 <div>
@@ -538,6 +538,10 @@ export default function ProductDetailClient({
                   <span className={styles.productSizeValue}>{productSize}</span>
                 </div>
               )}
+              <div>
+                <span className={styles.sectionLabel}>Piece Count</span>
+                <span className={styles.productSizeValue}>{Math.max(1, Number(product.pieceCount) || 1)} Piece{Number(product.pieceCount) === 1 ? '' : 's'}</span>
+              </div>
             </div>
           )}
 

@@ -339,6 +339,7 @@ model products {
   gst_rate              Decimal?              @default(18.0) @db.Decimal(5, 2)
   hsn_code              String?               @db.VarChar(20)
   stock_quantity        Int                   @default(0)
+  piece_count           Int                   @default(1)
   low_stock_threshold   Int?                  @default(5)
   status                product_status?       @default(ACTIVE)
   is_featured           Boolean?              @default(false)

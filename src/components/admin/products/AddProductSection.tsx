@@ -68,6 +68,7 @@ interface FormState {
   name: string;
   sku: string;
   stockQuantity: string;
+  pieceCount: string;
   categoryId: string;
   yarnType: string;
   makingTime: string;
@@ -286,6 +287,7 @@ function initForm(p: any): FormState {
     name: p?.name || '',
     sku: p?.sku || generateSku(p?.name || ''),
     stockQuantity: p?.stockQuantity !== undefined ? String(p.stockQuantity) : '10',
+    pieceCount: p?.pieceCount !== undefined ? String(p.pieceCount) : '1',
     categoryId: p?.categoryId || '',
     yarnType: p?.yarnType || '',
     makingTime: p?.makingTime || '',
@@ -316,6 +318,7 @@ const SAMPLE_COLORS = ['#F5E6D3', '#B5835A', '#E8B4B8', '#87CEEB'];
 const SAMPLE_FORM: Omit<FormState, 'sku'> = {
   name: 'Amigurumi Teddy Bear',
   stockQuantity: '10',
+  pieceCount: '1',
   categoryId: '',
   yarnType: 'Soft Milk Cotton',
   makingTime: '3-5 days',
@@ -1048,6 +1051,7 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
             makingTime: form.makingTime.trim() || null,
             material: form.material.trim() || null,
             stockQuantity: Number(form.stockQuantity) || 0,
+            pieceCount: Math.max(1, Number(form.pieceCount) || 1),
             primaryImage: firstImage,
             // Replaces the rows of the ProductMedia table for this product
             media: mediaList.map((m, idx) => ({
@@ -1219,6 +1223,7 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
               </div>
 
               <TextField label="Stock Quantity" name="stockQuantity" type="number" min={0} value={form.stockQuantity} onChange={onField} />
+              <TextField label="Pieces per Product" name="pieceCount" type="number" min={1} value={form.pieceCount} onChange={onField} />
 
               <div className={`${styles.inputGroup} ${styles.fullRow}`}>
                 <label htmlFor="categoryId" className={styles.label}>
