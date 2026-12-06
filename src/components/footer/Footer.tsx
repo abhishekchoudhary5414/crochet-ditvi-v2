@@ -245,7 +245,7 @@ export default function Footer(): React.JSX.Element {
         {/* Bottom bar */}
         <div className={styles.bottomBar}>
           <p>
-            © 2026 {siteConfig.brand.name}. Handmade with <Heart size={12} className={styles.heart} aria-label="love" /> in Patna, Bihar.
+            © 2026 {siteConfig.brand.name}. Handmade with <Heart size={12} className={styles.heart} aria-label="love" /> in Indore, Madhya Pradesh.
           </p>
           <div className={styles.badges}>
             <span className={styles.badgeItem}>

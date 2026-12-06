@@ -25,15 +25,6 @@ export const metadata = {
 export default function PartnersPage() {
   const partners = [
     {
-      id: 'ditvi-crochet',
-      name: 'Ditvi Crochet Vedic Astrology Portal',
-      url: 'https://ditvi-crochet.in',
-      displayUrl: 'ditvi-crochet.in',
-      tag: 'Primary Sanctum Portal',
-      description: 'The master Vedic astrology sanctuary offering personalized Kundli readings, gemstone energization, and authentic astrological remedial sciences.',
-      icon: <Sparkles size={26} />,
-    },
-    {
       id: 'grace',
       name: 'Grace Technologies UK',
       url: 'https://www.gracetechnologies.uk',

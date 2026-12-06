@@ -217,10 +217,10 @@ export function generateOrganizationJsonLd() {
     logo: `${SITE_URL}/logo.png`,
     description: SITE_DESCRIPTION,
     // Instagram usernames can't contain hyphens. Verify this URL actually exists.
-    sameAs: ['https://www.instagram.com/ditvi_crochet.in'],
+    sameAs: ['https://www.instagram.com/ditvicrochet'],
     contactPoint: {
       '@type': 'ContactPoint',
-      telephone: '+91-9517973153',
+      telephone: '+91-9263767441',
       contactType: 'customer service',
       areaServed: 'IN',
       availableLanguage: ['en', 'hi'],

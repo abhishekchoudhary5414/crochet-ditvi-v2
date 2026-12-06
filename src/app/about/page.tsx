@@ -12,12 +12,9 @@ import {
   Sparkles,
   ShieldCheck,
   Award,
-  Flame,
-  CheckCircle2,
   HeartHandshake,
   Compass,
   ArrowRight,
-  Gem,
   MapPin,
   PhoneCall,
   Clock,
@@ -26,17 +23,17 @@ import {
 import styles from './About.module.css';
 
 export const metadata: Metadata = {
-  title: 'About Ditvi Crochet | Consecrated Vedic Crystals & Astro Jyotish',
+  title: 'About Ditvi Crochet | Handmade Crochet in Indore',
   description:
-    'Discover the spiritual genesis of Ditvi Crochet. Hand-selected, 100% natural astrological crystal bracelets and Rudrakshas energized with authentic Vedic Prana Pratishtha rites in Patna, Bihar.',
+    'Meet Ditvi Crochet, an Indore-based handmade crochet brand creating keychains, bookmarks, bags, flowers, toys and custom gifts across India.',
   alternates: {
-    canonical: 'https://ditvi-crochet.in/about',
+    canonical: 'https://crochet.ditvi.org/about',
   },
   openGraph: {
-    title: 'About Ditvi Crochet | Authentic Vedic Consecration',
+    title: 'About Ditvi Crochet | Handmade in Indore',
     description:
-      'Bridging ancient Hindu temple wisdom with contemporary metaphysical life. Naturally mined gemstones, energized with Beej Mantras & holy Ganga Jal.',
-    url: 'https://ditvi-crochet.in/about',
+      'Discover handmade crochet gifts, custom colours and made-to-order products by Ditvi Crochet in Indore, Madhya Pradesh.',
+    url: 'https://crochet.ditvi.org/about',
     siteName: 'Ditvi Crochet',
     type: 'website',
   },
@@ -47,47 +44,47 @@ export const revalidate = 60;
 export default async function AboutPage() {
   const pillars = [
     {
-      icon: <Gem className={styles.pillarIcon} size={28} />,
-      title: '100% Natural Earth Crystals',
-      desc: 'Sourced strictly from certified mineral veins across India, Brazil, Peru, and Africa. Zero synthetic dyes, plastic fillers, or heat-altered glass imitations.',
-    },
-    {
-      icon: <Flame className={styles.pillarIcon} size={28} />,
-      title: 'Authentic Prana Pratishtha',
-      desc: 'Purified with holy Ganga Jal and Vedic Panchamrit, then consecrated through 108 planetary Beej Mantra recitations by devout Acharyas.',
-    },
-    {
-      icon: <Layers className={styles.pillarIcon} size={28} />,
-      title: 'Three Consecration Tiers',
-      desc: 'Available in Standard Devotional, Premium Consecrated, and Personalized Siddha Editions customized to your birth Rashi, Gotra, and Mulank.',
+      icon: <Sparkles className={styles.pillarIcon} size={28} />,
+      title: 'Handmade by a Real Maker',
+      desc: 'Each piece is crocheted stitch by stitch, giving every flower, toy, bag or accessory a carefully finished handmade character.',
     },
     {
       icon: <ShieldCheck className={styles.pillarIcon} size={28} />,
-      title: 'Ethical Direct Craftsmanship',
-      desc: 'Strung on reinforced, durable Korean elastic bands by skilled Indian artisans. High-comfort everyday talismans designed for lifelong spiritual resonance.',
+      title: 'Soft, Carefully Selected Yarn',
+      desc: 'We choose comfortable and durable yarns suited to the finished product, with clear material details on every listing.',
+    },
+    {
+      icon: <Layers className={styles.pillarIcon} size={28} />,
+      title: 'Colours Made Your Way',
+      desc: 'Many products can be personalised with your preferred colours, initials or small gift details where customisation is available.',
+    },
+    {
+      icon: <Award className={styles.pillarIcon} size={28} />,
+      title: 'Thoughtful Quality Checks',
+      desc: 'Stitches, seams, finishing and packaging are checked before each order leaves our workspace for delivery across India.',
     },
   ];
 
   const steps = [
     {
       step: '01',
-      title: 'Ethical Mineral Sourcing',
-      desc: 'We inspect raw Pyrite, Sulemani Hakik, Citrine, Rose Quartz, and authentic Nepal/Java Rudraksha beads for mineral purity, clarity, and vibrational weight.',
+      title: 'Choose the Piece',
+      desc: 'Choose a ready-made crochet keychain, bookmark, flower, toy, bag or personalised gift from the Ditvi Crochet catalogue.',
     },
     {
       step: '02',
-      title: 'Gangetic Shuddhi (Purification)',
-      desc: 'Every gemstone is bathed in consecrated Gangotri Ganga Jal, raw cow milk, and cow ghee to cleanse ancestral quarry residue and reset electromagnetic memory.',
+      title: 'Select Colours and Details',
+      desc: 'For made-to-order pieces, confirm the colour, size or personalised name so the making process begins with the right details.',
     },
     {
       step: '03',
-      title: 'Vedic Beej Mantra Chanting',
-      desc: 'Under auspicious planetary Horas, our Vedic pandits chant the specific deity mantras 108 times over copper yantras to awaken the inherent crystal deva.',
+      title: 'Crochet and Finish by Hand',
+      desc: 'Our team crochets, stuffs or assembles the item, then checks the stitches and completes the finishing.',
     },
     {
       step: '04',
-      title: 'Sacred Dispatch to Your Doorstep',
-      desc: 'Packed in cushioned ceremonial pouches with authentication guidance, arriving ready to be worn immediately with your personal prayer.',
+      title: 'Pack and Ship with Care',
+      desc: 'The finished crochet piece is inspected, carefully packed and handed to the courier for delivery across India.',
     },
   ];
 
@@ -114,7 +111,7 @@ export default async function AboutPage() {
     tag: `${c._count?.products ?? 0} ${c._count?.products === 1 ? 'Product' : 'Products'}`,
     desc:
       c.description ||
-      'Consecrated natural crystal & Vedic crochet items curated for planetary alignment and spiritual balance.',
+      'Handmade crochet keychains, bookmarks, flowers, bags, toys and custom gifts made with soft yarn.',
     href: `/shop?category=${c.slug}`,
   }));
 
@@ -139,49 +136,49 @@ export default async function AboutPage() {
           <div className={styles.heroContent}>
             <div className={styles.sacredBadge}>
               <Sparkles size={14} color="var(--secondary)" />
-              <span>Sacred Vedic Sanctum &amp; Consecration Atelier</span>
+              <span>Handmade in Indore · Delivered Across India</span>
             </div>
             <h1 className={styles.heroTitle}>
-              Bridging Ancient Jyotish Wisdom <br className={styles.desktopBr} />
-              With Living Vibrational Energy
+              Handmade Crochet, Made <br className={styles.desktopBr} />
+              With Care and Colour
             </h1>
             <p className={styles.heroSubtitle}>
-              Welcome to <strong>Ditvi Crochet</strong>. We are a traditional metaphysical sanctum based in Patna, Bihar, dedicated to restoring purity, astrological efficacy, and Vedic consecration (<em>Prana Pratishtha</em>) to genuine earth crystals and sacred malas.
+              Welcome to <strong>Ditvi Crochet</strong>. We are an Indore-based handmade crochet brand creating keychains, bookmarks, flowers, bags, toys and thoughtful custom gifts.
             </p>
             <div className={styles.heroButtons}>
               <Link href="/shop" className={styles.primaryBtn}>
-                <span>Explore Consecrated Bracelets</span>
+                <span>Explore Crochet Products</span>
                 <ArrowRight size={16} />
               </Link>
-              <Link href="/blog" className={styles.secondaryBtn}>
-                <span>Read Vedic Articles</span>
+              <Link href="/contact" className={styles.secondaryBtn}>
+                <span>Ask for a Custom Piece</span>
               </Link>
             </div>
           </div>
         </section>
 
-        {/* Our Sacred Genesis & Philosophy */}
+        {/* Our Crochet Story */}
         <section className={styles.storySection}>
           <div className={styles.storyGrid}>
             <div className={styles.storyCard}>
-              <span className={styles.storyTag}>The Spiritual Genesis</span>
+              <span className={styles.storyTag}>Our Crochet Story</span>
               <h2 className={styles.sectionHeading}>The Purpose Behind Ditvi Crochet</h2>
               <p className={styles.storyText}>
-                In an era where synthetic beads and factory glass are mass-marketed as &ldquo;healing jewelry,&rdquo; <strong>Ditvi Crochet</strong> was conceived to preserve the sanctity of authentic Vedic remedial science.
+                Ditvi Crochet began with a simple idea: to make useful, joyful and thoughtful gifts by hand. Every piece starts with soft yarn and a clear design, then grows one stitch at a time.
               </p>
               <p className={styles.storyText}>
-                According to the <em>Brihat Samhita</em> and classical <em>Jyotish Shastras</em>, a mineral operates as an antenna for celestial planetary cosmic rays (<em>Kirana</em>). An untreated natural crystal interacts directly with your aura&apos;s meridian points.
+                We create ready-made products and made-to-order pieces for birthdays, book lovers, return gifts and everyday use. Colour choices and personal details help each gift feel special.
               </p>
               <p className={styles.storyText}>
-                Every piece leaving our atelier in Patna is treated as a sacred talisman—cleansed, attuned with Beej Mantras, and prepared to support your spiritual evolution, health, and worldly prosperity.
+                From a small keychain to a crochet gift set, every product is checked for neat stitching, finishing and careful packing before it is delivered.
               </p>
 
               <div className={styles.heritageHighlight}>
                 <Compass size={22} className={styles.highlightIcon} />
                 <div>
-                  <h4 className={styles.highlightTitle}>Conception in the Land of Ancient Wisdom</h4>
+                  <h4 className={styles.highlightTitle}>Handmade in Indore</h4>
                   <p className={styles.highlightText}>
-                    Rooted in historical Pataliputra (Patna, Bihar), along the sacred banks of the Ganges, our atelier honors millennia of continuous Vedic scholarship and temple rituals.
+                    Based in Vijay Nagar, Indore, Ditvi Crochet serves customers across India with handmade crochet gifts and custom colour options.
                   </p>
                 </div>
               </div>
@@ -191,19 +188,19 @@ export default async function AboutPage() {
               <div className={styles.statBoxGrid}>
                 <div className={styles.statBox}>
                   <span className={styles.statNum}>100%</span>
-                  <span className={styles.statLabel}>Natural Untreated Crystals</span>
+                  <span className={styles.statLabel}>Hand-Crocheted by Hand</span>
                 </div>
                 <div className={styles.statBox}>
-                  <span className={styles.statNum}>108</span>
-                  <span className={styles.statLabel}>Planetary Beej Mantras</span>
+                  <span className={styles.statNum}>Soft</span>
+                  <span className={styles.statLabel}>Comfortable Quality Yarn</span>
                 </div>
                 <div className={styles.statBox}>
-                  <span className={styles.statNum}>7-Day</span>
-                  <span className={styles.statLabel}>Doorstep Returns</span>
+                  <span className={styles.statNum}>Custom</span>
+                  <span className={styles.statLabel}>Colours and Personal Details</span>
                 </div>
                 <div className={styles.statBox}>
-                  <span className={styles.statNum}>PAN-India</span>
-                  <span className={styles.statLabel}>Express Courier Delivery</span>
+                  <span className={styles.statNum}>India</span>
+                  <span className={styles.statLabel}>Pan-India Delivery</span>
                 </div>
               </div>
             </div>
@@ -213,10 +210,10 @@ export default async function AboutPage() {
         {/* Core Pillars */}
         <section className={styles.pillarsSection}>
           <div className={styles.sectionHeaderCenter}>
-            <span className={styles.sectionEyebrow}>Our Spiritual Pledges</span>
-            <h2 className={styles.sectionHeadingCenter}>The Four Pillars of Ditvi Crochet Sanctity</h2>
+            <span className={styles.sectionEyebrow}>Our Craft</span>
+            <h2 className={styles.sectionHeadingCenter}>The Four Pillars of Ditvi Crochet</h2>
             <p className={styles.sectionSubCenter}>
-              What separates our consecrated talismans from ordinary fashion accessories.
+              Thoughtful yarn, careful stitching and a handmade finish for every product.
             </p>
           </div>
 
@@ -234,10 +231,10 @@ export default async function AboutPage() {
         {/* Consecration Ritual Flow */}
         <section className={styles.processSection}>
           <div className={styles.sectionHeaderCenter}>
-            <span className={styles.sectionEyebrow}>Vedic Methodology</span>
-            <h2 className={styles.sectionHeadingCenter}>The Prana Pratishtha Consecration Journey</h2>
+            <span className={styles.sectionEyebrow}>How It Is Made</span>
+            <h2 className={styles.sectionHeadingCenter}>From Yarn to Finished Piece</h2>
             <p className={styles.sectionSubCenter}>
-              How each mineral is awakened from dormant earth stone into an active spiritual shield.
+              The simple, careful process behind every handmade Ditvi Crochet product.
             </p>
           </div>
 
@@ -255,10 +252,10 @@ export default async function AboutPage() {
         {/* Sacred Categories Overview */}
         <section className={styles.categoriesSection}>
           <div className={styles.sectionHeaderCenter}>
-            <span className={styles.sectionEyebrow}>Sacred Collections</span>
-            <h2 className={styles.sectionHeadingCenter}>Tailored for Your Astrological Journey</h2>
+            <span className={styles.sectionEyebrow}>Crochet Collections</span>
+            <h2 className={styles.sectionHeadingCenter}>Find the Piece You Love</h2>
             <p className={styles.sectionSubCenter}>
-              Explore our primary remedial lines aligned with your astrological chart and spiritual aspirations.
+              Explore handmade keychains, bookmarks, flowers, bags, toys and custom gifts.
             </p>
           </div>
 
@@ -277,21 +274,21 @@ export default async function AboutPage() {
           </div>
         </section>
 
-        {/* Atelier & Sanctum Info */}
+        {/* Studio Info */}
         <section className={styles.contactSanctumSection}>
           <div className={styles.sanctumGrid}>
             <div>
-              <span className={styles.storyTag}>Physical Sanctum</span>
-              <h2 className={styles.sectionHeading}>Visit or Inquire With Our Atelier</h2>
+              <span className={styles.storyTag}>Ditvi Crochet Studio</span>
+              <h2 className={styles.sectionHeading}>Visit or Inquire With Our Studio</h2>
               <p className={styles.storyText}>
-                Our administrative center and ritual consecration atelier is located in Patna, Bihar. We welcome patrons seeking personalized astrological consultation, Gotra-based energization inquiries, and bespoke corporate energizations.
+                Our studio is in Vijay Nagar, Indore, Madhya Pradesh. Contact our team for product questions, custom colours, made-to-order pieces and delivery support.
               </p>
 
               <div className={styles.contactDetails}>
                 <div className={styles.contactDetailRow}>
                   <MapPin size={20} className={styles.contactDetailIcon} />
                   <div>
-                    <strong>Sanctum Location:</strong>
+                    <strong>Studio Location:</strong>
                     <span>{siteConfig.contact.address.fullAddress}</span>
                   </div>
                 </div>
@@ -299,8 +296,8 @@ export default async function AboutPage() {
                 <div className={styles.contactDetailRow}>
                   <PhoneCall size={20} className={styles.contactDetailIcon} />
                   <div>
-                    <strong>Astrological Helpline / WhatsApp:</strong>
-                    <a href={`https://wa.me/919517973153`} target="_blank" rel="noreferrer" className={styles.helplineLink}>
+                    <strong>WhatsApp Helpline:</strong>
+                    <a href={`https://wa.me/${siteConfig.contact.whatsappNumber}`} target="_blank" rel="noreferrer" className={styles.helplineLink}>
                       {siteConfig.contact.phone}
                     </a>
                   </div>
@@ -309,7 +306,7 @@ export default async function AboutPage() {
                 <div className={styles.contactDetailRow}>
                   <Clock size={20} className={styles.contactDetailIcon} />
                   <div>
-                    <strong>Sanctum Consultation Hours:</strong>
+                    <strong>Customer Support:</strong>
                     <span>{siteConfig.contact.hours}</span>
                   </div>
                 </div>
@@ -318,16 +315,16 @@ export default async function AboutPage() {
 
             <div className={styles.calloutBox}>
               <HeartHandshake size={32} className={styles.calloutIcon} />
-              <h3 className={styles.calloutTitle}>Personalized Siddha Energization</h3>
+              <h3 className={styles.calloutTitle}>Custom Crochet Made for You</h3>
               <p className={styles.calloutText}>
-                Have a specific astrological dosha, Shani Sade Sati transit, Rahu Mahadasha, or business obstacle? Our Acharyas can infuse your bracelet with customized Sankalpa using your birth date, time, and Gotra.
+                Looking for a specific colour, size or handmade gift? Tell Ditvi Crochet what you need and our team will help confirm the options and making time.
               </p>
               <Link
-                href="https://wa.me/919517973153?text=Pranam%20Ditvi Crochet%20Sanctum!%20I%20would%20like%20personalized%20astrological%20energization%20guidance."
+                href={`https://wa.me/${siteConfig.contact.whatsappNumber}?text=${encodeURIComponent('Hi Ditvi Crochet! I would like to enquire about a custom crochet product.')}`}
                 target="_blank"
                 className={styles.calloutBtn}
               >
-                <span>Consult Vedic Astrologer on WhatsApp</span>
+                <span>Consult Crochet Options on WhatsApp</span>
                 <ArrowRight size={16} />
               </Link>
             </div>

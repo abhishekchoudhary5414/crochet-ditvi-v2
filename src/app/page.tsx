@@ -22,16 +22,16 @@ import { generateOrganizationJsonLd, SITE_NAME, SITE_URL } from '@/lib/seo-helpe
 import HowWeWork from '@/components/home/HowWeWork';
 
 export const metadata: Metadata = {
-  title: 'Ditvi Crochet | Vedic Astrology & Crystal Energy Bracelets',
+  title: 'Ditvi Crochet | Handmade Crochet Bags, Flowers, Toys & Gifts in India',
   description:
-    'Consecrated natural crystal bracelets tuned to your Kundli & Mulank. Certified gemstones with pan-India delivery.',
+    'Shop handmade crochet keychains, bookmarks, bags, flowers, toys and custom gifts from Ditvi Crochet. Soft yarn, made by hand and delivered across India.',
   alternates: {
     canonical: SITE_URL,
   },
   openGraph: {
-    title: 'Ditvi Crochet | Vedic Astrology & Crystal Energy Bracelets',
+    title: 'Ditvi Crochet | Handmade Crochet Bags, Flowers, Toys & Gifts',
     description:
-      'Consecrated natural crystal bracelets tuned to your Kundli & Mulank. Certified gemstones with pan-India delivery.',
+      'Discover handmade crochet keychains, bookmarks, bags, flowers, toys and personalised gifts from Ditvi Crochet, delivered across India.',
     url: SITE_URL,
     siteName: SITE_NAME,
     locale: 'en_IN',
@@ -43,15 +43,15 @@ export const metadata: Metadata = {
         width: 1200,
         height: 630,
         type: 'image/png',
-        alt: 'Ditvi Crochet | Vedic Astrology & Crystal Energy Bracelets',
+        alt: 'Ditvi Crochet handmade crochet bags, flowers, toys and gifts',
       },
     ],
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Ditvi Crochet | Vedic Astrology & Crystal Energy Bracelets',
+    title: 'Ditvi Crochet | Handmade Crochet Gifts in India',
     description:
-      'Consecrated natural crystal bracelets tuned to your Kundli & Mulank. Certified gemstones with pan-India delivery.',
+      'Shop handmade crochet keychains, bookmarks, bags, flowers, toys and custom gifts from Ditvi Crochet.',
     images: [`${SITE_URL}/og-image.png`],
   },
 };
@@ -80,6 +80,7 @@ export default async function HomePage() {
     material: true,
     status: true,
     stock_quantity: true,
+    piece_count: true,
   };
 
   try {
@@ -161,6 +162,7 @@ export default async function HomePage() {
       rating: Number(product.rating ?? 0),
       reviewCount: Number(product.review_count ?? 0),
       primaryCrystal: product.material || null,
+      pieceCount: Number(product.piece_count ?? 1),
       rulingPlanet: null,
       inStock: Number(product.stock_quantity ?? 0) > 0,
       stockQuantity: Number(product.stock_quantity ?? 0),

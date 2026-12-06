@@ -53,6 +53,7 @@ const FIELD_ALIASES: Record<string, string> = {
   primaryImageUrl: 'primary_image_url',
   compareAtPrice: 'compare_at_price',
   stockQuantity: 'stock_quantity',
+  pieceCount: 'piece_count',
   reviewCount: 'review_count',
   isFeatured: 'is_featured',
   isBestSeller: 'is_best_seller',

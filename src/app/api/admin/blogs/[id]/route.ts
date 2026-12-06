@@ -18,17 +18,32 @@ export async function PUT(
     const updated = await prisma.blog.update({
       where: { id },
       data: {
-        title: body.title ?? existing.title,
-        summary: body.summary ?? existing.summary,
-        content: body.content ?? existing.content,
-        imageUrl: body.imageUrl ?? existing.imageUrl,
-        author: body.author ?? existing.author,
-        tags: body.tags ?? existing.tags,
-        published: body.published !== undefined ? Boolean(body.published) : existing.published,
+        title: body.title !== undefined ? String(body.title).trim() : existing.title,
+        excerpt: body.summary !== undefined ? String(body.summary).trim() : existing.excerpt,
+        content: body.content !== undefined ? String(body.content).trim() : existing.content,
+        featured_image_url: body.imageUrl !== undefined ? body.imageUrl : existing.featured_image_url,
+        author: body.author !== undefined ? String(body.author).trim() : existing.author,
+        seo_title: body.title !== undefined ? String(body.title).trim().slice(0, 255) : existing.seo_title,
+        seo_description: body.summary !== undefined ? String(body.summary).trim().slice(0, 160) : existing.seo_description,
+        status: body.published !== undefined
+          ? (body.published ? 'ACTIVE' : 'DRAFT')
+          : existing.status,
+        published_at: body.published !== undefined
+          ? (body.published ? (existing.published_at || new Date()) : null)
+          : existing.published_at,
       },
     });
 
-    return NextResponse.json({ success: true, blog: updated });
+    const normalized = {
+      ...updated,
+      summary: updated.excerpt || '',
+      imageUrl: updated.featured_image_url || '',
+      tags: body.tags?.trim() || 'Crochet Guides',
+      published: updated.status === 'ACTIVE',
+      createdAt: updated.created_at,
+    };
+
+    return NextResponse.json({ success: true, blog: normalized });
   } catch (error: any) {
     console.error('Error updating blog:', error);
     return NextResponse.json({ error: error.message || 'Failed to update blog' }, { status: 500 });
@@ -47,8 +62,8 @@ export async function DELETE(
     }
 
     // Try deleting Drive file if it's stored on Drive
-    if (existing.imageUrl && existing.imageUrl.includes('googleusercontent.com/d/')) {
-      const match = existing.imageUrl.match(/\/d\/([a-zA-Z0-9_-]+)/);
+    if (existing.featured_image_url && existing.featured_image_url.includes('googleusercontent.com/d/')) {
+      const match = existing.featured_image_url.match(/\/d\/([a-zA-Z0-9_-]+)/);
       if (match && match[1]) {
         await deleteFileFromDrive(match[1]).catch(() => {});
       }
