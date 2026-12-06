@@ -25,8 +25,8 @@ const pillars = [
   },
   {
     icon: CheckCircle2,
-    title: 'Razorpay & COD',
-    desc: 'Pay securely with UPI, cards or NetBanking via Razorpay, or choose cash on delivery.',
+    title: 'Razorpay',
+    desc: 'Pay securely with UPI, cards or NetBanking via Razorpay.',
   },
   {
     icon: Headphones,

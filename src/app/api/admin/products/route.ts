@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
+const textValue = (value: unknown) => typeof value === 'string' ? value.trim() : '';
+const limitedText = (value: unknown, maxLength: number) => textValue(value).slice(0, maxLength);
+
 export async function GET() {
   try {
     const products = await prisma.product.findMany({
@@ -128,9 +131,15 @@ export async function POST(req: Request) {
       targetCategoryId = firstCat.id;
     }
 
-    const cleanSlug =
-      slug ||
-      `${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}-${Math.floor(100 + Math.random() * 900)}`;
+    const cleanName = limitedText(name, 255);
+    const cleanSku = limitedText(sku || `DC-${Math.floor(100000 + Math.random() * 900000)}`, 100);
+    const cleanSlug = limitedText(
+      slug || `${cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')}-${Math.floor(100 + Math.random() * 900)}`,
+      280
+    );
+
+    if (!cleanName) return NextResponse.json({ error: 'Product name is required.' }, { status: 400 });
+    if (!cleanSku) return NextResponse.json({ error: 'Product SKU is required.' }, { status: 400 });
 
     const extraRootPrice = rootPrice ? Number(rootPrice) : null;
     const extraAuraPrice = auraPrice ? Number(auraPrice) : null;
@@ -142,37 +151,37 @@ export async function POST(req: Request) {
     const extraStructured = structuredContent || null;
 
     const baseData = {
-      name,
+      name: cleanName,
       slug: cleanSlug,
-      shortDescription: shortDescription || '',
-      description: description || '',
+      shortDescription: limitedText(shortDescription, 500) || '',
+      description: limitedText(description, 2000) || '',
       price: Number(price || rootPrice || 0),
       compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
-      sku: sku || `DC-${Math.floor(100000 + Math.random() * 900000)}`,
-      barcode: barcode || null,
-      mpn: mpn || null,
+      sku: cleanSku,
+      barcode: limitedText(barcode, 100) || null,
+      mpn: limitedText(mpn, 100) || null,
       categoryId: targetCategoryId,
       stockQuantity: parseInt(stockQuantity, 10) || 0,
       primaryImageUrl: primaryImage || 'https://images.unsplash.com/photo-1611591475847-f8eec4a022b7?auto=format&fit=crop&w=1200&q=80',
       colors: Array.isArray(colors) ? colors.filter((color) => /^#[0-9A-Fa-f]{6}$/.test(color)) : [],
-      yarnType: yarnType || null,
-      makingTime: makingTime || null,
-      material: material || null,
+      yarnType: limitedText(yarnType, 100) || null,
+      makingTime: limitedText(makingTime, 50) || null,
+      material: limitedText(material, 100) || null,
       giftWrapPrice: giftWrapPrice !== undefined ? Number(giftWrapPrice) : 0,
       giftWrapDescription: giftWrapDesc || 'Beautifully packed in an eco-friendly gift box with a handwritten note.',
       isFeatured: Boolean(isFeatured),
       isBestSeller: Boolean(isBestSeller),
       isNewArrival: Boolean(isNewArrival),
       isPersonalized: Boolean(isPersonalized),
-      seoTitle: seoTitle || null,
-      seoDescription: seoDescription || null,
+      seoTitle: limitedText(seoTitle, 60) || null,
+      seoDescription: limitedText(seoDescription, 160) || null,
       seoKeywords: [],
-      canonicalUrl: canonicalUrl || null,
-      ogTitle: ogTitle || null,
-      ogDescription: ogDescription || null,
+      canonicalUrl: limitedText(canonicalUrl, 255) || null,
+      ogTitle: limitedText(ogTitle, 60) || null,
+      ogDescription: limitedText(ogDescription, 160) || null,
       ogImageUrl: ogImage || null,
-      twitterTitle: twitterTitle || null,
-      twitterDescription: twitterDescription || null,
+      twitterTitle: limitedText(twitterTitle, 60) || null,
+      twitterDescription: limitedText(twitterDescription, 160) || null,
       twitterImageUrl: twitterImage || null,
       indexable: indexable !== undefined ? Boolean(indexable) : true,
       structuredContent: extraStructured,

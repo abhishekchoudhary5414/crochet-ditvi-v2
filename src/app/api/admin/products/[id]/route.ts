@@ -2,6 +2,9 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { deleteFileFromDrive } from '@/lib/google-drive';
 
+const textValue = (value: unknown) => typeof value === 'string' ? value.trim() : '';
+const limitedText = (value: unknown, maxLength: number) => textValue(value).slice(0, maxLength);
+
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -41,10 +44,10 @@ export async function PUT(
       : existing.stockQuantity;
 
     const baseUpdate = {
-      name: body.name ?? existing.name,
-      sku: body.sku ?? existing.sku,
+      name: limitedText(body.name ?? existing.name, 255),
+      sku: limitedText(body.sku ?? existing.sku, 100),
       categoryId: body.categoryId ?? existing.categoryId,
-      shortDescription: body.shortDescription ?? existing.shortDescription,
+      shortDescription: limitedText(body.shortDescription ?? existing.shortDescription, 500),
       description: body.description ?? existing.description,
       price: body.price !== undefined ? Number(body.price) : existing.price,
       compareAtPrice: body.compareAtPrice !== undefined
@@ -57,17 +60,17 @@ export async function PUT(
           ? body.colors.filter((color: unknown) => typeof color === 'string' && /^#[0-9A-Fa-f]{6}$/.test(color))
           : [])
         : existing.colors,
-      yarnType: body.yarnType !== undefined ? body.yarnType : existing.yarnType,
-      makingTime: body.makingTime !== undefined ? body.makingTime : existing.makingTime,
-      material: body.material !== undefined ? body.material : existing.material,
+      yarnType: body.yarnType !== undefined ? limitedText(body.yarnType, 100) || null : existing.yarnType,
+      makingTime: body.makingTime !== undefined ? limitedText(body.makingTime, 50) || null : existing.makingTime,
+      material: body.material !== undefined ? limitedText(body.material, 100) || null : existing.material,
       giftWrapPrice: body.giftWrapPrice !== undefined ? Number(body.giftWrapPrice) : existing.giftWrapPrice,
       giftWrapDescription: body.giftWrapDesc ?? existing.giftWrapDescription,
       isFeatured: body.isFeatured !== undefined ? Boolean(body.isFeatured) : existing.isFeatured,
       isBestSeller: body.isBestSeller !== undefined ? Boolean(body.isBestSeller) : existing.isBestSeller,
       isNewArrival: body.isNewArrival !== undefined ? Boolean(body.isNewArrival) : existing.isNewArrival,
       isPersonalized: body.isPersonalized !== undefined ? Boolean(body.isPersonalized) : existing.isPersonalized,
-      seoTitle: body.seoTitle !== undefined ? body.seoTitle : existing.seoTitle,
-      seoDescription: body.seoDescription !== undefined ? body.seoDescription : existing.seoDescription,
+      seoTitle: body.seoTitle !== undefined ? limitedText(body.seoTitle, 60) || null : existing.seoTitle,
+      seoDescription: body.seoDescription !== undefined ? limitedText(body.seoDescription, 160) || null : existing.seoDescription,
       seoKeywords: body.seoKeywords !== undefined ? body.seoKeywords : existing.seoKeywords,
       canonicalUrl: body.canonicalUrl !== undefined ? body.canonicalUrl : existing.canonicalUrl,
       ogTitle: body.ogTitle !== undefined ? body.ogTitle : existing.ogTitle,
