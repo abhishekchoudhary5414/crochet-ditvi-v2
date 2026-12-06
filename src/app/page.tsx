@@ -22,9 +22,9 @@ import { generateOrganizationJsonLd, SITE_NAME, SITE_URL } from '@/lib/seo-helpe
 import HowWeWork from '@/components/home/HowWeWork';
 
 export const metadata: Metadata = {
-  title: 'Ditvi Crochet | Handmade Crochet Bags, Flowers, Toys & Gifts in India',
+  title: 'Handmade Crochet Gifts | Ditvi Crochet',
   description:
-    'Shop handmade crochet keychains, bookmarks, bags, flowers, toys and custom gifts from Ditvi Crochet. Soft yarn, made by hand and delivered across India.',
+    'Shop handmade crochet gifts with soft yarn, delivered across India.',
   alternates: {
     canonical: SITE_URL,
   },
@@ -43,7 +43,7 @@ export const metadata: Metadata = {
         width: 1200,
         height: 630,
         type: 'image/png',
-        alt: 'Ditvi Crochet handmade crochet bags, flowers, toys and gifts',
+        alt: 'Ditvi Crochet handmade gifts with a Shop Now call to action',
       },
     ],
   },
