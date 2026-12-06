@@ -33,7 +33,9 @@ interface InventoryProduct {
   category?: { name: string };
   price: number;
   stockQuantity: number;
+  totalStock: number;
   availableStock: number;
+  reservedStock: number;
   soldCount: number;
   cancelledCount: number;
   refundedCount: number;
@@ -50,6 +52,7 @@ interface Row {
   product: InventoryProduct;
   available: number;
   sold: number;
+  reserved: number;
   total: number;
   status: StockStatus;
   category: string;
@@ -58,7 +61,7 @@ interface Row {
 
 const LOW_STOCK_LIMIT = 5;
 const FALLBACK_IMAGE = '/images/ditvi-logo.png';
-const EXPORT_HEADERS = ['SKU', 'Item Name', 'Category', 'Total Stock', 'Sold', 'Available Stock', 'Cancel', 'Refund', 'Stock Status'];
+const EXPORT_HEADERS = ['SKU', 'Item Name', 'Category', 'Total Stock', 'Sold', 'Reserved Stock', 'Available Stock', 'Cancel', 'Refund', 'Stock Status'];
 const STATUS_LABEL: Record<StockStatus, string> = { in: 'In Stock', low: 'Low Stock', out: 'Out of Stock' };
 const SKELETON_ROWS = [1, 2, 3, 4];
 
@@ -70,14 +73,17 @@ const FILTERS: { key: StatusFilter; label: string }[] = [
 ];
 
 const toRow = (p: InventoryProduct): Row => {
-  const available = p.stockQuantity ?? 0;
+  const available = p.availableStock ?? p.stockQuantity ?? 0;
   const sold = p.soldCount || 0;
+  const reserved = p.reservedStock || 0;
+  const total = p.totalStock ?? p.stockQuantity ?? 0;
   const category = p.category?.name || 'Uncategorised';
   return {
     product: p,
     available,
     sold,
-    total: available + sold,
+    reserved,
+    total,
     status: available === 0 ? 'out' : available <= LOW_STOCK_LIMIT ? 'low' : 'in',
     category,
     search: `${p.sku} ${p.name} ${category}`.toLowerCase(),
@@ -111,7 +117,7 @@ interface RowProps {
 }
 
 const InventoryRow = memo(function InventoryRow({ row, onEdit }: RowProps) {
-  const { product: p, available, sold, total, status, category } = row;
+  const { product: p, available, sold, reserved, total, status, category } = row;
   return (
     <tr>
       <td data-label="SKU">
@@ -148,6 +154,10 @@ const InventoryRow = memo(function InventoryRow({ row, onEdit }: RowProps) {
 
       <td data-label="Sold">
         <span className={sold > 0 ? styles.numSold : styles.numMuted}>{sold} sold</span>
+      </td>
+
+      <td data-label="Reserved">
+        <span className={reserved > 0 ? styles.numSold : styles.numMuted}>{reserved} reserved</span>
       </td>
 
       <td data-label="Available">
@@ -234,10 +244,11 @@ export default function InventorySection({ onEditProduct }: InventorySectionProp
   const rows = useMemo(() => products.map(toRow), [products]);
 
   const totals = useMemo(() => {
-    const t = { stock: 0, sold: 0, cancelled: 0, refunded: 0, in: 0, low: 0, out: 0 };
+    const t = { stock: 0, sold: 0, reserved: 0, cancelled: 0, refunded: 0, in: 0, low: 0, out: 0 };
     for (const r of rows) {
       t.stock += r.available;
       t.sold += r.sold;
+      t.reserved += r.product.reservedStock || 0;
       t.cancelled += r.product.cancelledCount || 0;
       t.refunded += r.product.refundedCount || 0;
       t[r.status] += 1;
@@ -289,6 +300,7 @@ export default function InventorySection({ onEditProduct }: InventorySectionProp
         r.category,
         r.total,
         r.sold,
+        r.reserved,
         r.available,
         r.product.cancelledCount || 0,
         r.product.refundedCount || 0,
@@ -464,6 +476,7 @@ export default function InventorySection({ onEditProduct }: InventorySectionProp
                   <th>Crochet Item</th>
                   <th>Total Stock</th>
                   <th>Sold</th>
+                  <th>Reserved</th>
                   <th>Available</th>
                   <th>Cancel</th>
                   <th>Refund</th>

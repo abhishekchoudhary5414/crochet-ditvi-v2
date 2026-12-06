@@ -65,15 +65,8 @@ export async function POST(req: Request) {
 
     const updatedOrder = await prisma.order.findUnique({ where: { id: orderId } });
 
-    // Reduce stock quantities and send confirmation exactly once after successful verification.
-    for (const item of order.orderItems) {
-      await prisma.product.update({
-        where: { id: item.productId },
-        data: {
-          stockQuantity: { decrement: item.quantity },
-        },
-      });
-    }
+    // Total stock never changes on purchase or payment. Payment converts the
+    // order into an active reservation; delivery later converts it to a sale.
 
     await sendOrderConfirmationEmail({
       to: order.customerEmail,

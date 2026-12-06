@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { sendOrderStatusEmail } from '@/lib/email';
+import { recordStatusSale, recordStatusRelease } from '@/lib/inventory';
 
 export async function GET() {
   try {
@@ -54,14 +55,24 @@ export async function PATCH(req: Request) {
       newPaymentStatus = 'CANCELLED';
     }
 
-    const order = await prisma.order.update({
-      where: { id: orderId },
-      data: {
-        ...(shippingStatus ? { shippingStatus } : {}),
-        ...(newPaymentStatus ? { paymentStatus: newPaymentStatus } : {}),
-        ...(trackingNumber ? { trackingNumber: trackingNumber.trim() } : {}),
-        ...(trackingCourier ? { trackingCourier: trackingCourier.trim() } : {}),
-      },
+    const order = await prisma.$transaction(async (tx: any) => {
+      const updated = await tx.order.update({
+        where: { id: orderId },
+        data: {
+          ...(shippingStatus ? { shippingStatus } : {}),
+          ...(newPaymentStatus ? { paymentStatus: newPaymentStatus } : {}),
+          ...(trackingNumber ? { trackingNumber: trackingNumber.trim() } : {}),
+          ...(trackingCourier ? { trackingCourier: trackingCourier.trim() } : {}),
+        },
+      });
+
+      if (shippingStatus === 'DELIVERED' && existing.shippingStatus !== 'DELIVERED') {
+        await recordStatusSale(tx, orderId);
+      }
+      if ((shippingStatus === 'CANCELLED' || shippingStatus === 'REFUNDED') && existing.shippingStatus !== shippingStatus) {
+        await recordStatusRelease(tx, orderId, shippingStatus === 'CANCELLED' ? 'CANCELLATION' : 'RELEASE', `Inventory released by ${shippingStatus.toLowerCase()} status`);
+      }
+      return updated;
     });
 
     if (shippingStatus && existing.shippingStatus !== shippingStatus) {

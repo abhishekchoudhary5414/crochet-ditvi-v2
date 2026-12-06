@@ -141,6 +141,11 @@ const FIELD_ALIASES: Record<string, string> = {
   discountValue: 'discount_value',
   minimumOrderAmount: 'minimum_order_amount',
   maximumDiscount: 'maximum_discount',
+  movementType: 'movement_type',
+  previousStock: 'previous_stock',
+  newStock: 'new_stock',
+  idempotencyKey: 'idempotency_key',
+  referenceId: 'reference_id',
 };
 
 const QUERY_RELATION_ALIASES: Record<string, string> = {
@@ -152,6 +157,7 @@ const QUERY_RELATION_ALIASES: Record<string, string> = {
   cartItems: 'cart_items',
   items: 'cart_items',
   product: 'products',
+  inventoryMovements: 'inventory_movements',
 };
 
 function translateInput(value: any): any {
@@ -253,7 +259,7 @@ export const prisma: PrismaClient & Record<string, any> = new Proxy(basePrisma a
       return wrapDelegate(target[aliases[property]]);
     }
     if (typeof property === 'string' && ['$transaction'].includes(property)) {
-      return (arg: any) => {
+      return (arg: any, options?: any) => {
         if (Array.isArray(arg)) {
           return (target.$transaction as any)(arg);
         }
@@ -270,7 +276,7 @@ export const prisma: PrismaClient & Record<string, any> = new Proxy(basePrisma a
             },
           });
           return arg(txProxy);
-        });
+        }, options);
       };
     }
     return Reflect.get(target, property, receiver);

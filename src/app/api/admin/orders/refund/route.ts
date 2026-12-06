@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getRazorpayClient } from '@/lib/razorpay';
 import { sendOrderStatusEmail } from '@/lib/email';
+import { recordRefundInventory } from '@/lib/inventory';
 
 /**
  * Secure Admin Refund endpoint
@@ -9,7 +10,7 @@ import { sendOrderStatusEmail } from '@/lib/email';
  */
 export async function POST(req: Request) {
   try {
-    const { orderId, amount, reason, forceOfflineRefund } = await req.json();
+    const { orderId, amount, reason, forceOfflineRefund, returnedQuantities } = await req.json();
 
     if (!orderId) {
       return NextResponse.json({ error: 'Order ID is required' }, { status: 400 });
@@ -62,29 +63,24 @@ export async function POST(req: Request) {
       refundNotice = ' (Recorded as Offline/Direct Refund)';
     }
 
-    // 2. Update order status in Neon DB to REFUNDED & restore product stock
-    const updated = await prisma.order.update({
-      where: { id: orderId },
-      data: {
-        paymentStatus: 'REFUNDED',
-        shippingStatus: 'REFUNDED',
-      },
-      include: {
-        items: true,
-      },
-    });
-
-    // Automatically replenish inventory stock when order is refunded
-    for (const item of updated.items) {
-      await prisma.product.update({
-        where: { id: item.productId },
-        data: {
-          stockQuantity: { increment: item.quantity },
-        },
-      });
+    const returnMap = new Map<string, number>();
+    if (returnedQuantities && typeof returnedQuantities === 'object') {
+      for (const [productId, quantity] of Object.entries(returnedQuantities)) {
+        returnMap.set(productId, Math.max(0, parseInt(String(quantity), 10) || 0));
+      }
     }
 
-    // 3. Shoot Email Notification to user for Refund
+    const updated = await prisma.$transaction(async (tx: any) => {
+      const refundedOrder = await tx.order.update({
+        where: { id: orderId },
+        data: { paymentStatus: 'REFUNDED', shippingStatus: 'REFUNDED' },
+        include: { orderItems: true },
+      });
+      await recordRefundInventory(tx, orderId, returnMap);
+      return refundedOrder;
+    });
+
+    // 4. Shoot Email Notification to user for Refund
     try {
       await sendOrderStatusEmail({
         to: order.customerEmail,

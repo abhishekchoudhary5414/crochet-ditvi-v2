@@ -22,16 +22,26 @@ import { generateOrganizationJsonLd, SITE_NAME, SITE_URL } from '@/lib/seo-helpe
 import HowWeWork from '@/components/home/HowWeWork';
 
 export const metadata: Metadata = {
-  title: 'Handmade Crochet Gifts | Ditvi Crochet',
+  title: 'Handmade Crochet Keychains, Flowers & Gifts | Ditvi Crochet',
   description:
-    'Shop handmade crochet gifts with soft yarn, delivered across India.',
+    'Shop handmade crochet keychains, flowers, florals, bookmarks, hair accessories, bows and hanging items crafted in India with soft yarn. Browse ready-made pieces and personalised gifts.',
+  keywords: [
+    'handmade crochet keychains',
+    'crochet flowers India',
+    'crochet bookmarks',
+    'crochet hair accessories',
+    'crochet bows',
+    'crochet hanging items',
+    'handmade crochet gifts',
+    'Ditvi Crochet',
+  ],
   alternates: {
     canonical: SITE_URL,
   },
   openGraph: {
-    title: 'Ditvi Crochet | Handmade Crochet Bags, Flowers, Toys & Gifts',
+    title: 'Handmade Crochet Keychains, Flowers & Gifts | Ditvi Crochet',
     description:
-      'Discover handmade crochet keychains, bookmarks, bags, flowers, toys and personalised gifts from Ditvi Crochet, delivered across India.',
+      'Explore handmade crochet keychains, flowers, florals, bookmarks, hair accessories, bows and hanging items crafted in small batches in India.',
     url: SITE_URL,
     siteName: SITE_NAME,
     locale: 'en_IN',
@@ -49,9 +59,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Ditvi Crochet | Handmade Crochet Gifts in India',
+    title: 'Handmade Crochet Keychains, Flowers & Gifts | Ditvi Crochet',
     description:
-      'Shop handmade crochet keychains, bookmarks, bags, flowers, toys and custom gifts from Ditvi Crochet.',
+      'Discover handmade crochet keychains, flowers, bookmarks, hair accessories, bows and hanging items made in India and ready to ship.',
     images: [`${SITE_URL}/og-image.png`],
   },
 };

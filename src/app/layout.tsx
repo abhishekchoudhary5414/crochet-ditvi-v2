@@ -11,9 +11,9 @@ import {
 } from '@/lib/seo-helpers';
 import './globals.css';
 
-const SITE_TITLE = 'Handmade Crochet Gifts | Ditvi Crochet';
+const SITE_TITLE = 'Handmade Crochet Keychains, Flowers & Gifts | Ditvi Crochet';
 
-const SITE_DESCRIPTION = 'Shop handmade crochet keychains, flowers, bags and gifts, made with love in India.';
+const SITE_DESCRIPTION = 'Discover handmade crochet keychains, flowers, florals, bookmarks, hair accessories, bows and hanging items, carefully crafted in India and delivered across the country.';
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -30,13 +30,13 @@ export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
   keywords: [
-    'handmade crochet',
-    'crochet products India',
-    'crochet bags',
-    'crochet flowers',
-    'crochet keychains',
-    'amigurumi',
-    'custom crochet gifts',
+    'handmade crochet keychains',
+    'crochet flowers India',
+    'crochet bookmarks',
+    'crochet hair accessories',
+    'crochet bows',
+    'crochet hanging items',
+    'crochet floral gifts',
     'buy crochet online India',
   ],
   alternates: {

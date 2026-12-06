@@ -10,6 +10,7 @@ export async function GET() {
       include: {
         category: true,
         media: { orderBy: { position: 'asc' } },
+        inventoryMovements: { orderBy: { createdAt: 'desc' } },
         orderItems: {
           select: {
             quantity: true,
@@ -26,38 +27,44 @@ export async function GET() {
     });
 
     const enriched = products.map((p: any) => {
-      let activeSold = 0;
+      let soldCount = 0;
+      let reservedStock = 0;
       let cancelledCount = 0;
       let refundedCount = 0;
 
       for (const item of p.orderItems) {
-        const pStatus = (item.orders?.payment_status || '').toUpperCase();
-        const sStatus = String(item.orders?.status || '').toUpperCase();
-        const isCancelled = pStatus === 'CANCELLED' || sStatus === 'CANCELLED';
-        const isRefunded = pStatus === 'REFUNDED' || sStatus === 'REFUNDED';
+        const order = item.orders;
+        const paymentStatus = String(order?.payment_status || '').toUpperCase();
+        const shippingStatus = String(order?.status || '').toUpperCase();
+        const quantity = Number(item.quantity || 0);
 
-        if (isCancelled) {
-          cancelledCount += item.quantity;
-        } else if (isRefunded) {
-          refundedCount += item.quantity;
-        } else if (pStatus === 'PAID') {
-          activeSold += item.quantity;
+        if (shippingStatus === 'CANCELLED' || paymentStatus === 'CANCELLED') {
+          cancelledCount += quantity;
+        } else if (shippingStatus === 'REFUNDED' || paymentStatus === 'REFUNDED' || paymentStatus === 'PARTIALLY_REFUNDED') {
+          refundedCount += quantity;
+        } else if (shippingStatus === 'DELIVERED') {
+          soldCount += quantity;
+        } else if (!['FAILED', 'CANCELLED', 'REFUNDED'].includes(paymentStatus)) {
+          reservedStock += quantity;
         }
       }
 
-      // Available stock in initial state reflects available + restored returned/cancelled items if any were decremented
-      const rawStock = p.stockQuantity ?? 0;
-      // If order was cancelled/refunded, that unit is physically available in atelier inventory
-      const effectiveAvailable = rawStock + refundedCount + (p.stockQuantity === 19 && cancelledCount > 0 ? 0 : 0);
+      const noReturnRefunded = p.inventoryMovements
+        ?.filter((movement: any) => movement.movementType === 'REFUND_NO_RETURN')
+        .reduce((sum: number, movement: any) => sum + Number(movement.quantity || 0), 0) || 0;
+      const totalStock = Number(p.stockQuantity ?? 0);
+      const availableStock = Math.max(0, totalStock - reservedStock - soldCount - noReturnRefunded);
 
-      const { orderItems, ...rest } = p;
+      const { orderItems, inventoryMovements, inventory_movements, ...rest } = p;
       return {
         ...rest,
         primaryImage: rest.primaryImageUrl || rest.media?.[0]?.url || null,
-        soldCount: activeSold,
-        cancelledCount,
+        totalStock,
+        soldCount,
+        reservedStock,
         refundedCount,
-        availableStock: rawStock,
+        cancelledCount,
+        availableStock,
       };
     });
 
@@ -197,6 +204,21 @@ export async function POST(req: Request) {
       });
     } catch (createErr: any) {
       throw createErr;
+    }
+
+    const initialStock = parseInt(stockQuantity, 10) || 0;
+    if (initialStock > 0) {
+      await prisma.inventoryMovement.create({
+        data: {
+          productId: product.id,
+          movementType: 'PURCHASE',
+          quantity: initialStock,
+          previousStock: 0,
+          newStock: initialStock,
+          idempotencyKey: `purchase:create:${product.id}`,
+          note: 'Initial inventory purchase',
+        },
+      });
     }
 
     if (Array.isArray(media) && media.length > 0) {

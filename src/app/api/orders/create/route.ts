@@ -4,6 +4,7 @@ import { getRazorpayClient } from '@/lib/razorpay';
 import { calculateShippingAndTax, isValidIndianMobile, isValidIndianPinCode } from '@/lib/india-localization';
 import { computeUnitPrice } from '@/lib/cart-pricing';
 import { sendOrderConfirmationEmail } from '@/lib/email';
+import { reserveOrderItems } from '@/lib/inventory';
 
 export async function POST(req: Request) {
   try {
@@ -56,8 +57,8 @@ export async function POST(req: Request) {
     });
 
     let subtotal = 0;
-    const orderItemsData = [];
-    const emailItems = [];
+    const orderItemsData: any[] = [];
+    const emailItems: Array<{ name: string; quantity: number; price: number }> = [];
 
     for (const item of items) {
       const prod = dbProducts.find((p: any) => p.id === item.productId);
@@ -165,46 +166,52 @@ export async function POST(req: Request) {
       }
     }
 
-    const order = await prisma.order.create({
-      data: {
-        orderNumber,
-        customerName,
-        customerEmail,
-        customerPhone,
-        shippingAddress: {
-          flatBuilding,
-          streetArea,
-          landmark: landmark || null,
-          city,
-          state,
-          pinCode,
-          phone: customerPhone,
-          name: customerName,
+    const order = await prisma.$transaction(async (tx: any) => {
+      const created = await tx.order.create({
+        data: {
+          orderNumber,
+          customerName,
+          customerEmail,
+          customerPhone,
+          shippingAddress: {
+            flatBuilding,
+            streetArea,
+            landmark: landmark || null,
+            city,
+            state,
+            pinCode,
+            phone: customerPhone,
+            name: customerName,
+          },
+          billingAddress: {
+            flatBuilding,
+            streetArea,
+            landmark: landmark || null,
+            city,
+            state,
+            pinCode,
+            phone: customerPhone,
+            name: customerName,
+          },
+          subtotal,
+          discountAmount,
+          couponCode: couponCode ? couponCode.toUpperCase() : null,
+          shippingFee: calc.shippingFee,
+          taxAmount: calc.taxAmount,
+          totalAmount: calc.total,
+          paymentMethod,
+          paymentStatus,
+          razorpayOrderId,
+          shippingStatus: 'PROCESSING',
+          orderItems: {
+            create: orderItemsData,
+          },
         },
-        billingAddress: {
-          flatBuilding,
-          streetArea,
-          landmark: landmark || null,
-          city,
-          state,
-          pinCode,
-          phone: customerPhone,
-          name: customerName,
-        },
-        subtotal,
-        discountAmount,
-        couponCode: couponCode ? couponCode.toUpperCase() : null,
-        shippingFee: calc.shippingFee,
-        taxAmount: calc.taxAmount,
-        totalAmount: calc.total,
-        paymentMethod,
-        paymentStatus,
-        razorpayOrderId,
-        shippingStatus: 'PROCESSING',
-        orderItems: {
-          create: orderItemsData,
-        },
-      },
+      });
+
+      await reserveOrderItems(tx, created.id);
+
+      return created;
     });
 
     // Send confirmation email asynchronously (Requirement 9)

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { sendOrderStatusEmail } from '@/lib/email';
+import { recordStatusRelease } from '@/lib/inventory';
 
 export async function POST(req: Request) {
   try {
@@ -23,12 +24,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Order is already paid' }, { status: 400 });
     }
 
-    const updated = await prisma.order.update({
-      where: { id: orderId },
-      data: {
-        paymentStatus: 'CANCELLED',
-        shippingStatus: 'CANCELLED',
-      },
+    const updated = await prisma.$transaction(async (tx: any) => {
+      const cancelled = await tx.order.update({
+        where: { id: orderId },
+        data: { paymentStatus: 'CANCELLED', shippingStatus: 'CANCELLED' },
+      });
+      await recordStatusRelease(tx, orderId, 'CANCELLATION', 'Inventory released by customer cancellation');
+      return cancelled;
     });
 
     // Shoot Cancelled Order Email

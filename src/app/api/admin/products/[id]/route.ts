@@ -87,15 +87,34 @@ export async function PUT(
       structuredContent: body.structuredContent !== undefined ? body.structuredContent : existing.structuredContent,
     };
 
-    let updated = await prisma.product.update({
-      where: { id },
-      data: {
-        ...baseUpdate,
-        ...(body.categoryId
-          ? { categories: { connect: { id: body.categoryId } } }
-          : {}),
-      },
-      include: { categories: true, product_media: { orderBy: { position: 'asc' } } },
+    let updated = await prisma.$transaction(async (tx: any) => {
+      const stockDelta = Math.max(0, parsedStock) - existing.stockQuantity;
+      const saved = await tx.product.update({
+        where: { id },
+        data: {
+          ...baseUpdate,
+          stockQuantity: Math.max(0, parsedStock),
+          ...(body.categoryId ? { categories: { connect: { id: body.categoryId } } } : {}),
+        },
+        include: { categories: true, product_media: { orderBy: { position: 'asc' } } },
+      });
+
+      if (stockDelta !== 0) {
+        await tx.inventoryMovement.create({
+          data: {
+            productId: id,
+            movementType: stockDelta > 0 ? 'PURCHASE' : 'ADJUSTMENT',
+            quantity: Math.abs(stockDelta),
+            previousStock: existing.stockQuantity,
+            newStock: Math.max(0, parsedStock),
+            idempotencyKey: `adjustment:${id}:${existing.updatedAt?.toISOString?.() || existing.updatedAt}:${Math.max(0, parsedStock)}:${stockDelta}`,
+            note: stockDelta > 0 ? 'Stock purchased / quantity added' : 'Stock quantity adjusted',
+          },
+        }).catch((error: any) => {
+          if (!String(error?.message || '').includes('Unique constraint')) throw error;
+        });
+      }
+      return saved;
     });
 
     if (Array.isArray(body.media)) {
