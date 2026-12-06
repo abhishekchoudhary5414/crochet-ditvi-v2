@@ -179,9 +179,9 @@ const CartItemCard = memo(function CartItemCard({
 
         {(item.wristSize || item.ritual || (item.tier && item.tier !== 'standard')) && (
           <div className={styles.metaRow}>
-            {item.tier && item.tier !== 'standard' && (
+            {/* {item.tier && item.tier !== 'standard' && (
               <span className={styles.metaPill}>Edition: {item.tier.toUpperCase()}</span>
-            )}
+            )} */}
             {item.wristSize && <span className={styles.metaPill}>Size: {item.wristSize}</span>}
             {item.color && (
               <span className={styles.metaPill}>
