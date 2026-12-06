@@ -55,19 +55,23 @@ export default function AnnouncementBar() {
   const copyTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    const controller = new AbortController();
+    let ignored = false;
 
-    fetch('/api/announcements', { signal: controller.signal })
+    fetch('/api/announcements')
       .then((res) => (res.ok ? res.json() : null))
       .then((resData) => {
-        if (resData && Array.isArray(resData.announcements)) {
+        if (!ignored && resData && Array.isArray(resData.announcements)) {
           setData({ ...DEFAULT_DATA, ...resData });
         }
       })
-      .catch(() => { });
+      .catch((error: unknown) => {
+        if (!ignored) {
+          console.error('Failed to load announcements:', error);
+        }
+      });
 
     return () => {
-      controller.abort();
+      ignored = true;
       if (copyTimer.current) clearTimeout(copyTimer.current);
     };
   }, []);

@@ -134,6 +134,7 @@ const FIELD_ALIASES: Record<string, string> = {
   unitPrice: 'unit_price',
   giftWrap: 'gift_wrap',
   personalNote: 'personal_note',
+  totalPrice: 'total_price',
 };
 
 const QUERY_RELATION_ALIASES: Record<string, string> = {

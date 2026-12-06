@@ -140,27 +140,29 @@ export default function ProductReviewsSection({
 
   // Fetch latest reviews on mount
   useEffect(() => {
-    const controller = new AbortController();
+    let ignored = false;
 
     async function fetchReviews() {
       try {
-        const res = await fetch(`/api/reviews?productId=${productId}`, {
-          signal: controller.signal,
-        });
+        const res = await fetch(`/api/reviews?productId=${productId}`);
         if (!res.ok) return;
         const data = await res.json();
-        if (data.success) {
+        if (!ignored && data.success) {
           setReviews(data.reviews || []);
           setRating(data.averageRating || 0);
           setReviewCount(data.totalReviews || 0);
         }
-      } catch {
-        // keep initial props
+      } catch (error) {
+        if (!ignored) {
+          console.error('Failed to load product reviews:', error);
+        }
       }
     }
 
     fetchReviews();
-    return () => controller.abort();
+    return () => {
+      ignored = true;
+    };
   }, [productId]);
 
   // Star counts for the breakdown bars

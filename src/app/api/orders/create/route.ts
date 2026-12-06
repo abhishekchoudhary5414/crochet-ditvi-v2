@@ -157,25 +157,6 @@ export async function POST(req: Request) {
         customerName,
         customerEmail,
         customerPhone,
-        flatBuilding,
-        streetArea,
-        landmark: landmark || null,
-        city,
-        state,
-        pinCode,
-        subtotal,
-        discountAmount,
-        couponCode: couponCode ? couponCode.toUpperCase() : null,
-        shippingFee: calc.shippingFee,
-        taxAmount: calc.taxAmount,
-        totalAmount: calc.total,
-        paymentMethod,
-        paymentStatus,
-        razorpayOrderId,
-        shippingStatus: 'PROCESSING',
-        orderItems: {
-          create: orderItemsData,
-        },
         shippingAddress: {
           flatBuilding,
           streetArea,
@@ -196,18 +177,34 @@ export async function POST(req: Request) {
           phone: customerPhone,
           name: customerName,
         },
+        subtotal,
+        discountAmount,
+        couponCode: couponCode ? couponCode.toUpperCase() : null,
+        shippingFee: calc.shippingFee,
+        taxAmount: calc.taxAmount,
+        totalAmount: calc.total,
+        paymentMethod,
+        paymentStatus,
+        razorpayOrderId,
+        shippingStatus: 'PROCESSING',
+        orderItems: {
+          create: orderItemsData,
+        },
       },
     });
 
     // Send confirmation email asynchronously (Requirement 9)
-    sendOrderConfirmationEmail({
-      to: customerEmail,
-      customerName,
-      orderNumber,
-      totalAmount: calc.total,
-      items: emailItems,
-      paymentMethod,
-    }).catch(console.error);
+    // COD is confirmed at order creation. Razorpay confirmation is sent after successful payment verification/webhook.
+    if (paymentMethod === 'COD') {
+      sendOrderConfirmationEmail({
+        to: customerEmail,
+        customerName,
+        orderNumber,
+        totalAmount: calc.total,
+        items: emailItems,
+        paymentMethod,
+      }).catch(console.error);
+    }
 
     return NextResponse.json({
       success: true,

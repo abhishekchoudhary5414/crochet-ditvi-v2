@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { verifyRazorpayWebhookSignature } from '@/lib/razorpay';
+import { sendOrderConfirmationEmail } from '@/lib/email';
 
 /**
  * Razorpay Webhook Handler
@@ -37,6 +38,7 @@ export async function POST(req: Request) {
       if (razorpayOrderId) {
         const existingOrder = await prisma.order.findFirst({
           where: { razorpayOrderId },
+          include: { orderItems: true },
         });
 
         // Duplicate webhook guard
@@ -47,6 +49,19 @@ export async function POST(req: Request) {
               paymentStatus: 'PAID',
               razorpayPaymentId: razorpayPaymentId || existingOrder.razorpayPaymentId,
             },
+          });
+
+          await sendOrderConfirmationEmail({
+            to: existingOrder.customerEmail,
+            customerName: existingOrder.customerName,
+            orderNumber: existingOrder.orderNumber,
+            totalAmount: Number(existingOrder.totalAmount),
+            items: existingOrder.orderItems.map((item: any) => ({
+              name: item.productName,
+              quantity: item.quantity,
+              price: Number(item.unitPrice),
+            })),
+            paymentMethod: existingOrder.paymentMethod,
           });
         }
       }

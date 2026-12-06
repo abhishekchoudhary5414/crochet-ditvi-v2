@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { verifyRazorpaySignature } from '@/lib/razorpay';
+import { sendOrderConfirmationEmail } from '@/lib/email';
 
 export async function POST(req: Request) {
   try {
@@ -13,7 +14,7 @@ export async function POST(req: Request) {
 
     const order = await prisma.order.findUnique({
       where: { id: orderId },
-      include: { items: true },
+      include: { orderItems: true },
     });
 
     if (!order) {
@@ -42,9 +43,9 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Invalid payment signature' }, { status: 400 });
     }
 
-    // Update order status only after verified payment
-    const updatedOrder = await prisma.order.update({
-      where: { id: orderId },
+    // Atomically claim the PENDING-to-PAID transition to avoid duplicate emails/restock.
+    const paidTransition = await prisma.order.updateMany({
+      where: { id: orderId, paymentStatus: 'PENDING' },
       data: {
         paymentStatus: 'PAID',
         razorpayPaymentId,
@@ -53,8 +54,19 @@ export async function POST(req: Request) {
       },
     });
 
-    // Reduce stock quantities
-    for (const item of order.items) {
+    if (paidTransition.count === 0) {
+      const alreadyPaid = await prisma.order.findUnique({ where: { id: orderId } });
+      return NextResponse.json({
+        success: alreadyPaid?.paymentStatus === 'PAID',
+        message: alreadyPaid?.paymentStatus === 'PAID' ? 'Payment already verified' : 'Payment could not be confirmed',
+        order: alreadyPaid,
+      }, { status: alreadyPaid?.paymentStatus === 'PAID' ? 200 : 409 });
+    }
+
+    const updatedOrder = await prisma.order.findUnique({ where: { id: orderId } });
+
+    // Reduce stock quantities and send confirmation exactly once after successful verification.
+    for (const item of order.orderItems) {
       await prisma.product.update({
         where: { id: item.productId },
         data: {
@@ -62,6 +74,19 @@ export async function POST(req: Request) {
         },
       });
     }
+
+    await sendOrderConfirmationEmail({
+      to: order.customerEmail,
+      customerName: order.customerName,
+      orderNumber: order.orderNumber,
+      totalAmount: Number(order.totalAmount),
+      items: order.orderItems.map((item: any) => ({
+        name: item.productName,
+        quantity: item.quantity,
+        price: Number(item.unitPrice),
+      })),
+      paymentMethod: order.paymentMethod,
+    });
 
     return NextResponse.json({
       success: true,

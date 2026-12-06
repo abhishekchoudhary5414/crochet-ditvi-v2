@@ -151,6 +151,7 @@ export default function AccountPage() {
   const router = useRouter();
   const [data, setData] = useState<AccountData | null>(null);
   const [loading, setLoading] = useState(true);
+  const [accountError, setAccountError] = useState<string | null>(null);
   const [active, setActive] = useState<Tab>('overview');
   const [wishlistCount, setWishlistCount] = useState(0);
   const [cartCount, setCartCount] = useState(0);
@@ -197,6 +198,7 @@ export default function AccountPage() {
 
   const loadAccount = useCallback(async (background = false) => {
     if (!background) {
+      setAccountError(null);
       try {
         const cached = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
         if (cached?.user) { applyData(cached); setLoading(false); }
@@ -210,15 +212,25 @@ export default function AccountPage() {
       });
       if (res.status === 401) {
         localStorage.removeItem(CACHE_KEY);
+        setData(null);
         router.replace('/login');
         return;
       }
-      const result = await res.json();
+      const result = await res.json().catch(() => ({}));
       if (res.ok && result.user) {
+        setAccountError(null);
         applyData(result);
         try { localStorage.setItem(CACHE_KEY, JSON.stringify(result)); } catch { /* ignore */ }
+      } else if (!background) {
+        setData(null);
+        setAccountError(result.error || 'We couldn’t load your account details. Please try again.');
       }
-    } catch { /* ignore */ } finally {
+    } catch {
+      if (!background) {
+        setData(null);
+        setAccountError('Could not reach the server. Check your connection and try again.');
+      }
+    } finally {
       setLoading(false);
     }
   }, [applyData, router]);
@@ -687,8 +699,14 @@ export default function AccountPage() {
                 )}
               </div>
             ) : (
-              <EmptyState title="We couldn’t load your account" text="Please sign in again to see your details.">
-                <Link href="/login" className={styles.btn}>Sign in <ArrowRight size={16} /></Link>
+              <EmptyState title="We couldn’t load your account" text={accountError || 'Please sign in again to see your details.'}>
+                {accountError ? (
+                  <button type="button" className={styles.btn} onClick={() => { setLoading(true); void loadAccount(); }}>
+                    Try again <ArrowRight size={16} />
+                  </button>
+                ) : (
+                  <Link href="/login" className={styles.btn}>Sign in <ArrowRight size={16} /></Link>
+                )}
               </EmptyState>
             )}
           </section>
