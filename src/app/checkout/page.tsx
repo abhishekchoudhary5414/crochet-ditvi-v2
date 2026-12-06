@@ -48,6 +48,7 @@ interface CheckoutItem {
   wristSize?: string;
   tier?: string;
   ritual?: boolean;
+  color?: string;
 }
 
 interface UserInfo {
@@ -352,6 +353,7 @@ const OrderItemRow = memo(function OrderItemRow({ item }: { item: CheckoutItem }
           {item.wristSize ? ` · ${item.wristSize}` : ''}
           {item.tier ? ` · ${item.tier.toUpperCase()}` : ''}
           {item.ritual ? ' · Energized' : ''}
+          {item.color ? ` · ${item.color}` : ''}
         </div>
       </div>
       <div className={styles.itemPrice}>{formatINR(getItemUnitPrice(item) * getQty(item))}</div>

@@ -81,7 +81,11 @@ export async function POST(req: Request) {
         unitPrice,
         giftWrap: false,
         giftWrapPrice: 0,
-        personalNote: item.wristSize ? `Size: ${item.wristSize}` : null,
+        colors: item.color ? [item.color] : [],
+        personalNote: [
+          item.wristSize ? `Size: ${item.wristSize}` : null,
+          item.color ? `Colour: ${item.color}` : null,
+        ].filter(Boolean).join(' · ') || null,
         discountAmount: 0,
         taxAmount: 0,
         total_price: itemTotal,

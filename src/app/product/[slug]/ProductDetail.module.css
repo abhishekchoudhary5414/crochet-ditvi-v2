@@ -60,8 +60,12 @@
   display: flex;
   flex-direction: column;
   gap: 0.65rem;
-  max-height: 520px;
+  max-height: calc(100vh - 170px);
+  overflow-x: hidden;
   overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
 }
 
 .mainMediaWrap {
@@ -570,6 +574,34 @@
   border-color: var(--primary);
 }
 
+.colorRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+}
+
+.colorBtn {
+  --option-color: var(--border);
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  border: 2px solid var(--surface);
+  background: var(--option-color);
+  box-shadow: 0 0 0 1px var(--border);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.colorBtn:hover {
+  transform: scale(1.06);
+}
+
+.colorBtnActive {
+  box-shadow: 0 0 0 3px var(--primary);
+  transform: scale(1.06);
+}
+
 .buyRow {
   display: flex;
   align-items: stretch;
@@ -865,7 +897,39 @@
   border-top: 1px solid var(--border);
 }
 
-/* Tablet */
+/* Read-only product attributes */
+.productOptionsInfo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 0.5fr);
+  align-items: end;
+  gap: 0.85rem;
+  margin-bottom: 0.85rem;
+}
+
+.colorUsedDot {
+  --option-color: var(--border);
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  border: 2px solid var(--surface);
+  background: var(--option-color);
+  box-shadow: 0 0 0 1px var(--border);
+  display: inline-block;
+}
+
+.productSizeValue {
+  display: inline-flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0.55rem 0.95rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
 @media (max-width: 991px) {
   .heroGrid {
     grid-template-columns: 1fr;
@@ -894,7 +958,12 @@
   .thumbStrip {
     flex-direction: row;
     order: 2;
+    width: 100%;
+    max-width: 100%;
+    max-height: none;
     overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-gutter: auto;
   }
 
   .thumbBtn {
@@ -918,6 +987,10 @@
   .sectionCard,
   .faqSection {
     padding: 1.15rem;
+  }
+
+  .productOptionsInfo {
+    grid-template-columns: 1fr;
   }
 }
 

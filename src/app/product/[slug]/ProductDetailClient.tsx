@@ -62,14 +62,44 @@ export default function ProductDetailClient({
   const sc = (product.structuredContent as any) || {};
 
   // Build media list strictly from DB
-  const mediaItems: MediaItem[] =
-    Array.isArray(sc.media) && sc.media.length > 0
-      ? sc.media
-      : product.primaryImage
-        ? [{ id: 'primary', url: product.primaryImage, type: 'image', name: product.name }]
-        : [];
+  const structuredMedia: MediaItem[] = Array.isArray(sc.media) ? sc.media : [];
+  const databaseMedia: MediaItem[] = Array.isArray(product.media)
+    ? product.media.map((item: any) => {
+        const url = item.url || item.imageUrl || (item.googleDriveFileId
+          ? `https://drive.google.com/thumbnail?id=${item.googleDriveFileId}&sz=w1200`
+          : '');
+        return {
+          id: item.id,
+          url,
+          type: item.type === 'video' || item.mediaType === 'VIDEO' ? 'video' : 'image',
+          name: item.name,
+          fileId: item.googleDriveFileId,
+        };
+      }).filter((item: MediaItem) => Boolean(item.url))
+    : [];
+  const combinedMedia = [...databaseMedia, ...structuredMedia];
+  const mediaItems: MediaItem[] = [];
+  for (const item of combinedMedia) {
+    if (!item.url) continue;
+    if (!mediaItems.some((existing) => existing.url === item.url)) mediaItems.push(item);
+  }
+  if (mediaItems.length === 0 && product.primaryImage) {
+    mediaItems.push({ id: 'primary', url: product.primaryImage, type: 'image', name: product.name });
+  }
 
   const [selectedMediaIdx, setSelectedMediaIdx] = useState(0);
+
+  const dbColors: string[] = Array.isArray(product.colors)
+    ? product.colors
+        .map((color: unknown) => String(color).trim())
+        .filter((color: string) => /^#[0-9A-Fa-f]{3}([0-9A-Fa-f]{3})?$/.test(color))
+    : [];
+  const usedColors = dbColors;
+  const productSize =
+    (typeof sc.specifications?.size === 'string' && sc.specifications.size.trim()) ||
+    (typeof product.beadSize === 'string' && product.beadSize.trim()) ||
+    (typeof sc.size === 'string' && sc.size.trim()) ||
+    '';
 
   // 3-Tier Edition Pricing strictly from DB with original and discounted values
   const tierOriginalPrices = sc.tierOriginalPrices || {};
@@ -111,23 +141,6 @@ export default function ProductDetailClient({
 
   const finalUnitPrice = activeTierPrice + (includeRitual ? ritualPrice : 0);
 
-  // Size strictly from DB (variants OR specifications.size OR beadSize)
-  const dbSizes: string[] = [];
-  if (Array.isArray(product.variants) && product.variants.length > 0) {
-    for (const v of product.variants) {
-      if (v.wristSize && !dbSizes.includes(v.wristSize)) dbSizes.push(v.wristSize);
-    }
-  } else if (sc.specifications?.size && typeof sc.specifications.size === 'string') {
-    const parts = sc.specifications.size
-      .split(',')
-      .map((s: string) => s.trim())
-      .filter(Boolean);
-    dbSizes.push(...parts);
-  } else if (product.beadSize) {
-    dbSizes.push(product.beadSize);
-  }
-  const [selectedSize, setSelectedSize] = useState<string>(dbSizes[0] || '');
-
   const [quantity, setQuantity] = useState(1);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [wishlisted, setWishlisted] = useState(false);
@@ -160,7 +173,8 @@ export default function ProductDetailClient({
       image: activeMedia?.url || product.primaryImage,
       tier: selectedTier,
       ritual: includeRitual,
-      wristSize: selectedSize,
+      wristSize: '',
+      color: usedColors.join(', '),
       unitPrice: finalUnitPrice,
       quantity,
     });
@@ -198,7 +212,8 @@ export default function ProductDetailClient({
         image: activeMedia?.url || product.primaryImage,
         tier: selectedTier,
         ritual: includeRitual,
-        wristSize: selectedSize,
+        wristSize: '',
+        color: usedColors.join(', '),
         unitPrice: finalUnitPrice,
         quantity,
       };
@@ -498,22 +513,31 @@ export default function ProductDetailClient({
             </label>
           )}
 
-          {/* Size Selector (strictly from DB) */}
-          {dbSizes.length > 0 && (
-            <div>
-              <span className={styles.sectionLabel}>Select Size</span>
-              <div className={styles.sizeRow}>
-                {dbSizes.map((sz) => (
-                  <button
-                    key={sz}
-                    type="button"
-                    onClick={() => setSelectedSize(sz)}
-                    className={`${styles.sizeBtn} ${selectedSize === sz ? styles.sizeBtnActive : ''}`}
-                  >
-                    {sz}
-                  </button>
-                ))}
-              </div>
+          {/* Colours & Size Used by this Product (read-only DB attributes) */}
+          {(usedColors.length > 0 || productSize) && (
+            <div className={styles.productOptionsInfo}>
+              {usedColors.length > 0 && (
+                <div>
+                  <span className={styles.sectionLabel}>Colours Used</span>
+                  <div className={styles.colorRow} aria-label="Colours used in this product">
+                    {usedColors.map((color) => (
+                      <span
+                        key={color}
+                        className={styles.colorUsedDot}
+                        title={color}
+                        aria-label={`Colour ${color}`}
+                        style={{ '--option-color': color } as React.CSSProperties}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+              {productSize && (
+                <div>
+                  <span className={styles.sectionLabel}>Product Size</span>
+                  <span className={styles.productSizeValue}>{productSize}</span>
+                </div>
+              )}
             </div>
           )}
 

@@ -45,7 +45,7 @@ function getQty(it: CartItem): number {
 function buildKeys(list: CartItem[]): string[] {
   const seen = new Map<string, number>();
   return list.map((it) => {
-    const base = `${it.productId}|${it.tier || ''}|${it.wristSize || ''}|${it.ritual ? 1 : 0}`;
+    const base = `${it.productId}|${it.tier || ''}|${it.wristSize || ''}|${it.color || ''}|${it.ritual ? 1 : 0}`;
     const n = seen.get(base) ?? 0;
     seen.set(base, n + 1);
     return n === 0 ? base : `${base}#${n}`;
@@ -183,6 +183,21 @@ const CartItemCard = memo(function CartItemCard({
               <span className={styles.metaPill}>Edition: {item.tier.toUpperCase()}</span>
             )}
             {item.wristSize && <span className={styles.metaPill}>Size: {item.wristSize}</span>}
+            {item.color && (
+              <span className={styles.metaPill}>
+                <span
+                  style={{
+                    width: 12,
+                    height: 12,
+                    borderRadius: '50%',
+                    background: item.color,
+                    border: '1px solid var(--border)',
+                    display: 'inline-block',
+                  }}
+                />
+                Colour: {item.color}
+              </span>
+            )}
             {item.ritual && (
               <span className={`${styles.metaPill} ${styles.ritualPill}`}>
                 <AutoAwesomeIcon fontSize="inherit" /> Energy Activation Ritual

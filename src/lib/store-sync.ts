@@ -7,6 +7,7 @@ export interface CartItem {
   tier?: string;
   ritual?: boolean;
   wristSize?: string;
+  color?: string;
   unitPrice: number;
   price?: number;
   quantity: number;

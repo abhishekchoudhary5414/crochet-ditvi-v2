@@ -58,13 +58,14 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
 
   let freeShippingThreshold = 999;
   try {
-    const shipping = await prisma.store_settings.findFirst({
-      where: { setting_key: 'freeShippingThreshold' },
+    const shipping = await prisma.store_settings.findUnique({
+      where: { setting_key: 'shipping_config' },
     });
     const value = shipping?.setting_value;
     if (typeof value === 'number') freeShippingThreshold = value;
-    if (value && typeof value === 'object' && 'value' in value && typeof (value as any).value === 'number') {
-      freeShippingThreshold = (value as any).value;
+    if (value && typeof value === 'object') {
+      const threshold = Number((value as any).freeShippingThreshold);
+      if (Number.isFinite(threshold) && threshold >= 0) freeShippingThreshold = threshold;
     }
   } catch (err) {
     console.warn('Shipping settings fetch note:', err);
