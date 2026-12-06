@@ -54,7 +54,7 @@ export async function sendRegistrationOTP(email: string, name?: string) {
 
   if (!sent) {
     await prisma.userOtp.update({ where: { id: otp.id }, data: { isUsed: true } });
-    throw new Error('Email delivery is temporarily unavailable. Your details are still safe; please try again.');
+    throw new Error('Email delivery is temporarily unavailable. Please wait a moment and try again; your entered details will stay here.');
   }
 
   return { success: true, email: cleanEmail };

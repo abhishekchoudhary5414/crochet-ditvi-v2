@@ -15,9 +15,11 @@ export async function PUT(
       return NextResponse.json({ error: 'Category not found' }, { status: 404 });
     }
 
+    const existingFileId = existing.imageFileId || null;
+
     // Automatically delete old category image from Google Drive if replaced or removed
-    if (existing.driveFileId && existing.driveFileId !== driveFileId) {
-      await deleteFileFromDrive(existing.driveFileId);
+    if (existingFileId && existingFileId !== driveFileId) {
+      await deleteFileFromDrive(existingFileId);
     }
 
     const updated = await prisma.category.update({
@@ -26,7 +28,7 @@ export async function PUT(
         name: name?.trim() || existing.name,
         description: description !== undefined ? description?.trim() || null : existing.description,
         imageUrl: imageUrl !== undefined ? imageUrl || null : existing.imageUrl,
-        driveFileId: driveFileId !== undefined ? driveFileId || null : existing.driveFileId,
+        imageFileId: driveFileId !== undefined ? driveFileId || null : existingFileId,
       },
       include: { _count: { select: { products: true } } },
     });
@@ -59,8 +61,8 @@ export async function DELETE(
       );
     }
 
-    if (existing.driveFileId) {
-      await deleteFileFromDrive(existing.driveFileId);
+    if (existing.imageFileId) {
+      await deleteFileFromDrive(existing.imageFileId);
     }
 
     await prisma.category.delete({ where: { id } });

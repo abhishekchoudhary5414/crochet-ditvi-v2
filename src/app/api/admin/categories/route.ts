@@ -34,7 +34,7 @@ export async function POST(req: Request) {
         slug: `${slug}-${Math.floor(100 + Math.random() * 900)}`,
         description: description?.trim() || null,
         imageUrl: imageUrl || null,
-        driveFileId: driveFileId || null,
+        imageFileId: driveFileId || null,
       },
       include: { _count: { select: { products: true } } },
     });

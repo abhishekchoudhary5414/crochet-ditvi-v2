@@ -115,25 +115,51 @@ function summaryRows(rows: Array<[string, string, string?]>) {
 /* ---------- sending ---------- */
 
 async function deliver({ to, subject, html, text, replyTo, fromLabel = BRAND_NAME }: { to: string; subject: string; html: string; text: string; replyTo?: string; fromLabel?: string }) {
-    const smtp = getTransporter();
-    if (!smtp) {
-        console.log(`[Email mock] To: ${to} | Subject: ${subject}`);
-        return true;
-    }
-    try {
-        await smtp.sendMail({
-            from: `"${fromLabel}" <${FROM_EMAIL}>`,
-            to,
-            replyTo,
-            subject: oneLine(subject),
-            html: inlineEmail(html),
-            text,
-        });
-        return true;
-    } catch (err) {
-        console.error(`Email error (${subject}):`, err);
+    const host = process.env.SMTP_HOST;
+    const configuredPort = parseInt(process.env.SMTP_PORT || '587', 10);
+    const user = process.env.SMTP_USER;
+    const pass = (process.env.SMTP_PASSWORD || process.env.SMTP_PASS || '').replace(/\s+/g, '');
+
+    if (!host || !user || !pass || host.includes('example.com')) {
+        if (process.env.NODE_ENV !== 'production') {
+            console.log(`[Email mock] To: ${to} | Subject: ${subject}`);
+            return true;
+        }
+        console.error(`Email configuration missing: SMTP_HOST, SMTP_USER, and SMTP_PASSWORD/SMTP_PASS are required (${subject})`);
         return false;
     }
+
+    const ports = [...new Set([configuredPort, configuredPort === 465 ? 587 : 465])];
+
+    for (const port of ports) {
+        const smtp = nodemailer.createTransport({
+            host,
+            port,
+            secure: port === 465,
+            auth: { user, pass },
+            connectionTimeout: 15_000,
+            greetingTimeout: 15_000,
+            socketTimeout: 20_000,
+        });
+
+        try {
+            await smtp.sendMail({
+                from: `"${fromLabel}" <${FROM_EMAIL}>`,
+                to,
+                replyTo,
+                subject: oneLine(subject),
+                html: inlineEmail(html),
+                text,
+            });
+            return true;
+        } catch (err) {
+            console.error(`Email error on SMTP port ${port} (${subject}):`, err);
+        } finally {
+            smtp.close?.();
+        }
+    }
+
+    return false;
 }
 
 /* =====================================================================
@@ -395,14 +421,10 @@ interface OtpCopy {
 
 /** The subject and preview never contain the code itself, so it does not show on lock screens. */
 async function sendOtpEmail({ to, name, code, expiresInMinutes = 15 }: OtpEmailInput, copy: OtpCopy) {
-    // Without SMTP a real customer would never get the code, so fail loudly in production.
-    if (!getTransporter()) {
-        if (process.env.NODE_ENV === 'production') {
-            console.error(`Email error: SMTP is not configured, so "${copy.subject}" was not sent.`);
-            return false;
-        }
-        console.log(`[Email mock] ${copy.subject} for ${to}: ${code}`);
-        return true;
+    // SMTP configuration is mandatory for real verification codes.
+    if (!getTransporter() && process.env.NODE_ENV === 'production') {
+        console.error(`Email error: SMTP is not configured, so "${copy.subject}" was not sent.`);
+        return false;
     }
 
     const body = `
