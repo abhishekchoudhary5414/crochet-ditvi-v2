@@ -6,7 +6,17 @@ export async function GET() {
     const coupons = await prisma.coupon.findMany({
       orderBy: { code: 'asc' },
     });
-    return NextResponse.json({ coupons });
+    const normalized = coupons.map((coupon: any) => ({
+      ...coupon,
+      discountPct: Number(coupon.discount_value ?? coupon.discountValue ?? 0),
+      minOrderValue: Number(coupon.minimum_order_amount ?? coupon.minimumOrderAmount ?? 0),
+      maxDiscount: (coupon.maximum_discount ?? coupon.maximumDiscount) == null
+        ? null
+        : Number(coupon.maximum_discount ?? coupon.maximumDiscount),
+      isActive: coupon.is_active !== false,
+      expiresAt: coupon.expires_at,
+    }));
+    return NextResponse.json({ coupons: normalized });
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to fetch coupons' }, { status: 500 });
   }
@@ -39,15 +49,27 @@ export async function POST(req: Request) {
     const coupon = await prisma.coupon.create({
       data: {
         code,
-        discountPct,
-        minOrderValue: Number.isNaN(minOrderValue) ? 0 : minOrderValue,
-        maxDiscount,
-        isActive,
-        expiresAt,
+        discount_type: 'PERCENTAGE',
+        discount_value: discountPct,
+        minimum_order_amount: Number.isNaN(minOrderValue) ? 0 : minOrderValue,
+        maximum_discount: maxDiscount,
+        is_active: isActive,
+        expires_at: expiresAt,
       },
     });
 
-    return NextResponse.json({ coupon }, { status: 201 });
+    const normalizedCoupon = {
+      ...coupon,
+      discountPct: Number(coupon.discount_value ?? coupon.discountValue ?? 0),
+      minOrderValue: Number(coupon.minimum_order_amount ?? coupon.minimumOrderAmount ?? 0),
+      maxDiscount: (coupon.maximum_discount ?? coupon.maximumDiscount) == null
+        ? null
+        : Number(coupon.maximum_discount ?? coupon.maximumDiscount),
+      isActive: coupon.is_active !== false,
+      expiresAt: coupon.expires_at,
+    };
+
+    return NextResponse.json({ coupon: normalizedCoupon }, { status: 201 });
   } catch (error: any) {
     return NextResponse.json({ error: error.message || 'Failed to create coupon' }, { status: 500 });
   }

@@ -245,7 +245,7 @@ export default function Footer(): React.JSX.Element {
         {/* Bottom bar */}
         <div className={styles.bottomBar}>
           <p>
-            © 2026 {siteConfig.brand.name}. Handmade with <Heart size={12} className={styles.heart} aria-label="love" /> in Indore, Madhya Pradesh.
+            © {new Date().getFullYear()} {siteConfig.brand.name}. Handmade with <Heart size={12} className={styles.heart} aria-label="love" /> in Indore, Madhya Pradesh.
           </p>
           <div className={styles.badges}>
             <span className={styles.badgeItem}>
@@ -253,8 +253,8 @@ export default function Footer(): React.JSX.Element {
             </span>
             <span className={styles.badgeItem}>
               Powered by{' '}
-              <a href="https://www.anksquare.com" target="_blank" rel="noopener noreferrer" className={styles.contactLink}>
-                anksquare.com
+              <a href="https://crochet.ditvi.org" target="_blank" rel="noopener noreferrer" className={styles.contactLink}>
+                crochet.ditvi.org
               </a>
             </span>
           </div>
