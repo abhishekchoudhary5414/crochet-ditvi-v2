@@ -109,26 +109,7 @@
   border-color: var(--surface);
 }
 
-.templateBtn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.45rem;
-  padding: 0.65rem 1rem;
-  font-size: 0.82rem;
-  font-weight: 800;
-  color: var(--primary-dark);
-  background: var(--secondary-light);
-  border: 1px solid var(--secondary);
-  border-radius: 999px;
-  cursor: pointer;
-  transition: transform 0.2s, background 0.2s;
-}
 
-.templateBtn:hover {
-  background: var(--surface);
-  transform: translateY(-1px);
-}
 
 /* ---------- Progress ---------- */
 .progressWrap {
@@ -883,6 +864,7 @@
   color: var(--text-secondary);
   display: -webkit-box;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -1027,7 +1009,6 @@
   .chevron,
   .mediaCard,
   .dropzone,
-  .templateBtn,
   .submitBtn,
   .progressBar::-webkit-progress-value {
     transition: none;

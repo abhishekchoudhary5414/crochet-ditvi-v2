@@ -38,7 +38,7 @@ export async function POST(req: Request) {
       productMap.set(p.slug, p);
     }
 
-    const validatedItems = items.map((item: { productId?: string; id?: string; slug?: string; tier?: string; ritual?: boolean; giftWrap?: boolean; image?: string }) => {
+    const validatedItems = items.map((item: { productId?: string; id?: string; slug?: string; giftWrap?: boolean; image?: string }) => {
       const p =
         (item.productId ? productMap.get(item.productId) : undefined) ||
         (item.id ? productMap.get(item.id) : undefined) ||
@@ -47,7 +47,7 @@ export async function POST(req: Request) {
         return item; // Keep as-is if not found
       }
 
-      const unitPrice = computeUnitPrice(p, item.tier, Boolean(item.ritual), Boolean(item.giftWrap));
+      const unitPrice = computeUnitPrice(p, Boolean(item.giftWrap));
 
       return {
         ...item,

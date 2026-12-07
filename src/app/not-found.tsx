@@ -8,7 +8,7 @@ export default function NotFound() {
       <div className="max-w-md w-full text-center space-y-5">
         <div className="font-serif text-7xl font-bold text-amber-950">404</div>
         <h1 className="text-2xl font-serif font-semibold text-stone-900">
-          Bracelet Not Found
+          Crochet Not Found
         </h1>
         <p className="text-stone-600 text-sm">
           The page or product design you are looking for might have been moved or is no longer available in our collection.

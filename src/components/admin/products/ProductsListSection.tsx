@@ -129,7 +129,7 @@ const STAT_DEFS: readonly StatDef[] = [
   {
     key: 'collections',
     label: 'Collections',
-    sub: 'Amigurumi, blankets, wearables and more',
+    sub: 'Charms, toys, accessories and handmade gifts',
     icon: LayoutGrid,
     tone: styles.toneYarn,
     valueClass: '',
@@ -464,7 +464,7 @@ export default function ProductsListSection({
           </span>
           <h2 className={styles.mainTitle}>Crochet Creations</h2>
           <p className={styles.mainSubtitle}>
-            Manage your amigurumi, blankets and wearables, plus pricing and yarn stock, all in one place.
+            Manage handmade crochet products, colours, pricing and available inventory in one place.
           </p>
         </div>
 

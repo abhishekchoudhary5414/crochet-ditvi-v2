@@ -13,17 +13,12 @@ interface ProductBuySectionProps {
     compareAtPrice: number | null;
     inStock: boolean;
     stockQuantity: number;
-    variants?: Array<{ id: string; wristSize: string; priceAdjust: number }>;
+  
   };
 }
 
 export default function ProductBuySection({ product }: ProductBuySectionProps) {
   const router = useRouter();
-  const [selectedSize, setSelectedSize] = useState<string>(
-    product.variants && product.variants.length > 0
-      ? product.variants[1]?.wristSize || product.variants[0].wristSize
-      : 'Medium (7.0 inches)'
-  );
   const [quantity, setQuantity] = useState(1);
   const [pinCode, setPinCode] = useState('');
   const [pinResult, setPinResult] = useState<{
@@ -64,7 +59,6 @@ export default function ProductBuySection({ product }: ProductBuySectionProps) {
       const checkoutItem = {
         productId: product.id,
         name: product.name,
-        wristSize: selectedSize,
         unitPrice: product.price,
         quantity,
         pinCode: pinCode.trim(),
@@ -81,35 +75,6 @@ export default function ProductBuySection({ product }: ProductBuySectionProps) {
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/* Wrist Size Selection (Requirement 5 Variants) */}
-      <div>
-        <label style={{ fontSize: '13px', fontWeight: 700, color: 'var(--text-primary)', display: 'block', marginBottom: '8px' }}>
-          Select Wrist Size (Universal Stretchable Elastic)
-        </label>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
-          {['Small (6.5 inches / 16.5 cm)', 'Medium (7.0 inches / 17.8 cm)', 'Large (7.5 inches / 19.0 cm)'].map((size) => (
-            <button
-              key={size}
-              type="button"
-              onClick={() => setSelectedSize(size)}
-              style={{
-                padding: '10px 16px',
-                borderRadius: 'var(--radius-sm)',
-                fontSize: '13px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                background: selectedSize === size ? 'var(--primary)' : 'var(--surface)',
-                color: selectedSize === size ? 'var(--surface)' : 'var(--text-primary)',
-                border: selectedSize === size ? '1.5px solid var(--primary)' : '1px solid var(--border)',
-                transition: 'all 0.2s',
-              }}
-            >
-              {size}
-            </button>
-          ))}
-        </div>
-      </div>
-
       {/* Quantity & Buy Button */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
         <div style={{ display: 'flex', alignItems: 'center', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', background: 'var(--surface)', padding: '4px' }}>

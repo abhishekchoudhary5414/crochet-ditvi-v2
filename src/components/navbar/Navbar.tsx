@@ -45,7 +45,6 @@ interface Product {
   name: string;
   primaryImage?: string;
   price?: number;
-  rootPrice?: number;
 }
 
 /* ---------- small memoised pieces ---------- */
@@ -88,7 +87,7 @@ const SearchResults = memo(function SearchResults({
       {results.length > 0 ? (
         <>
           {results.map((p) => {
-            const price = p.price ?? p.rootPrice;
+            const price = p.price;
             return (
               <Link key={p.id} href={`/product/${p.slug}`} className={styles.resultItem} onClick={onNavigate}>
                 <span className={styles.thumb}>

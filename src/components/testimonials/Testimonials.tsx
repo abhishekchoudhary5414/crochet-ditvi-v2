@@ -28,7 +28,7 @@ const reviews: Review[] = [
   {
     name: 'Pooja Iyer',
     location: 'Chennai, Tamil Nadu',
-    product: 'Handmade Crochet Bracelet',
+    product: 'Handmade Crochet',
     review:
       'The yarn is so soft that I forget I am wearing it. I asked for a custom colour combination and the team matched it exactly. You can feel the care in every stitch.',
     rating: 5,

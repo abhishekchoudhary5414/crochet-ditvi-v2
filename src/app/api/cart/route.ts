@@ -10,10 +10,6 @@ interface IncomingCartItem {
   id?: string;
   slug?: string;
   quantity?: number;
-  wristSize?: string | null;
-  tier?: string | null;
-  ritual?: boolean;
-  energized?: boolean;
 }
 
 async function getGuestTokenHash(): Promise<{ token: string | null; hash: string | null }> {
@@ -48,7 +44,7 @@ async function fetchHydratedCart(userId: string) {
   if (!cart) return [];
 
   return cart.items.map((item: any) => {
-    const unitPrice = computeUnitPrice(item.product, 'root', false);
+    const unitPrice = computeUnitPrice(item.product);
 
     return {
       productId: item.productId,
@@ -56,9 +52,6 @@ async function fetchHydratedCart(userId: string) {
       name: item.product.name,
       slug: item.product.slug,
       image: item.product.primaryImage,
-      tier: 'root',
-      ritual: false,
-      wristSize: null,
       unitPrice,
       price: unitPrice,
       quantity: item.quantity,
@@ -81,16 +74,13 @@ async function fetchHydratedGuestCart(cartId: string) {
   if (!cart) return [];
 
   return cart.items.map((item: any) => {
-    const unitPrice = computeUnitPrice(item.product, 'root', false);
+    const unitPrice = computeUnitPrice(item.product);
     return {
       productId: item.productId,
       id: item.productId,
       name: item.product.name,
       slug: item.product.slug,
       image: item.product.primaryImage,
-      tier: 'root',
-      ritual: false,
-      wristSize: null,
       unitPrice,
       price: unitPrice,
       quantity: item.quantity,

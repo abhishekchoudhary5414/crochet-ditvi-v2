@@ -186,7 +186,7 @@
   box-shadow: var(--shadow-sm);
 }
 
-/* Step-by-Step Ritual Timeline */
+/* Step-by-Step Craft Timeline */
 .timelineList {
   display: flex;
   flex-direction: column;
@@ -412,141 +412,6 @@
   font-size: 0.75rem;
   color: var(--success);
   font-weight: 600;
-}
-
-/* Astrology Metadata */
-.astroGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
-}
-
-.astroCard {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-}
-
-.astroLabel {
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
-}
-
-.astroValue {
-  font-size: 0.875rem;
-  font-weight: 700;
-  color: var(--primary);
-}
-
-/* 3-Tier Edition Selector (Root, Aura, Divine) */
-.sectionLabel {
-  font-size: 0.825rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  display: block;
-  margin-bottom: 0.5rem;
-}
-
-.tierGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 0.75rem;
-}
-
-.tierCard {
-  background: var(--surface);
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-sm);
-  padding: 0.85rem 0.75rem;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.tierCard:hover {
-  border-color: var(--primary);
-}
-
-.tierCardActive {
-  background: var(--primary-light);
-  border-color: var(--primary);
-  box-shadow: 0 4px 12px color-mix(in srgb, var(--primary) 12%, transparent);
-}
-
-.tierName {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--primary);
-}
-
-.tierPrice {
-  font-size: 0.95rem;
-  font-weight: 800;
-  color: var(--text-primary);
-}
-
-/* Energy Activation Ritual Toggle */
-.ritualCard {
-  background: var(--secondary-light);
-  border: 1.5px solid var(--secondary);
-  border-radius: var(--radius-md);
-  padding: 1rem 1.15rem;
-  cursor: pointer;
-  display: flex;
-  align-items: flex-start;
-  gap: 0.85rem;
-  transition: all 0.2s;
-}
-
-.ritualCardActive {
-  background: color-mix(in srgb, var(--secondary) 35%, var(--surface));
-  box-shadow: 0 4px 14px color-mix(in srgb, var(--secondary) 30%, transparent);
-}
-
-.ritualCheckbox {
-  width: 20px;
-  height: 20px;
-  accent-color: var(--primary);
-  margin-top: 2px;
-  cursor: pointer;
-}
-
-.ritualHeader {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  margin-bottom: 0.25rem;
-}
-
-.ritualTitle {
-  font-size: 0.9rem;
-  font-weight: 700;
-  color: var(--primary-dark);
-}
-
-.ritualPrice {
-  font-size: 0.85rem;
-  font-weight: 800;
-  color: var(--primary);
-}
-
-.ritualDesc {
-  font-size: 0.785rem;
-  color: var(--text-primary);
-  line-height: 1.45;
-  margin: 0;
 }
 
 /* Size & Quantity */
@@ -972,10 +837,6 @@
     font-size: 1.65rem;
   }
 
-  .astroGrid,
-  .tierGrid {
-    grid-template-columns: 1fr;
-  }
 
   .trustGrid {
     grid-template-columns: 1fr;
@@ -1146,16 +1007,10 @@
   gap: 0.5rem;
 }
 
-.subHeading:hover .flower,
-.ritualCard:hover .flower {
+.subHeading:hover .flower {
   transform: rotate(120deg);
 }
 
-.ritualTitle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-}
 
 .emotionalHook {
   border-left: none;
@@ -1172,29 +1027,20 @@
   border-radius: 9999px;
 }
 
-.tierCard,
-.sizeBtn,
-.ritualCard {
+.sizeBtn {
   border-style: dashed;
   border-width: 2px;
   border-radius: 16px;
 }
 
-.tierCard:hover,
 .sizeBtn:hover {
   transform: translateY(-3px) rotate(-1deg);
 }
 
-.tierCardActive,
 .sizeBtnActive {
   border-style: solid;
 }
 
-.tierCompare {
-  font-size: 11px;
-  color: var(--text-secondary);
-  text-decoration: line-through;
-}
 
 .qtyStepper,
 .buyBtn,

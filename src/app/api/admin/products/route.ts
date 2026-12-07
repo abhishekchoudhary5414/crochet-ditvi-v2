@@ -55,7 +55,7 @@ export async function GET() {
       const totalStock = Number(p.stockQuantity ?? 0);
       const availableStock = Math.max(0, totalStock - reservedStock - soldCount - noReturnRefunded);
 
-      const { orderItems, inventoryMovements, inventory_movements, ...rest } = p;
+      const { orderItems: _orderItems, inventoryMovements: _inventoryMovements, inventory_movements: _inventoryMovementsAlias, ...rest } = p;
       return {
         ...rest,
         primaryImage: rest.primaryImageUrl || rest.media?.[0]?.url || null,
@@ -84,28 +84,15 @@ export async function POST(req: Request) {
       description,
       price,
       compareAtPrice,
-      rootPrice,
-      auraPrice,
-      divinePrice,
-      energyRitualPrice,
-      energyRitualDesc,
-      structuredContent,
       sku,
       barcode,
       mpn,
       categoryId,
-      beadSize,
-      primaryCrystal,
-      associatedChakra,
-      rulingPlanet,
-      zodiacSigns,
-      mulankNumber,
       stockQuantity,
       pieceCount,
       primaryImage,
       seoTitle,
       seoDescription,
-      seoKeywords,
       canonicalUrl,
       ogTitle,
       ogDescription,
@@ -125,6 +112,7 @@ export async function POST(req: Request) {
       isNewArrival,
       isPersonalized,
       media,
+      structuredContent,
     } = body;
 
     let targetCategoryId = categoryId;
@@ -149,21 +137,12 @@ export async function POST(req: Request) {
     if (!cleanName) return NextResponse.json({ error: 'Product name is required.' }, { status: 400 });
     if (!cleanSku) return NextResponse.json({ error: 'Product SKU is required.' }, { status: 400 });
 
-    const extraRootPrice = rootPrice ? Number(rootPrice) : null;
-    const extraAuraPrice = auraPrice ? Number(auraPrice) : null;
-    const extraDivinePrice = divinePrice ? Number(divinePrice) : null;
-    const extraRitualPrice = energyRitualPrice !== undefined ? Number(energyRitualPrice) : 150.0;
-    const extraRitualDesc =
-      energyRitualDesc ||
-      'Your bracelet will be purified and energized through sacred rituals to enhance protection, confidence, and success energy.';
-    const extraStructured = structuredContent || null;
-
     const baseData = {
       name: cleanName,
       slug: cleanSlug,
       shortDescription: limitedText(shortDescription, 500) || '',
       description: limitedText(description, 2000) || '',
-      price: Number(price || rootPrice || 0),
+      price: Number(price || 0),
       compareAtPrice: compareAtPrice ? Number(compareAtPrice) : null,
       sku: cleanSku,
       barcode: limitedText(barcode, 100) || null,
@@ -184,7 +163,6 @@ export async function POST(req: Request) {
       isPersonalized: Boolean(isPersonalized),
       seoTitle: limitedText(seoTitle, 60) || null,
       seoDescription: limitedText(seoDescription, 160) || null,
-      seoKeywords: [],
       canonicalUrl: limitedText(canonicalUrl, 255) || null,
       ogTitle: limitedText(ogTitle, 60) || null,
       ogDescription: limitedText(ogDescription, 160) || null,
@@ -193,7 +171,7 @@ export async function POST(req: Request) {
       twitterDescription: limitedText(twitterDescription, 160) || null,
       twitterImageUrl: twitterImage || null,
       indexable: indexable !== undefined ? Boolean(indexable) : true,
-      structuredContent: extraStructured,
+      structuredContent: structuredContent || null,
     };
 
     let product: any;

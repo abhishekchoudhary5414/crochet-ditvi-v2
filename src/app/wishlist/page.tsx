@@ -322,7 +322,7 @@ export default function WishlistPage() {
             </svg>
             <h2 className={styles.emptyTitle}>Your Wishlist is Empty</h2>
             <p className={styles.emptyText}>
-              Tap the heart icon on any sacred bracelet or crochet item to save it here for later.
+              Tap the heart icon on any sacred crochet or crochet item to save it here for later.
             </p>
             <Link href="/shop" className={styles.shopBtn}>
               Discover Crochet Items

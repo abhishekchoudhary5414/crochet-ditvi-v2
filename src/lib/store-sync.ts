@@ -4,9 +4,6 @@ export interface CartItem {
   name: string;
   slug: string;
   image: string;
-  tier?: string;
-  ritual?: boolean;
-  wristSize?: string;
   color?: string;
   unitPrice: number;
   price?: number;
@@ -117,9 +114,6 @@ export async function saveCartToServer(items: CartItem[]): Promise<CartItem[] | 
 export function setCart(items: CartItem[], syncToServer = true): void {
   const normalizedItems = items.map((item) => ({
     ...item,
-    tier: (item.tier || 'root').toLowerCase(),
-    ritual: Boolean(item.ritual),
-    wristSize: item.wristSize?.trim() || undefined,
     giftWrap: Boolean(item.giftWrap),
   }));
   writeStorage(CART_KEY, CART_EVENT, normalizedItems);
@@ -163,9 +157,6 @@ export function addToCart(newItem: CartItem): CartItem[] {
   const matchIdx = existing.findIndex(
     (c) =>
       (c.productId === newItem.productId || c.id === newItem.productId || c.slug === newItem.slug) &&
-      (c.tier || 'root') === (newItem.tier || 'root') &&
-      Boolean(c.ritual) === Boolean(newItem.ritual) &&
-      (c.wristSize || '') === (newItem.wristSize || '') &&
       Boolean(c.giftWrap) === Boolean(newItem.giftWrap)
   );
 
@@ -182,10 +173,7 @@ export function addToCart(newItem: CartItem): CartItem[] {
   } else {
     next.push({
       ...newItem,
-      tier: (newItem.tier || 'root').toLowerCase(),
-      ritual: Boolean(newItem.ritual),
       giftWrap: Boolean(newItem.giftWrap),
-      wristSize: newItem.wristSize?.trim() || undefined,
       quantity: addQty,
       price: newItem.unitPrice,
     });
@@ -193,9 +181,6 @@ export function addToCart(newItem: CartItem): CartItem[] {
 
   setCart(next.map((item) => ({
     ...item,
-    tier: (item.tier || 'root').toLowerCase(),
-    ritual: Boolean(item.ritual),
-    wristSize: item.wristSize?.trim() || undefined,
   })), true);
   return next;
 }

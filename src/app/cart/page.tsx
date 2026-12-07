@@ -13,7 +13,6 @@ import AddIcon from '@mui/icons-material/Add';
 import RemoveIcon from '@mui/icons-material/Remove';
 import LockOutlinedIcon from '@mui/icons-material/LockOutlined';
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined';
-import AutoAwesomeIcon from '@mui/icons-material/AutoAwesome';
 import AnnouncementBar from '@/components/announcement-bar/AnnouncementBar';
 import Navbar from '@/components/navbar/Navbar';
 import Footer from '@/components/footer/Footer';
@@ -45,7 +44,7 @@ function getQty(it: CartItem): number {
 function buildKeys(list: CartItem[]): string[] {
   const seen = new Map<string, number>();
   return list.map((it) => {
-    const base = `${it.productId}|${it.tier || ''}|${it.wristSize || ''}|${it.color || ''}|${it.ritual ? 1 : 0}`;
+    const base = `${it.productId}|${it.color || ''}|${it.giftWrap ? 1 : 0}`;
     const n = seen.get(base) ?? 0;
     seen.set(base, n + 1);
     return n === 0 ? base : `${base}#${n}`;
@@ -177,12 +176,8 @@ const CartItemCard = memo(function CartItemCard({
           </div>
         </div>
 
-        {(item.wristSize || item.ritual || (item.tier && item.tier !== 'standard')) && (
+        {(item.color || item.giftWrap) && (
           <div className={styles.metaRow}>
-            {/* {item.tier && item.tier !== 'standard' && (
-              <span className={styles.metaPill}>Edition: {item.tier.toUpperCase()}</span>
-            )} */}
-            {item.wristSize && <span className={styles.metaPill}>Size: {item.wristSize}</span>}
             {item.color && (
               <span className={styles.metaPill}>
                 <span
@@ -198,11 +193,7 @@ const CartItemCard = memo(function CartItemCard({
                 Colour: {item.color}
               </span>
             )}
-            {item.ritual && (
-              <span className={`${styles.metaPill} ${styles.ritualPill}`}>
-                <AutoAwesomeIcon fontSize="inherit" /> Energy Activation Ritual
-              </span>
-            )}
+            {item.giftWrap && <span className={styles.metaPill}>Gift Wrap</span>}
           </div>
         )}
 

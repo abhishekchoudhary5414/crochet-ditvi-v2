@@ -46,9 +46,6 @@ interface CheckoutItem {
   quantity: number;
   unitPrice?: number;
   price?: number;
-  wristSize?: string;
-  tier?: string;
-  ritual?: boolean;
   color?: string;
   giftWrap?: boolean;
 }
@@ -90,7 +87,6 @@ type FieldKey = keyof FormState;
 /* ---------- Constants & pure helpers (created once, outside the component) ---------- */
 const DEFAULT_STATE: string = INDIAN_STATES_AND_UTS[8];
 const FALLBACK_IMAGE = '/images/ditvi-crochet-logo.png';
-const DEFAULT_WRIST = 'Free Size (Elastic)';
 
 const EMPTY_ADDRESS = {
   flatBuilding: '',
@@ -352,9 +348,6 @@ const OrderItemRow = memo(function OrderItemRow({ item }: { item: CheckoutItem }
         <div className={styles.itemName}>{item.name}</div>
         <div className={styles.itemDetails}>
           Qty: {item.quantity || 1}
-          {item.wristSize ? ` · ${item.wristSize}` : ''}
-          {item.tier ? ` · ${item.tier.toUpperCase()}` : ''}
-          {item.ritual ? ' · Handmade Customisation' : ''}
           {item.color ? ` · ${item.color}` : ''}
           {item.giftWrap ? ' · Gift Wrapped' : ''}
         </div>
@@ -453,9 +446,6 @@ function CheckoutContent() {
         const params = new URLSearchParams(window.location.search);
         const qProductId = params.get('productId');
         const qQty = parseInt(params.get('quantity') || '1', 10) || 1;
-        const qWrist = params.get('wristSize') || DEFAULT_WRIST;
-        const qTier = params.get('tier') || 'root';
-        const qRitual = params.get('ritual') === '1';
         const qPin = params.get('pinCode') || '';
 
         if (qPin) patchForm({ pinCode: qPin });
@@ -467,13 +457,7 @@ function CheckoutContent() {
             if (cancelled) return;
             if (data.product) {
               const p = data.product;
-              const tierBase =
-                qTier === 'divine' && p.divinePrice
-                  ? p.divinePrice
-                  : qTier === 'aura' && p.auraPrice
-                    ? p.auraPrice
-                    : p.rootPrice || p.price;
-              const ritualAdd = qRitual ? p.energyRitualPrice ?? 150 : 0;
+              const itemPrice = p.price || 0;
               const legacyItem: CheckoutItem = {
                 productId: p.id,
                 name: p.name,
@@ -481,10 +465,7 @@ function CheckoutContent() {
                 sku: p.sku,
                 image: p.primaryImage,
                 quantity: qQty,
-                unitPrice: tierBase + ritualAdd,
-                wristSize: qWrist,
-                tier: qTier,
-                ritual: qRitual,
+                unitPrice: itemPrice,
               };
               setItems([legacyItem]);
               setSource('buy_now');
@@ -756,9 +737,6 @@ function CheckoutContent() {
           items: items.map((it) => ({
             productId: getItemId(it),
             quantity: getQty(it),
-            wristSize: it.wristSize || DEFAULT_WRIST,
-            tier: it.tier || 'root',
-            ritual: Boolean(it.ritual),
             giftWrap: Boolean(it.giftWrap),
           })),
         }),
@@ -975,9 +953,9 @@ function CheckoutContent() {
 
         <header className={styles.hero}>
           <div className={styles.heroText}>
-            <h1 className={styles.pageTitle}>Secure Crochet Checkout</h1>
+            <h1 className={styles.pageTitle}>Secure Ditvi Crochet Checkout</h1>
             <p className={styles.pageSub}>
-              Complete your order and arrange handmade crochet delivery across India.
+              Complete your order and get handcrafted crochet delivered across India.
             </p>
           </div>
           <ol className={styles.steps} aria-label="Checkout progress">
@@ -1005,7 +983,7 @@ function CheckoutContent() {
             <ShoppingBagIcon className={styles.emptyIcon} />
             <h2 className={styles.emptyTitle}>No Items Selected for Checkout</h2>
             <p className={styles.emptyText}>
-              Explore our handmade crochet keychains, flowers, bookmarks, hair accessories and gifts, then add items to your cart.
+              Explore handmade crochet charms, toys, flowers, accessories and thoughtful gifts, then add them to your cart.
             </p>
             <Link href="/shop" className={styles.btnPrimary}>
               Browse Crochet Collection
@@ -1117,7 +1095,7 @@ function CheckoutContent() {
                       value={form.name}
                       onChange={setField}
                       required
-                      placeholder="e.g. Priya Sharma"
+                      placeholder="e.g. Jaya Sharma"
                       autoComplete="name"
                     />
                     <Field
@@ -1144,7 +1122,7 @@ function CheckoutContent() {
                       onChange={setField}
                       type="email"
                       required
-                      placeholder="priya@example.com"
+                      placeholder="jaya@example.com"
                       autoComplete="email"
                     />
                   </div>
@@ -1199,7 +1177,7 @@ function CheckoutContent() {
                           value={form.flatBuilding}
                           onChange={setField}
                           required
-                          placeholder="e.g. 402, Lotus Residency"
+                          placeholder="e.g. 402, Shree Residency"
                           autoComplete="address-line1"
                         />
                         <Field
@@ -1208,7 +1186,7 @@ function CheckoutContent() {
                           value={form.streetArea}
                           onChange={setField}
                           required
-                          placeholder="e.g. MG Road, Indiranagar"
+                          placeholder="e.g. Main Road, Lajpat Nagar"
                           autoComplete="address-line2"
                         />
                       </div>
@@ -1219,7 +1197,7 @@ function CheckoutContent() {
                           label="Landmark (Optional)"
                           value={form.landmark}
                           onChange={setField}
-                          placeholder="Near Temple / Metro Station"
+                          placeholder="Near Market / School / Metro Station"
                         />
                       </div>
 
@@ -1230,7 +1208,7 @@ function CheckoutContent() {
                           value={form.city}
                           onChange={setField}
                           required
-                          placeholder="e.g. Bengaluru"
+                          placeholder="e.g. Jaipur"
                           autoComplete="address-level2"
                         />
                         <div className={styles.field}>
@@ -1314,13 +1292,13 @@ function CheckoutContent() {
                       <input type="radio" name="paymentMethod" checked readOnly className={styles.radio} />
                       <CreditCardIcon className={styles.payIcon} />
                       <div>
-                        <div className={styles.payTitle}>UPI, Cards, NetBanking (Razorpay Secured)</div>
+                        <div className={styles.payTitle}>UPI, Cards & NetBanking</div>
                         <div className={styles.paySub}>
-                          Instant confirmation via Google Pay, PhonePe, Paytm, Cards &amp; NetBanking
+                          Secure payment via Google Pay, PhonePe, Paytm, cards and net banking
                         </div>
                       </div>
                     </div>
-                    <span className={styles.payTag}>Instant Dispatch</span>
+                    <span className={styles.payTag}>Handmade Order</span>
                   </label>
                 </section>
               </div>
@@ -1431,7 +1409,7 @@ function CheckoutContent() {
                     <LockOutlinedIcon fontSize="inherit" /> 256-bit SSL encrypted · Secure handmade crochet checkout
                   </div>
                   <div>
-                    <LocalShippingOutlinedIcon fontSize="inherit" /> Estimated Delivery: 3 – 5 business
+                    <LocalShippingOutlinedIcon fontSize="inherit" /> Made & Dispatched: 3–5 business
                     days across India
                   </div>
                 </div>

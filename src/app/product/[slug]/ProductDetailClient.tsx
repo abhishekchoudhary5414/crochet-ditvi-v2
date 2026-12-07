@@ -103,40 +103,15 @@ export default function ProductDetailClient({
     (typeof sc.size === 'string' && sc.size.trim()) ||
     '';
 
-  // 3-Tier Edition Pricing strictly from DB with original and discounted values
-  const tierOriginalPrices = sc.tierOriginalPrices || {};
-  const tiers = [
-    product.rootPrice ? {
-      key: 'root',
-      label: 'Root',
-      price: Number(product.rootPrice),
-      comparePrice: Number(tierOriginalPrices.root || product.compareAtPrice || 0)
-    } : null,
-    product.auraPrice ? {
-      key: 'aura',
-      label: 'Aura',
-      price: Number(product.auraPrice),
-      comparePrice: Number(tierOriginalPrices.aura || (product.auraPrice * 1.4) || 0)
-    } : null,
-    product.divinePrice ? {
-      key: 'divine',
-      label: 'Divine',
-      price: Number(product.divinePrice),
-      comparePrice: Number(tierOriginalPrices.divine || (product.divinePrice * 1.45) || 0)
-    } : null,
-  ].filter(Boolean) as { key: string; label: string; price: number; comparePrice: number }[];
-
-  const [selectedTier, setSelectedTier] = useState<string>(tiers[0]?.key || 'standard');
-  const activeTierObj = tiers.find((t) => t.key === selectedTier);
-  const activeTierPrice = activeTierObj?.price ?? Number(product.price || 0);
-  const activeTierComparePrice = activeTierObj?.comparePrice ?? Number(product.compareAtPrice || 0);
+  const sellingPrice = Number(product.price || 0);
+  const comparePrice = Number(product.compareAtPrice || 0);
 
   // Optional gift wrap, loaded strictly from the product database
   const giftWrapPrice = Number(product.giftWrapPrice ?? 0);
   const giftWrapDescription = String(product.giftWrapDescription ?? product.giftWrapDesc ?? '').trim();
   const hasGiftWrap = giftWrapPrice > 0;
   const [includeGiftWrap, setIncludeGiftWrap] = useState(false);
-  const finalUnitPrice = activeTierPrice + (includeGiftWrap ? giftWrapPrice : 0);
+  const finalUnitPrice = sellingPrice + (includeGiftWrap ? giftWrapPrice : 0);
 
   const [quantity, setQuantity] = useState(1);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
@@ -168,8 +143,6 @@ export default function ProductDetailClient({
       name: product.name,
       slug: product.slug,
       image: activeMedia?.url || product.primaryImage,
-      tier: selectedTier,
-      wristSize: '',
       color: usedColors.join(', '),
       unitPrice: finalUnitPrice,
       quantity,
@@ -184,7 +157,7 @@ export default function ProductDetailClient({
       id: product.id,
       name: product.name,
       slug: product.slug,
-      price: activeTierPrice,
+      price: sellingPrice,
       image: activeMedia?.url || product.primaryImage,
     });
     setWishlisted(nextState);
@@ -207,8 +180,6 @@ export default function ProductDetailClient({
         slug: product.slug,
         sku: product.sku,
         image: activeMedia?.url || product.primaryImage,
-        tier: selectedTier,
-        wristSize: '',
         color: usedColors.join(', '),
         unitPrice: finalUnitPrice,
         quantity,
@@ -227,9 +198,11 @@ export default function ProductDetailClient({
   const trustBadges: string[] = Array.isArray(sc.trustBadges) ? sc.trustBadges : [];
   const keyFeatures: string[] = Array.isArray(sc.keyFeatures) ? sc.keyFeatures : [];
   const benefits: string[] = Array.isArray(sc.benefits) ? sc.benefits : [];
-  const spiritualSignificance: string[] = Array.isArray(sc.spiritualSignificance)
-    ? sc.spiritualSignificance
-    : [];
+  const craftStory: string[] = Array.isArray(sc.giftingIdeas)
+    ? sc.giftingIdeas
+    : Array.isArray(sc.craftStory)
+      ? sc.craftStory
+      : [];
   const howToUse: string[] = Array.isArray(sc.howToUse) ? sc.howToUse : [];
   const careInstructions: string[] = Array.isArray(sc.careInstructions) ? sc.careInstructions : [];
   const faqs: { question: string; answer: string }[] = Array.isArray(sc.faqs) ? sc.faqs : [];
@@ -448,13 +421,13 @@ export default function ProductDetailClient({
           <div className={styles.priceBox}>
             <div style={{ display: 'flex', alignItems: 'baseline', gap: '10px', flexWrap: 'wrap' }}>
               <span className={styles.livePrice}>{formatINR(finalUnitPrice * quantity)}</span>
-              {activeTierComparePrice > activeTierPrice && (
+              {comparePrice > sellingPrice && (
                 <>
                   <span className={styles.comparePrice}>
-                    {formatINR((activeTierComparePrice + (includeGiftWrap ? giftWrapPrice : 0)) * quantity)}
+                    {formatINR((comparePrice + (includeGiftWrap ? giftWrapPrice : 0)) * quantity)}
                   </span>
                   <span className={styles.saveBadge}>
-                    SAVE {Math.round(((activeTierComparePrice - activeTierPrice) / activeTierComparePrice) * 100)}%
+                    SAVE {Math.round(((comparePrice - sellingPrice) / comparePrice) * 100)}%
                   </span>
                 </>
               )}
@@ -462,31 +435,6 @@ export default function ProductDetailClient({
           </div>
 
           <ChainDivider />
-
-          {/* 3-Tier Edition Selector (only if present in DB) */}
-          {tiers.length > 0 && (
-            <div>
-              <span className={styles.sectionLabel}>Choose Your Edition</span>
-              <div className={styles.tierGrid}>
-                {tiers.map((tier) => (
-                  <button
-                    key={tier.key}
-                    type="button"
-                    onClick={() => setSelectedTier(tier.key)}
-                    className={`${styles.tierCard} ${selectedTier === tier.key ? styles.tierCardActive : ''}`}
-                  >
-                    <span className={styles.tierName}>{tier.label}</span>
-                    <span className={styles.tierPrice}>{formatINR(tier.price)}</span>
-                    {tier.comparePrice > tier.price && (
-                      <span className={styles.tierCompare}>
-                        {formatINR(tier.comparePrice)}
-                      </span>
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
 
           {/* Optional add-on (only if configured in DB) */}
           {hasGiftWrap && (
@@ -537,7 +485,7 @@ export default function ProductDetailClient({
               </div>
               {productSize && (
                 <div>
-                  <span className={styles.sectionLabel}>Product Size</span>
+                  <span className={styles.sectionLabel}>Size / Dimensions</span>
                   <span className={styles.productSizeValue}>{productSize}</span>
                 </div>
               )}
@@ -685,20 +633,20 @@ export default function ProductDetailClient({
           </section>
         )}
 
-        {/* 2. Spiritual Significance, How to Use & Care Instructions */}
-        {(spiritualSignificance.length > 0 || howToUse.length > 0 || careInstructions.length > 0) && (
+        {/* 2. Craft Story, How to Use & Care Instructions */}
+        {(craftStory.length > 0 || howToUse.length > 0 || careInstructions.length > 0) && (
           <section className={styles.sectionCard}>
             <div className={styles.twoColContent} style={{ marginTop: 0 }}>
-              {(spiritualSignificance.length > 0 || howToUse.length > 0) && (
+              {(craftStory.length > 0 || howToUse.length > 0) && (
                 <div>
-                  {spiritualSignificance.length > 0 && (
+                  {craftStory.length > 0 && (
                     <div>
                       <h3 className={styles.subHeading}>
                         <CrochetFlower />
-                        The Story Behind It
+                        Craft Story
                       </h3>
                       <ul className={styles.bulletList}>
-                        {spiritualSignificance.map((item, i) => (
+                        {craftStory.map((item, i) => (
                           <li key={i} className={styles.bulletItem}>
                             <Sparkles size={16} color="var(--primary)" style={{ flexShrink: 0, marginTop: '3px' }} />
                             <span>{item}</span>
@@ -709,7 +657,7 @@ export default function ProductDetailClient({
                   )}
 
                   {howToUse.length > 0 && (
-                    <div style={{ marginTop: spiritualSignificance.length > 0 ? '1.5rem' : 0 }}>
+                    <div style={{ marginTop: craftStory.length > 0 ? '1.5rem' : 0 }}>
                       <h3 className={styles.subHeading}>
                         <CrochetFlower />
                         How to Use

@@ -36,7 +36,6 @@ export const orderCreateSchema = z.object({
     z.object({
       productId: z.string(),
       quantity: z.number().min(1),
-      wristSize: z.string().optional(),
     })
   ).min(1, 'Cart cannot be empty'),
 });

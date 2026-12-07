@@ -19,7 +19,6 @@ import {
   RefreshCw,
   Ruler,
   Save,
-  Sparkles,
   Trash2,
   UploadCloud,
   Video,
@@ -313,59 +312,6 @@ function initForm(p: any): FormState {
   };
 }
 
-const SAMPLE_COLORS = ['#F5E6D3', '#B5835A', '#E8B4B8', '#87CEEB'];
-
-const SAMPLE_FORM: Omit<FormState, 'sku'> = {
-  name: 'Amigurumi Teddy Bear',
-  stockQuantity: '10',
-  pieceCount: '1',
-  categoryId: '',
-  yarnType: 'Soft Milk Cotton',
-  makingTime: '3-5 days',
-  price: '799',
-  mrp: '1099',
-  addOnPrice: '99',
-  addOnDesc: DEFAULT_ADDON_DESC,
-  summary:
-    'This Amigurumi Teddy Bear is lovingly crocheted by hand using ultra-soft milk cotton yarn. Every stitch is tight and even, so the bear holds its shape beautifully and stays safe for little hands. Stuffed with hypoallergenic fibre fill and finished with embroidered features, it makes a cuddly companion for kids and a charming decor piece for grown-ups.',
-  hook: 'Handmade with love, stitch by stitch, to become your favourite cuddle buddy.',
-  bestFor:
-    'Baby showers, birthdays, newborn photoshoots, nursery decor and thoughtful gifts for someone special.',
-  features:
-    'Hand-crocheted with premium milk cotton yarn\nTight stitches that keep stuffing secure\nEmbroidered eyes and nose (no small parts)\nHypoallergenic polyfill stuffing\nMulti-colour design\nOptional gift wrap with a handwritten note',
-  benefits:
-    'Soft, gentle and safe for babies and kids\nLong-lasting and keeps its shape after cuddles\nUnique handmade charm, no two are exactly alike\nA personal gift that feels truly special\nAdds warmth and character to any room',
-  care: 'Spot clean gently with mild soap and a damp cloth\nHand wash in cool water if needed\nReshape and air dry away from direct sunlight\nAvoid tumble drying or bleach',
-  howTo:
-    'Place on a shelf, crib-side or bed as decor\nUse as a cuddle toy for kids above 6 months\nGift it with a personalised note\nUse as a prop for baby photoshoots',
-  story:
-    'Perfect baby shower and newborn gift\nA keepsake that grows with your child\nGreat for birthdays and anniversaries\nCustom colours available on request',
-  badges: DEFAULT_BADGES,
-  material: 'Milk Cotton Yarn',
-  stitchType: 'Single Crochet (Amigurumi)',
-  size: 'Approx. 25 cm',
-  weight: 'Light & Soft',
-  origin: 'Handmade in India',
-};
-
-const SAMPLE_FAQS: FaqItem[] = [
-  {
-    question: 'Is it safe for babies?',
-    answer: 'Yes. Features are embroidered (no plastic parts) and the yarn is soft, skin-friendly cotton.',
-  },
-  {
-    question: 'Can I choose a custom colour?',
-    answer: 'Absolutely! Message us your preferred colours and we will crochet it to order.',
-  },
-  {
-    question: 'How long does it take to make?',
-    answer: 'Each piece is made to order and usually ships in 3-5 working days.',
-  },
-  {
-    question: 'How do I wash it?',
-    answer: 'Spot clean with mild soap, or hand wash gently in cool water and air dry.',
-  },
-];
 
 /* ------------------------------------------------------------------ */
 /* Small memoised building blocks                                      */
@@ -799,14 +745,6 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
     setOpen((p) => ({ ...p, [id]: !p[id] }));
   }, []);
 
-  const loadSample = useCallback(() => {
-    setForm((p) => ({ ...SAMPLE_FORM, categoryId: p.categoryId, sku: generateSku(SAMPLE_FORM.name) }));
-    setColors(SAMPLE_COLORS);
-    setSkuManuallyEdited(false);
-    setFaqList(SAMPLE_FAQS);
-    setOpen({ media: true, basic: true, pricing: true, story: true, details: true, specs: true });
-  }, []);
-
   /* ---------- media handlers ---------- */
 
   const trackPreview = useCallback((items: MediaItem[]) => {
@@ -1098,11 +1036,6 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
             </div>
           </div>
         </div>
-
-        <button type="button" onClick={loadSample} className={styles.templateBtn}>
-          <Sparkles size={16} />
-          <span>Load Teddy Bear Sample</span>
-        </button>
       </header>
 
       <div className={styles.progressWrap}>
@@ -1197,7 +1130,7 @@ export default function AddProductSection({ initialProduct, onCancel, onSuccess 
                   type="text"
                   value={form.name}
                   onChange={onNameChange}
-                  placeholder="e.g. Amigurumi Teddy Bear"
+                  placeholder="e.g. Handmade Crochet Evil Eye Charm"
                   className={styles.input}
                 />
               </div>

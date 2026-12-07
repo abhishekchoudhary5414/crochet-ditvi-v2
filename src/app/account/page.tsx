@@ -574,7 +574,7 @@ export default function AccountPage() {
                                 return (
                                   <div className={styles.item} key={item.id}>
                                     <div className={styles.thumb}>
-                                      <img src={item.product?.primaryImage || '/images/ditvi-crochet-logo.png'} alt={item.product?.name || 'Bracelet'} loading="lazy" />
+                                      <img src={item.product?.primaryImage || '/images/ditvi-crochet-logo.png'} alt={item.product?.name || 'Ditvi Crochet'} loading="lazy" />
                                     </div>
                                     <div>
                                       <Link className={styles.itemName} href={`/product/${item.product?.slug || ''}`}>
@@ -595,7 +595,7 @@ export default function AccountPage() {
                                           className={styles.linkBtn}
                                           onClick={() => openReview({
                                             productId,
-                                            productName: item.product?.name || 'Your bracelet',
+                                            productName: item.product?.name || 'Your crochet piece',
                                             productImage: item.product?.primaryImage,
                                             orderNumber: order.orderNumber,
                                           })}
