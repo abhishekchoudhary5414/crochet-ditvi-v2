@@ -52,6 +52,7 @@ export async function POST(req: Request) {
     const token = cookieStore.get('customer_token')?.value || cookieStore.get('token')?.value;
 
     let verifiedUserId: string | undefined = undefined;
+    let verifiedUserEmail: string | undefined = undefined;
     let authorName: string = 'Verified Customer';
 
     if (token) {
@@ -62,6 +63,7 @@ export async function POST(req: Request) {
           const user = await prisma.user.findUnique({ where: { id: lookupId } });
           if (user) {
             verifiedUserId = user.id;
+            verifiedUserEmail = user.email;
             authorName = user.name;
           }
         }
@@ -71,7 +73,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { productId, rating, comment, title } = body;
+    const { productId, rating, comment, title, orderNumber } = body;
 
     if (!verifiedUserId) {
       return NextResponse.json({ error: 'Please log in to submit a review.' }, { status: 401 });
@@ -111,13 +113,28 @@ export async function POST(req: Request) {
 
     const deliveredOrder = await prisma.order.findFirst({
       where: {
-        user_id: verifiedUserId,
-        status: 'DELIVERED',
-        order_items: {
-          some: {
-            product_id: productId,
+        OR: [
+          {
+            user_id: verifiedUserId,
+            status: 'DELIVERED',
+            order_items: {
+              some: {
+                product_id: productId,
+              },
+            },
           },
-        },
+          ...(typeof orderNumber === 'string' && orderNumber.trim()
+            ? [{
+                order_number: orderNumber.trim(),
+                status: 'DELIVERED',
+                order_items: {
+                  some: {
+                    product_id: productId,
+                  },
+                },
+              }]
+            : []),
+        ],
       },
       select: {
         id: true,
