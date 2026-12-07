@@ -48,9 +48,13 @@ export async function sendPasswordResetOTP(email: string) {
   const hashedOtp = await bcrypt.hash(rawOtpCode, 10); // only the hash is stored
 
   // Cancel older codes and save the new one together, so there is never more than one live code.
-  const [, otp] = await prisma.$transaction([
-    prisma.userOtp.updateMany({ where: { email: cleanEmail, purpose: PURPOSE, isUsed: false }, data: { isUsed: true } }),
-    prisma.userOtp.create({
+  const [, otp] = await prisma.$transaction(async (tx: any) => {
+    await tx.userOtp.updateMany({
+      where: { email: cleanEmail, purpose: PURPOSE, isUsed: false },
+      data: { isUsed: true },
+    });
+
+    return [null, await tx.userOtp.create({
       data: {
         userId: user.id,
         email: cleanEmail,
@@ -58,8 +62,8 @@ export async function sendPasswordResetOTP(email: string) {
         purpose: PURPOSE,
         expiresAt: new Date(Date.now() + OTP_TTL_MINUTES * 60 * 1000),
       },
-    }),
-  ]);
+    })];
+  });
 
   const sent = await sendPasswordResetOtpEmail({
     to: cleanEmail,
@@ -153,10 +157,16 @@ export async function changeUserPassword({ userId, currentPassword, newPassword 
   const passwordHash = await bcrypt.hash(newPassword, 10);
   const now = new Date();
 
-  await prisma.$transaction([
-    prisma.user.update({ where: { id: userId }, data: { passwordHash, passwordChangedAt: now } }),
-    prisma.authSession.updateMany({ where: { userId, revokedAt: null }, data: { revokedAt: now } }),
-  ]);
+  await prisma.$transaction(async (tx: any) => {
+    await tx.user.update({
+      where: { id: userId },
+      data: { passwordHash, passwordChangedAt: now },
+    });
+    await tx.authSession.updateMany({
+      where: { userId, revokedAt: null },
+      data: { revokedAt: now },
+    });
+  });
 
   return { success: true };
 }
