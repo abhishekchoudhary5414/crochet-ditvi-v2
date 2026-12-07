@@ -5,7 +5,7 @@ const globalForPrisma = globalThis as unknown as {
   prismaVersion?: string;
 };
 
-const SCHEMA_VERSION = '2026-12-05-v7-whatsapp-clicks';
+const SCHEMA_VERSION = '2026-12-07-v8-otp-fields';
 
 const basePrisma =
   globalForPrisma.prisma && globalForPrisma.prismaVersion === SCHEMA_VERSION
@@ -67,6 +67,11 @@ const FIELD_ALIASES: Record<string, string> = {
   categoryId: 'category_id',
   userId: 'user_id',
   cartId: 'cart_id',
+  otpCode: 'otp_code',
+  isUsed: 'is_used',
+  maxAttempts: 'max_attempts',
+  expiresAt: 'expires_at',
+  usedAt: 'used_at',
   productId: 'product_id',
   guestTokenHash: 'guest_token_hash',
   movementType: 'movement_type',
