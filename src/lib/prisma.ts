@@ -2,14 +2,15 @@ import { PrismaClient } from '@prisma/client';
 
 const globalForPrisma = globalThis as unknown as {
   prisma?: PrismaClient;
+  prismaBase?: PrismaClient;
   prismaVersion?: string;
 };
 
-const SCHEMA_VERSION = '2026-12-07-v9-user-password-fields';
+const SCHEMA_VERSION = '2026-12-07-v10-base-client-cache';
 
 const basePrisma =
-  globalForPrisma.prisma && globalForPrisma.prismaVersion === SCHEMA_VERSION
-    ? globalForPrisma.prisma
+  globalForPrisma.prismaBase && globalForPrisma.prismaVersion === SCHEMA_VERSION
+    ? globalForPrisma.prismaBase
     : new PrismaClient();
 
 const aliases: Record<string, string> = {
@@ -306,7 +307,10 @@ export const prisma: PrismaClient & Record<string, any> = new Proxy(basePrisma a
             },
           });
           return arg(txProxy);
-        }, options);
+        }, {
+          maxWait: options?.maxWait ?? 10000,
+          timeout: options?.timeout ?? 30000,
+        });
       };
     }
     return Reflect.get(target, property, receiver);
@@ -314,6 +318,7 @@ export const prisma: PrismaClient & Record<string, any> = new Proxy(basePrisma a
 });
 
 if (process.env.NODE_ENV !== 'production') {
+  globalForPrisma.prismaBase = basePrisma;
   globalForPrisma.prisma = prisma;
   globalForPrisma.prismaVersion = SCHEMA_VERSION;
 }
