@@ -5,7 +5,7 @@ const globalForPrisma = globalThis as unknown as {
   prismaVersion?: string;
 };
 
-const SCHEMA_VERSION = '2026-12-07-v8-otp-fields';
+const SCHEMA_VERSION = '2026-12-07-v9-user-password-fields';
 
 const basePrisma =
   globalForPrisma.prisma && globalForPrisma.prismaVersion === SCHEMA_VERSION
@@ -72,6 +72,10 @@ const FIELD_ALIASES: Record<string, string> = {
   maxAttempts: 'max_attempts',
   expiresAt: 'expires_at',
   usedAt: 'used_at',
+  passwordHash: 'password_hash',
+  passwordChangedAt: 'password_changed_at',
+  emailVerifiedAt: 'email_verified_at',
+  isActive: 'is_active',
   productId: 'product_id',
   guestTokenHash: 'guest_token_hash',
   movementType: 'movement_type',
