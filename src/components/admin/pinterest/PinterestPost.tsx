@@ -209,16 +209,20 @@ function PublicView({ initialPosts, limit = 12 }: { initialPosts?: PinterestPost
 
     useEffect(() => {
         if (initialPosts) return;
-        const ctl = new AbortController();
-        api<{ posts: PinterestPostItem[] }>(PUBLIC_ENDPOINT, { signal: ctl.signal })
-            .then((d) => setPins(d.posts ?? []))
-            .catch((e: Error) => {
-                if (e.name !== 'AbortError') setFailed(true);
+        let active = true;
+        api<{ posts: PinterestPostItem[] }>(PUBLIC_ENDPOINT)
+            .then((d) => {
+                if (active) setPins(d.posts ?? []);
+            })
+            .catch(() => {
+                if (active) setFailed(true);
             })
             .finally(() => {
-                if (!ctl.signal.aborted) setLoading(false);
+                if (active) setLoading(false);
             });
-        return () => ctl.abort(new DOMException('Pinterest view unmounted', 'AbortError'));
+        return () => {
+            active = false;
+        };
     }, [initialPosts]);
 
     const shown = useMemo(() => pins.slice(0, visible), [pins, visible]);
@@ -521,7 +525,9 @@ function AdminView({ onActivity }: { onActivity?: PinterestPostProps['onActivity
     const [notice, setNotice] = useState<{ tone: 'success' | 'error'; text: string } | null>(null);
 
     const pinsRef = useRef(pins);
-    pinsRef.current = pins;
+    useEffect(() => {
+        pinsRef.current = pins;
+    }, [pins]);
 
     const takenIds = useMemo(() => new Set(pins.map((p) => p.pinId)), [pins]);
     const liveCount = useMemo(() => pins.filter((p) => p.isPublished).length, [pins]);
@@ -530,16 +536,20 @@ function AdminView({ onActivity }: { onActivity?: PinterestPostProps['onActivity
     const ok = useCallback((text: string) => setNotice({ tone: 'success', text }), []);
 
     useEffect(() => {
-        const ctl = new AbortController();
-        api<{ posts: PinterestPostItem[] }>(ADMIN_ENDPOINT, { signal: ctl.signal })
-            .then((d) => setPins(d.posts ?? []))
+        let active = true;
+        api<{ posts: PinterestPostItem[] }>(ADMIN_ENDPOINT)
+            .then((d) => {
+                if (active) setPins(d.posts ?? []);
+            })
             .catch((e: Error) => {
-                if (e.name !== 'AbortError') fail(e);
+                if (active) fail(e);
             })
             .finally(() => {
-                if (!ctl.signal.aborted) setLoading(false);
+                if (active) setLoading(false);
             });
-        return () => ctl.abort(new DOMException('Pinterest admin view unmounted', 'AbortError'));
+        return () => {
+            active = false;
+        };
     }, [fail]);
 
     const handleAdd = useCallback(
