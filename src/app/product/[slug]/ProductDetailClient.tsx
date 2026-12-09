@@ -18,6 +18,9 @@ import {
   ChevronRight,
   ZoomIn,
   X,
+  Palette,
+  Layers,
+  Ruler,
 } from 'lucide-react';
 import { formatINR } from '@/lib/india-localization';
 import { addToCart, isInWishlist, toggleWishlistItem } from '@/lib/store-sync';
@@ -114,6 +117,7 @@ export default function ProductDetailClient({
   const finalUnitPrice = sellingPrice + (includeGiftWrap ? giftWrapPrice : 0);
 
   const [quantity, setQuantity] = useState(1);
+  const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
   const [wishlisted, setWishlisted] = useState(false);
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
@@ -458,35 +462,53 @@ export default function ProductDetailClient({
             </label>
           )}
 
-          {/* Colours, Piece Count & Size Used by this Product (read-only DB attributes) */}
+          {/* Colours, Piece Count & Size Used by this Product */}
           {(usedColors.length > 0 || productSize || Number(product.pieceCount) > 0) && (
             <div className={styles.productOptionsInfo}>
               {usedColors.length > 0 && (
-                <div>
-                  <span className={styles.sectionLabel}>Colours Used</span>
+                <div className={styles.specCard}>
+                  <span className={styles.specCardHeader}>
+                    <Palette size={14} aria-hidden="true" />
+                    Colours Used
+                  </span>
                   <div className={styles.colorRow} aria-label="Colours used in this product">
-                    {usedColors.map((color) => (
-                      <span
-                        key={color}
-                        className={styles.colorUsedDot}
-                        title={color}
-                        aria-label={`Colour ${color}`}
-                        style={{ '--option-color': color } as React.CSSProperties}
-                      />
-                    ))}
+                    {usedColors.map((color) => {
+                      const isActive = selectedColor === color;
+                      return (
+                        <button
+                          key={color}
+                          type="button"
+                          onClick={() => setSelectedColor(isActive ? null : color)}
+                          className={`${styles.colorUsedDot} ${isActive ? styles.colorUsedDotActive : ''}`}
+                          title={color}
+                          aria-label={`Colour ${color}`}
+                          aria-pressed={isActive}
+                          style={{ '--option-color': color } as React.CSSProperties}
+                        />
+                      );
+                    })}
                   </div>
+                  {selectedColor && (
+                    <span className={styles.activeColorLabel}>{selectedColor}</span>
+                  )}
                 </div>
               )}
-              <div>
-                <span className={styles.sectionLabel}>Piece Count</span>
-                <span className={styles.productSizeValue}>
+              <div className={styles.specCard}>
+                <span className={styles.specCardHeader}>
+                  <Layers size={14} aria-hidden="true" />
+                  Piece Count
+                </span>
+                <span className={styles.specValue}>
                   {Math.max(1, Number(product.pieceCount) || 1)} Piece{Math.max(1, Number(product.pieceCount) || 1) === 1 ? '' : 's'}
                 </span>
               </div>
               {productSize && (
-                <div>
-                  <span className={styles.sectionLabel}>Size / Dimensions</span>
-                  <span className={styles.productSizeValue}>{productSize}</span>
+                <div className={styles.specCard}>
+                  <span className={styles.specCardHeader}>
+                    <Ruler size={14} aria-hidden="true" />
+                    Size / Dimensions
+                  </span>
+                  <span className={styles.specValue}>{productSize}</span>
                 </div>
               )}
             </div>
